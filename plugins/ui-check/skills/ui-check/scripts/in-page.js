@@ -238,7 +238,8 @@
       if (columns && spread > 2 && spread < Math.max(...widths) * 0.08)
         add('fix', 'symmetry', `columns are nearly the same width: ${widths.map(Math.round).join(', ')}px`, parent);
       const tall = items.map((el) => box(el).height);
-      if (columns && items.length === 2 && Math.max(...tall) - Math.min(...tall) > 160 && Math.min(...tall) < Math.max(...tall) * 0.6)
+      const beside = items.length === 2 && (box(items[0]).right <= box(items[1]).left + 1 || box(items[1]).right <= box(items[0]).left + 1);
+      if (columns && beside && Math.max(...tall) - Math.min(...tall) > 160 && Math.min(...tall) < Math.max(...tall) * 0.6)
         add('look', 'symmetry', `one side hangs empty: ${tall.map(Math.round).join('px and ')}px high`, parent);
     }
     const first = rows[0].items.length;

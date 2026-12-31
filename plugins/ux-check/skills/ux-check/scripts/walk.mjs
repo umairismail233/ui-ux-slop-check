@@ -171,6 +171,11 @@ const SOURCE = /\b(source|study|survey|according to|research|measured|report|as 
 const PRESSURE = /\b(don['’]?t miss|hurry|last chance|act now|before it['’]?s too late|limited[- ]time|ends (soon|today|tonight)|only \d+ (\w+ )?(left|remaining)|selling fast)\b/i;
 const UNFINISHED = /lorem ipsum|\bTODO\b|\bTBD\b|\[NEED|\[object Object\]|\{\{|\bundefined\b|\bNaN\b|your (text|headline|title) (goes )?here/;
 const VAGUE = /^(learn|read|see|find out|discover|show) more\b.{0,3}$|^(click|tap|press) here$|^(submit|more|here|ok|go|send)$/i;
+// A note from the author to the writer that ended up on the page.
+const DOWN = /\b(has|have|had|with|are|is) (no|zero) (customers?|clients?|users?|reviews?|testimonials?|proof|numbers|results|figures)\b|\bno (customers?|clients?|users?|reviews?|testimonials?)\b[^.]{0,30}\byet\b|\b(isn['’]?t|is not|not) (finished|built|ready) yet\b/i;
+const SMALL = new Set('about after again also because been before being could does each every from have here into just made make makes more most much only other over same some such than that their them then there these they this those very want what when where which while will with would your yours'.split(' '));
+/** The words of a line that carry its meaning, without their endings. */
+const core = (text) => new Set((text.toLowerCase().match(/\p{L}{3,}/gu) ?? []).filter((w) => !SMALL.has(w) && !/^(the|and|for|you|our|are|has|was|its|can|who|not|but|all|any|one|how|out|get|had|his|her)$/.test(w)).map((w) => w.replace(/(ing|ed|es|s)$/, '')));
 // Letters most readers know. Everything else has to be spelled out once on the page.
 const KNOWN = new Set('KB MB GB TB AI PDF FAQ OK US USA UK EU UAE TV PC ID GPS SMS CEO HR IT AM PM USD EUR GBP PKR AED NEW FREE BETA NEED TODO TBD WWW HTML CSS APP MIT DIY VIP BBC NASA UTC GMT CET IOS II III IV'.split(' '));
 /** Signs in the wording that a machine can count, English pages only. All of them are allowed; the reader decides. */
@@ -185,6 +190,13 @@ function wording(p, main) {
   if (stock.length > 1 || stock.some((l) => l.kind === 'h1')) several('fits any company', stock, 'words that every company uses; would it still fit with a competitor\'s name?');
   several('says who', main.filter((l, i) => CLAIM.test(l.text) && !l.ask && !l.links.length && !SOURCE.test(l.text) && !main.slice(i + 1, i + 4).some((n) => SOURCE.test(n.text) || n.links.some((k) => k.out))), 'a number or claim without a source beside it');
   several('pressure', main.filter((l) => PRESSURE.test(l.text)), 'hurries the reader; only when it is true');
+  several('talks itself down', main.filter((l) => l.kind !== 'field' && DOWN.test(l.text)), 'tells the reader what is missing');
+  const told = main.filter((l) => l.kind === 'text' && /[.!?]$/.test(l.text) && l.text.split(' ').length > 6 && !l.links.length); // sentences, not the choices of a form
+  const again = told.filter((l, i) => {
+    const own = core(l.text);
+    return own.size > 3 && told.slice(0, i).some((b) => b.text !== l.text && b.text.split(' ').length < 60 && [...own].filter((w) => core(b.text).has(w)).length >= own.size * 0.8);
+  });
+  if (again.length > 1) several('said twice', again, 'the same thing as a line above, in other words');
   several('vague button', main.filter((l) => (l.kind === 'button' || l.links.length === 1) && VAGUE.test(l.text)), 'does not say what happens next');
   const long = main.filter((l) => l.kind !== 'picture').flatMap((l) => l.text.split(/(?<=[.!?])\s+/)).filter((s) => s.split(/\s+/).length > 32);
   if (long.length) found.push(['long sentence', `${p.path}: ${long.length} of more than 32 words, first "${long[0].slice(0, 70)}…"`]);
@@ -375,6 +387,8 @@ const RECIPES = {
   headline: 'Give the page one h1 that says what the reader gets here.',
   'first screen': 'Put the main link or button on the first screen.',
   'says who': 'Put the source beside the claim, or take the claim out. Never write a number that the author did not give you.',
+  'talks itself down': 'Take this line out. It was a note for you, not for the reader. Claim nothing in its place.',
+  'said twice': 'Take the line out, or put a new fact from the author in its place. When a section is then empty, take out the section.',
   pressure: 'Take the hurry out. Keep it only when the author confirms that it is true.',
   'fits any company': 'Write the line again: what does this product do for this reader on an ordinary day? Use facts from the project only.',
   'vague button': 'Name on the button what happens next, such as "See the prices".',
@@ -417,7 +431,7 @@ try {
     const local = await walk(browser, pathToFileURL(join(HERE, 'fixtures/local/index.html')).href, join(folder, 'local'), '');
     const strays = local.list.length !== 2 || local.failed.length > 0;
     console.log(`local files: ${strays ? `opened ${[...local.list.map((p) => p.path), ...local.failed.map((f) => f.url)].join(', ')}` : 'stayed in their folder'}`);
-    const wanted = ['dead end', 'first screen', 'headline', 'pointing word', 'promise', 'missing place', 'one name, two places', 'unfinished', 'fits any company', 'says who', 'pressure', 'vague button', 'long sentence', 'about whom', 'letters', 'many choices', 'one place, many names', 'wall of text'];
+    const wanted = ['dead end', 'first screen', 'headline', 'pointing word', 'promise', 'missing place', 'one name, two places', 'unfinished', 'fits any company', 'says who', 'pressure', 'vague button', 'long sentence', 'about whom', 'letters', 'many choices', 'one place, many names', 'wall of text', 'talks itself down', 'said twice'];
     const got = new Set(poor.notes.map(([kind]) => kind));
     const missed = wanted.filter((w) => !got.has(w));
     const all = fine.list.flatMap((p) => p.lines.map((l) => l.text)).join('\n');

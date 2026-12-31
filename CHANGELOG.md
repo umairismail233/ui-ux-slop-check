@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.3.0 (2027-01-01)
+
+The same agent built the page again from the base: clean, nothing invented, and dull.
+
+- **ui-check 1.7.0**
+  - The starter base has five looks, a large first screen and a picture of the product with one marked place. It replaces the plain white base; its classes are new.
+  - Ready messages for agents that follow orders now ask for the look, the moment and the picture, and keep "know, but do not say" apart from "say".
+  - No more false alarm for a card that stands on the edge of a coloured section.
+- **ux-check 2.4.0**
+  - Two new signs, also in `--strict`: a line that talks the product down ("no customers yet"), and sentences that say again what a line above has said.
+
 ## 1.2.0 (2027-01-01)
 
 After a test with an agent that follows orders: its page passed the gate and still had faults a person sees at once.

@@ -1,42 +1,59 @@
-/* A ready base for a page when the project has no look of its own yet. Change the values in :root, use the classes,
+/* A ready base for a page when the project has no look of its own yet. Choose one look on <body>, use the classes,
    and write no other colour, size or space. When the project has a theme, the theme wins and this file is not used. */
 :root {
-  --ink: #1f2328; --soft: #57606a; --ground: #ffffff; --panel: #f5f6f7; --line: #d5d9de;
-  --brand: #14532d; --on-brand: #ffffff;
-  --s1: 8px; --s2: 16px; --s3: 24px; --s4: 40px; --s5: 80px;
-  --small: 14px; --text: 17px; --big: 24px; --title: clamp(36px, 5.5vw, 60px);
-  --round: 10px; --wide: 1120px; --read: 60ch;
+  --ink: #17181c; --soft: #4d5560; --ground: #ffffff; --line: #d5d9de; --alert: #b42318;
+  --s1: 8px; --s2: 16px; --s3: 24px; --s4: 40px; --s5: clamp(56px, 7vw, 88px); --lift: 120px;
+  --small: 14px; --text: 17px; --lead: 20px; --big: 24px; --head: clamp(28px, 3.4vw, 40px); --title: clamp(40px, 6vw, 68px);
+  --round: 12px; --wide: 1040px; --read: 60ch;
 }
+/* The looks. --stage: the ground of the first screen. --brand: buttons. --tint: a filled place in the picture. */
+[data-look="sun"] { --stage: #ffcf33; --stage-ink: #17181c; --brand: #17181c; --on-brand: #ffffff; --call: #17181c; --on-call: #ffffff; --tint: #fff1c2; }
+[data-look="leaf"] { --stage: #0f4a35; --stage-ink: #ffffff; --brand: #0f4a35; --on-brand: #ffffff; --call: #d6f58a; --on-call: #12301f; --tint: #dcf3e4; }
+[data-look="sky"] { --stage: #b9dcff; --stage-ink: #0b2545; --brand: #0b2545; --on-brand: #ffffff; --call: #0b2545; --on-call: #ffffff; --tint: #e3f1ff; }
+[data-look="coral"] { --stage: #ff9a7b; --stage-ink: #2b0f08; --brand: #2b0f08; --on-brand: #ffffff; --call: #2b0f08; --on-call: #ffffff; --tint: #ffe6dd; }
+[data-look="night"] { --stage: #15171e; --stage-ink: #ffffff; --brand: #15171e; --on-brand: #ffffff; --call: #ffd54a; --on-call: #17181c; --tint: #e8eaf0; }
+
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
 body { font: 400 var(--text)/1.55 system-ui, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--ground); overflow-wrap: break-word; }
 img, svg, video { display: block; max-width: 100%; height: auto; }
 a { color: inherit; }
 :focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
-h1 { font-size: var(--title); line-height: 1.08; letter-spacing: -0.02em; text-wrap: balance; }
-h2, h3 { font-size: var(--big); line-height: 1.25; text-wrap: balance; }
-p { max-width: var(--read); }
-.lead { font-size: 20px; color: var(--soft); }
-.small { font-size: var(--small); color: var(--soft); }
+h1 { font-size: var(--title); font-weight: 800; line-height: 1.04; letter-spacing: -0.02em; max-width: 20ch; text-wrap: balance; }
+h2 { font-size: var(--head); font-weight: 800; line-height: 1.12; letter-spacing: -0.015em; text-wrap: balance; }
+h3 { font-size: var(--big); line-height: 1.25; text-wrap: balance; }
+p { max-width: var(--read); text-wrap: pretty; }
+.lead { font-size: var(--lead); max-width: 34ch; text-wrap: balance; }
+.small { font-size: var(--small); }
 
-/* Layout: a page is a stack of sections, a section is a stack, a row has equal columns */
+/* Layout: the stage is the first screen, the picture stands on its lower edge, then sections follow */
 .wrap { width: min(100% - 2 * var(--s3), var(--wide)); margin-inline: auto; }
-.section { padding-block: var(--s5); }
-.stack { display: grid; gap: var(--s3); justify-items: start; }
-.row { display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); align-items: stretch; }
-.middle { align-items: center; }
 .bar { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; justify-content: space-between; min-height: 72px; }
 .bar a { display: inline-flex; align-items: center; min-height: 44px; }
+.stage { background: var(--stage); color: var(--stage-ink); padding-bottom: calc(var(--s4) + var(--lift)); }
+.stage :focus-visible { outline-color: var(--stage-ink); }
+.stage .button { background: var(--call); color: var(--on-call); border-color: var(--call); }
+.stack { display: grid; gap: var(--s3); justify-items: center; text-align: center; padding-block: var(--s4) 0; }
+.show { position: relative; margin-top: calc(-1 * var(--lift)); }
+.section { padding-block: var(--s5) 0; display: grid; gap: var(--s4); justify-items: center; text-align: center; }
+.end { padding-block: var(--s5); }
+.steps { display: grid; gap: var(--s4); width: 100%; padding: 0; list-style: none; text-align: left; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.steps li { display: grid; gap: var(--s1); align-content: start; padding-top: var(--s2); border-top: 4px solid var(--stage); }
 
-/* Parts. One .button for a screen; everything else that can be pressed is .button.quiet or a link */
-.button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 var(--s3); border: 1px solid var(--brand); border-radius: var(--round); background: var(--brand); color: var(--on-brand); font-family: inherit; font-size: var(--text); font-weight: 600; line-height: 1.2; text-decoration: none; cursor: pointer; }
-.button:hover { filter: brightness(1.15); }
-.button.quiet { background: transparent; color: var(--ink); border-color: var(--line); }
-.panel { display: grid; gap: var(--s2); align-content: start; padding: var(--s3); border-radius: var(--round); background: var(--panel); }
-.field { display: grid; gap: var(--s1); width: 100%; font-weight: 600; }
-.field input, .field select, .field textarea { width: 100%; min-height: 48px; padding: var(--s1) var(--s2); border: 1px solid #7d858e; border-radius: var(--round); background: var(--ground); color: inherit; font: inherit; font-weight: 400; }
-table { width: 100%; border-collapse: collapse; }
-th, td { padding: 12px 0; border-bottom: 1px solid var(--line); text-align: left; }
-tr:last-child td { border-bottom: 0; }
-td:last-child, th:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+/* Parts. One .button on a screen; everything else that can be pressed is a link */
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 var(--s3); border: 1px solid var(--brand); border-radius: var(--round); background: var(--brand); color: var(--on-brand); font-family: inherit; font-size: var(--text); font-weight: 700; line-height: 1.2; text-decoration: none; cursor: pointer; }
+.button:hover { filter: brightness(1.12); }
+.panel { display: grid; gap: var(--s2); padding: var(--s3); border: 1px solid var(--line); border-radius: var(--round); background: var(--ground); color: var(--ink); box-shadow: 0 16px 40px rgb(23 24 28 / 0.12); }
+.form { width: min(100%, 440px); text-align: left; }
+.field { display: grid; gap: var(--s1); width: 100%; font-weight: 700; }
+.field input, .field select, .field textarea { width: 100%; min-height: 52px; padding: var(--s1) var(--s2); border: 1px solid #7d858e; border-radius: var(--round); background: var(--ground); color: inherit; font: inherit; font-weight: 400; }
+
+/* The picture: a small true piece of the product. td.on is a filled place, td.mark the one place the page is about */
+.board { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: var(--s1); font-size: var(--small); text-align: left; }
+.board th { font-weight: 600; color: var(--soft); }
+.board tbody th { font-size: var(--text); color: var(--ink); }
+.board td { height: 52px; padding: 0 12px; border: 2px solid transparent; border-radius: 8px; font-weight: 600; background: #f3f4f6; }
+.board td.on { background: var(--tint); }
+.board td.mark { background: var(--ground); border: 2px dashed var(--alert); color: var(--alert); }
+@media (max-width: 600px) { .board { border-spacing: 4px; } .board tbody th { font-size: var(--small); } .board td { padding: 0 8px; } .panel { padding: var(--s2); } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

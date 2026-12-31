@@ -119,7 +119,7 @@ On 11 of the 20, you see the real product at once: a true screen or a true objec
 - **Names the feeling at every step**, with its cause on the page and the smallest change that helps.
 - **Writes copy from an empty page:** facts first, then the reader's questions, then three beginnings that go in different directions.
 - **Never invents proof.** A missing fact is written as `[NEED: price after the pilot]` and comes back to you.
-- **Counts the weak lines:** claims without a source, words that fit any company, false hurry, buttons that say nothing.
+- **Counts the weak lines:** claims without a source, notes to the writer that ended up on the page, the same thing said twice, words that fit any company, false hurry, buttons that say nothing.
 - **Notices what got lost:** `--compare` lists every name, price, number and link that a new version dropped or changed.
 - **Shows its sources.** What research supports, and what it does not, is in [evidence.md](plugins/ux-check/skills/ux-check/references/evidence.md).
 
@@ -147,7 +147,10 @@ The work is not done before it prints RESULT: PASS.
 
 - **Three tasks at a time**, each with the place and what to do. Nothing to judge.
 - **It sees what a quick look misses:** the half of a table that a phone hides, a button in another font, one word left alone under a heading.
-- **A ready base:** one [CSS file and one page](plugins/ui-check/skills/ui-check/assets/starter) with sizes, spaces, buttons and fields already decided.
+- **A ready base:** one [CSS file and one page](plugins/ui-check/skills/ui-check/assets/starter) with sizes, spaces, buttons and fields already decided, in five looks.
+
+  <img src="assets/starter-looks.png" width="100%" alt="The same example page in four looks: yellow, light blue, coral and dark. Each has a large headline, one button and a table with one marked place.">
+
 - **One task in each message:** [ready messages](plugins/ui-check/skills/ui-check/references/simple-agents.md) to copy. In our first test the agent changed 4 of 365 lines, exactly what the gate asked and nothing more. So the base goes first and the gate last.
 - **A lock:** the command ends with an error until it passes, so a commit or a build can refuse the page.
 

@@ -4,36 +4,49 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Morning list: every order on one page</title>
 <link rel="stylesheet" href="starter.css">
-<!-- An example that passes. Replace the words with true ones from the project; keep the classes and the order. -->
-<header class="wrap bar"><strong>Morning list</strong><a href="#order">Ask for a list</a></header>
+<!-- An example that passes. Keep the classes and the order of the parts; replace every word with true ones from the project.
+     data-look: sun (food, shops, everyday work), leaf (money, health, nature), sky (offices, travel, schools),
+     coral (people, events, beauty), night (tools for technical people). -->
+<body data-look="leaf">
 <main>
-  <section class="wrap section row middle">
-    <div class="stack">
-      <h1>Know what to bake before six</h1>
-      <p class="lead">Your shops send tomorrow's orders by phone. You get one list, sorted by oven.</p>
-      <a class="button" href="#order">See it with your orders</a>
+  <div class="stage">
+    <header class="wrap bar"><strong>Morning list</strong><a href="#order">Make my first list</a></header>
+    <div class="wrap stack">
+      <!-- The moment the reader knows, in their words. Not the name of the product and not what kind of thing it is. -->
+      <h1>Five in the morning, and one order is missing.</h1>
+      <!-- What the product does about it, in one sentence. -->
+      <p class="lead">Morning list puts the orders of all your shops on one page.</p>
+      <a class="button" href="#order">Make my first list</a>
+      <p class="small">Free for one bakery.</p>
     </div>
-    <div class="panel">
-      <h2>Tuesday, first oven</h2>
-      <table>
-        <tr><th>Bread</th><th>Pieces</th></tr>
-        <tr><td>Rye, 1 kg</td><td>48</td></tr>
-        <tr><td>Wheat rolls</td><td>320</td></tr>
-        <tr><td>Seed loaf</td><td>36</td></tr>
-      </table>
-    </div>
+  </div>
+  <!-- The picture shows that moment in the product. At most four columns, short words, one .mark. -->
+  <div class="wrap show"><div class="panel">
+    <table class="board">
+      <thead><tr><th>Tuesday</th><th>Rye</th><th>Rolls</th><th>Seed loaf</th></tr></thead>
+      <tbody>
+        <tr><th>Station</th><td class="on">12</td><td class="on">140</td><td class="on">8</td></tr>
+        <tr><th>Market</th><td class="on">24</td><td class="mark">Missing</td><td class="on">16</td></tr>
+        <tr><th>School</th><td class="on">12</td><td class="on">90</td><td class="on">12</td></tr>
+      </tbody>
+    </table>
+  </div></div>
+  <!-- Only what the first screen did not say yet. No new facts: take this section out. -->
+  <section class="wrap section">
+    <h2>From phone calls to one page</h2>
+    <ol class="steps">
+      <li><h3>Shops send their order</h3><p>By phone or by message, until nine in the evening.</p></li>
+      <li><h3>You open the list</h3><p>Sorted by oven, with last week's numbers beside it.</p></li>
+    </ol>
   </section>
-  <section class="wrap section row">
-    <div class="stack"><h2>Shops order until nine</h2><p>After that the list is closed, and everyone sees the same numbers.</p></div>
-    <div class="stack"><h2>Changes stand out</h2><p>When a shop orders more than last week, its line comes first.</p></div>
-  </section>
-  <section class="wrap section row middle" id="order">
-    <div class="stack"><h2>Send us one day of orders</h2><p>We make your first list from it and send it back.</p></div>
-    <form class="panel">
+  <section class="wrap section end" id="order">
+    <h2>Make your first list</h2>
+    <form class="panel form">
       <label class="field">Your email <input type="email" name="email" autocomplete="email" required></label>
       <button class="button">Make my first list</button>
     </form>
   </section>
 </main>
-<footer class="wrap bar small"><span>Morning list. An invented product.</span><a href="#order">Ask for a list</a></footer>
+<footer class="wrap bar small"><span>Morning list. An invented product.</span></footer>
+</body>
 </html>

@@ -16,11 +16,15 @@ Not sure which one you have? Use the gate. It harms neither.
 
 Long rules get skipped. A task gets done. So the check is not a rule at the end of the task: **it is the task**, in a message of its own. Send the next message when the one before is finished.
 
-**Message 1, the page.** The base goes in here; a gate at the end repairs a page and does not redesign it.
+**Message 1, the page.** The base goes in here; a gate at the end repairs a page and does not redesign it. Three choices make the page: the look, the moment and the picture. Make them yourself when you can. They are one line each, and they are what a weak model does worst.
 
 ```text
-Copy starter.css and page.html, and build this page from their classes: [what the page is for].
-Facts: [the facts, one on each line]
+Build <page> from assets/starter/starter.css and page.html. Keep the classes and the order of the parts.
+Look: [sun, leaf, sky, coral or night]
+Headline, the moment the reader knows: [such as "Sunday night, and Friday still has no barista."]
+Picture, a small table from the product: [the rows, the columns, and the one place that is marked]
+Say on the page: [the facts, one on each line]
+Know, but do not say: [such as "there are no customers yet"]
 Goal: [the one thing the visitor does]
 ```
 
@@ -58,13 +62,22 @@ Keep every name, price, number and link as it is. Never invent a fact; write [NE
 Never hide or delete something to make a task go away.
 ```
 
-### What one test showed
+### What a test showed
 
-One such agent built a page, then was asked to build it again with both skills until both gates pass. It ran the commands and both passed. It changed 4 of 365 lines: three colours too pale to read, and a headline that promised more than the product does. It did not build the page again. Looking at the pictures still showed a table whose main point was out of sight on a phone, a column more than five times as wide as the others and a button in another font. The gate now stops at these. It is one test with one page; take from it that **an agent does what the gate asks and nothing more**.
+One agent of this kind, one invented product, three pages.
+
+| Asked for | What came | What we changed |
+| --- | --- | --- |
+| "Build it again with the skills until both gates pass" | Both passed. 4 of 365 lines were different. | More faults stop the gate; the base goes into the first message |
+| "Build it from zero, from the starter base, only with these facts" | A new page, clean, nothing invented, and dull. "No customers yet" from the brief stood on the page. | The base has five looks and a picture; the gate stops lines that talk the product down or say a thing twice; "know, but do not say" |
+
+**An agent of this kind does what the gate asks and shows what the base shows, and nothing more.** So the look has to be in the base.
 
 ## 2. The base
 
-`assets/starter/starter.css` has the decisions a weak model gets wrong: sizes, spaces, equal rows, buttons, fields, focus. `page.html` shows how they are put together, and passes both checks. Set `--brand` to the project's colour (dark enough for white text; the gate notices when it is not). It is plain on purpose: the character comes from a real picture and true words, which a person gives.
+`assets/starter/starter.css` has the decisions a weak model gets wrong: sizes, spaces, buttons, fields, focus. `page.html` shows how they are put together and passes both checks, on a phone and a laptop, in all five looks: `data-look="sun"`, `leaf`, `sky`, `coral`, `night`. A look is a coloured first screen, a large headline, and a piece of the product standing on its edge. When the project has a colour of its own, put it in `--stage` and `--brand`; the gate notices when the text on it cannot be read.
+
+The picture (`.board`) is one small table with one marked place (`td.mark`): the thing the page is about. At most four columns, so that a phone shows all of it.
 
 A page changed by the agent is compared with the one before, so that a "fix" does not lose anything: `walk.mjs --compare <old page> <new page>`.
 
