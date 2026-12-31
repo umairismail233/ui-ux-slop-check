@@ -160,7 +160,7 @@ The work is not done before it prints RESULT: PASS.
 
 With the checks only at the end, it changed 4 of 365 lines. From the new base, with the look, the headline and the picture named in the brief, it made the fourth page, and both checks passed. We wrote that headline; the agent built the page. It is one test, not a benchmark.
 
-Works with any agent that can run a command, without installing the skill. Ten lines to paste into `AGENTS.md`: [simple-agents.md](plugins/ui-check/skills/ui-check/references/simple-agents.md).
+Works with any agent that can run a command, without installing the skill. Messages to copy, and four lines for `AGENTS.md`: [simple-agents.md](plugins/ui-check/skills/ui-check/references/simple-agents.md).
 
 ## What they do not do
 
