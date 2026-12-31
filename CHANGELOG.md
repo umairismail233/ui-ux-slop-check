@@ -7,6 +7,7 @@
   - **Premium:** a guide that starts with one idea, five scenes without a library, six open-licence fonts in the starter base, and a list of 12 libraries with licence and size.
   - **All devices**, `--devices`: seven screens, then with movement and without scripts. `--strict` always does this now, so it takes about 20 seconds a page and can find more than before.
   - New faults: a word cut in two, content that needs a mouse, fields that make an iPhone zoom, bars that cover a phone, text that needs a script to be seen, too much or costly movement, a heavy page.
+  - The starter base holds still when its fonts arrive late: a stand-in of the same width for each font, and text widths that do not depend on the font. The test on Linux found this one.
 - **ux-check 2.5.0**
   - The way on a phone: wrong keyboard, fields the phone may not fill in, a main button below the first screen of a small phone.
 - The slop example has a field of 16 px instead of 14, so that it still has the 17 faults of the pictures.

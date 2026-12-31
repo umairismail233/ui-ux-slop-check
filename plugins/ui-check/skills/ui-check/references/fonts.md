@@ -40,6 +40,8 @@ One family is enough for an app. Two at most: one for headings, one for text. Th
 
 Bricolage Grotesque, Fraunces, Schibsted Grotesk, Gabarito, Funnel Display and Figtree lie ready in `assets/starter/fonts/` with their licences (Latin letters of Western Europe). Copy the licence file with the font.
 
+Each has a stand-in of the same width in `starter.css` ("Bricolage near" and so on), so that nothing moves when the font arrives late. Copy that `@font-face` too, keep the stand-in second in the list, and give text widths in `em`, not in `ch`.
+
 These are starting points, not a limit. In the first round show six pairs on the project's own words, in the project's own colours, and let the user point. Say which one you would take and why.
 
 ## 3. Show them, do not list them

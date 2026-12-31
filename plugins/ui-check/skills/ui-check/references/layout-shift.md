@@ -29,6 +29,7 @@ Source: Emil Kowalski, [skills](https://github.com/emilkowalski/skills) `3ee2f06
 | Headings shift, body text doesn't | Display font loads later than the body font, or isn't preloaded | `<link rel="preload" as="font" type="font/woff2" crossorigin>` for the one or two fonts used above the fold, plus a matched fallback |
 | Text appears late, then pushes content when it does | `font-display: block` or a long invisible-text period, then layout with the real font | Matched fallback with `swap`, or `font-display: optional` for fonts where any swap is unacceptable (first visit may show the fallback for the whole page; that's the trade) |
 | Bold or italic text jumps separately from regular text | Only the regular weight is preloaded; other weights are synthesized, then swapped | Use a variable font file for all weights, or preload the weights used above the fold |
+| A heading takes other lines when its font arrives, though the fallback matches | `max-width` in `ch`: it is the width of the "0" of the font in use, so the box changes with the font | Give the width in `em` (about `ch` × 0.6) |
 | Icons render as letters, squares, or nothing, then pop in | Icon font | Inline SVG icons with `width` and `height` attributes |
 
 A matched fallback, so the swap changes the letterforms but not the layout:

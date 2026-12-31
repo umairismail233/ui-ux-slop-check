@@ -8,20 +8,29 @@
 @font-face { font-family: "Gabarito"; src: url("fonts/gabarito.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
 @font-face { font-family: "Funnel Display"; src: url("fonts/funnel-display.woff2") format("woff2"); font-weight: 300 800; font-display: swap; }
 @font-face { font-family: "Figtree"; src: url("fonts/figtree.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
+/* Until a font has arrived, a font of the computer stands in for it, drawn at the same width: nothing moves when it changes. */
+@font-face { font-family: "Bricolage near"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold"); size-adjust: 94.6%; }
+@font-face { font-family: "Fraunces near"; src: local("Georgia Bold"), local("Georgia-Bold"); size-adjust: 87%; }
+@font-face { font-family: "Fraunces near 2"; src: local("Times New Roman Bold"), local("TimesNewRomanPS-BoldMT"), local("Liberation Serif Bold"), local("LiberationSerif-Bold"); size-adjust: 103.8%; }
+@font-face { font-family: "Schibsted near"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold"); size-adjust: 100.7%; }
+@font-face { font-family: "Gabarito near"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold"); size-adjust: 92.6%; }
+@font-face { font-family: "Funnel near"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold"); size-adjust: 100.4%; }
+@font-face { font-family: "Figtree near"; src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans"); size-adjust: 98.7%; font-weight: 100 500; }
+@font-face { font-family: "Figtree near"; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold"); size-adjust: 95.1%; font-weight: 501 900; }
 
 :root {
   --ink: #17181c; --soft: #4d5560; --ground: #ffffff; --line: #d5d9de; --alert: #b42318;
   --s1: 8px; --s2: 16px; --s3: 24px; --s4: 40px; --s5: clamp(56px, 7vw, 88px); --lift: 120px;
   --small: 14px; --text: 17px; --lead: 20px; --big: 24px; --head: clamp(28px, 3.4vw, 40px); --title: clamp(40px, 6.4vw, 104px);
-  --round: 12px; --wide: 1040px; --read: 60ch;
-  --plain: Figtree, system-ui, "Segoe UI", Roboto, sans-serif; --voice: var(--plain); --loud: 700; --tight: -0.03em;
+  --round: 12px; --wide: 1040px; --read: 38em;
+  --plain: Figtree, "Figtree near", system-ui, "Segoe UI", Roboto, sans-serif; --voice: var(--plain); --loud: 700; --tight: -0.03em;
 }
 /* The looks. --stage: the ground of the first screen. --brand: buttons. --tint: a filled place in the picture. */
-[data-look="sun"] { --stage: #ffcf33; --stage-ink: #17181c; --brand: #17181c; --on-brand: #ffffff; --call: #17181c; --on-call: #ffffff; --tint: #fff1c2; --voice: "Bricolage Grotesque", var(--plain); }
-[data-look="leaf"] { --stage: #0f4a35; --stage-ink: #ffffff; --brand: #0f4a35; --on-brand: #ffffff; --call: #d6f58a; --on-call: #12301f; --tint: #dcf3e4; --voice: Fraunces, Georgia, serif; --loud: 560; --tight: -0.02em; }
-[data-look="sky"] { --stage: #b9dcff; --stage-ink: #0b2545; --brand: #0b2545; --on-brand: #ffffff; --call: #0b2545; --on-call: #ffffff; --tint: #e3f1ff; --voice: "Schibsted Grotesk", var(--plain); }
-[data-look="coral"] { --stage: #ff9a7b; --stage-ink: #2b0f08; --brand: #2b0f08; --on-brand: #ffffff; --call: #2b0f08; --on-call: #ffffff; --tint: #ffe6dd; --voice: Gabarito, var(--plain); --tight: -0.015em; }
-[data-look="night"] { --stage: #15171e; --stage-ink: #ffffff; --brand: #15171e; --on-brand: #ffffff; --call: #ffd54a; --on-call: #17181c; --tint: #e8eaf0; --voice: "Funnel Display", var(--plain); }
+[data-look="sun"] { --stage: #ffcf33; --stage-ink: #17181c; --brand: #17181c; --on-brand: #ffffff; --call: #17181c; --on-call: #ffffff; --tint: #fff1c2; --voice: "Bricolage Grotesque", "Bricolage near", var(--plain); }
+[data-look="leaf"] { --stage: #0f4a35; --stage-ink: #ffffff; --brand: #0f4a35; --on-brand: #ffffff; --call: #d6f58a; --on-call: #12301f; --tint: #dcf3e4; --voice: Fraunces, "Fraunces near", "Fraunces near 2", Georgia, serif; --loud: 560; --tight: -0.02em; }
+[data-look="sky"] { --stage: #b9dcff; --stage-ink: #0b2545; --brand: #0b2545; --on-brand: #ffffff; --call: #0b2545; --on-call: #ffffff; --tint: #e3f1ff; --voice: "Schibsted Grotesk", "Schibsted near", var(--plain); }
+[data-look="coral"] { --stage: #ff9a7b; --stage-ink: #2b0f08; --brand: #2b0f08; --on-brand: #ffffff; --call: #2b0f08; --on-call: #ffffff; --tint: #ffe6dd; --voice: Gabarito, "Gabarito near", var(--plain); --tight: -0.015em; }
+[data-look="night"] { --stage: #15171e; --stage-ink: #ffffff; --brand: #15171e; --on-brand: #ffffff; --call: #ffd54a; --on-call: #17181c; --tint: #e8eaf0; --voice: "Funnel Display", "Funnel near", var(--plain); }
 
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
@@ -30,11 +39,11 @@ img, svg, video { display: block; max-width: 100%; height: auto; }
 a { color: inherit; }
 :focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
 h1, h2, h3 { font-family: var(--voice); font-weight: var(--loud); }
-h1 { font-size: var(--title); line-height: 1.02; letter-spacing: var(--tight); max-width: 20ch; text-wrap: balance; }
+h1 { font-size: var(--title); line-height: 1.02; letter-spacing: var(--tight); max-width: 12em; text-wrap: balance; }
 h2 { font-size: var(--head); line-height: 1.1; letter-spacing: calc(var(--tight) * 0.7); text-wrap: balance; }
 h3 { font-size: var(--big); line-height: 1.25; text-wrap: balance; }
 p { max-width: var(--read); text-wrap: pretty; }
-.lead { font-size: var(--lead); max-width: 34ch; text-wrap: balance; }
+.lead { font-size: var(--lead); max-width: 21.8em; text-wrap: balance; }
 .small { font-size: var(--small); }
 
 /* Layout: the stage is the first screen, the picture stands on its lower edge, then sections follow */
