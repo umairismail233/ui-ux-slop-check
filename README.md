@@ -35,6 +35,7 @@ Then say what you want in your own words:
 | Say | What happens |
 | --- | --- |
 | "Check the UI of this page" | measures it on a phone and a laptop, fixes it, measures again |
+| "Will this confuse people?" | tells back what a newcomer understands from the first screen, and repairs what is missing |
 | "Why does nobody press the button?" | walks from the first screen to the button and names the place where people stop |
 | "Write a landing page for this" | asks for the facts, then writes three different beginnings |
 | "Which colours and font fit us?" | shows palettes and fonts that fit, with readable text checked |
@@ -111,6 +112,8 @@ On 11 of the 20, you see the real product at once: a true screen or a true objec
 
 ### ux-check gives the agent a reader
 
+- **Asks first: is it clear?** What is this, is it for me, what do I get, what do I press, what happens then? Each answer needs words on the page. Confused people do not ask, they leave.
+- **Finds what stops the decision:** options nobody can compare, letters nobody explained, three names for one page, a button that hides the next step.
 - **Walks the site** from the first screen to your goal and says what the way costs: clicks, questions, typing.
 - **Names the feeling at every step**, with its cause on the page and the smallest change that helps.
 - **Writes copy from an empty page:** facts first, then the reader's questions, then three beginnings that go in different directions.

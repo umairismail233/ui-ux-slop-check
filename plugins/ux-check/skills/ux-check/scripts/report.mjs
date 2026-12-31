@@ -8,6 +8,7 @@
 //   "first": [{ "why": "…", "old": "…", "new": "…" }],                                    the changes that matter most, at most three
 //   "steps": [{ "name": "Home, first screen", "picture": "start-390-1.png", "thinks": "…", "because": "…",
 //               "now": ["clear", 0], "should": ["seen", 1], "change": "…" }],              levels -2 to 2; picture path from the JSON file
+//   "clear": [{ "question": "What is this?", "answer": "“…”, the words that say it", "mark": "yes", "after": "…" }],   the tell-back in clarity.md: yes, risk or no
 //   "lines": [{ "line": "…", "link": "because", "feels": "curious", "new": "…" }],         "new" only where the line changes
 //   "path": [{ "action": "Press Start", "answers": ["yes", "risk", "no", "yes"], "why": "…", "instead": "…" }],   answers to the four questions in path.md
 //   "cost": "1 click, then 9 questions (8 needed, 4 to type)",                              shown above "path"
@@ -34,6 +35,11 @@ const MARK = { yes: 'Yes', risk: 'At risk', no: 'No' };
 const unclear = (d.path ?? []).findIndex((p) => p.answers?.length !== 4 || p.answers.some((a) => !MARK[a]));
 if (unclear >= 0) {
   console.error(`Path, action ${unclear + 1}: "answers" are four words, each "yes", "risk" or "no".`);
+  process.exit(2);
+}
+const vague = (d.clear ?? []).findIndex((c) => !MARK[c.mark]);
+if (vague >= 0) {
+  console.error(`Clear, question ${vague + 1}: "mark" is "yes", "risk" or "no".`);
   process.exit(2);
 }
 const table = (label, heads, rows) => `<div class="card scroll" tabindex="0" role="region" aria-label="${label}"><table class="plain"><thead><tr>${heads.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => `<td data-is="${heads[i]}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
@@ -87,6 +93,7 @@ ul, ol { margin: 0; padding-left: 24px; display: grid; gap: 8px; }
 <header><h1>${t(d.title)}</h1><div class="three">
 <div class="card"><small>Goal</small><p>${t(d.goal)}</p></div><div class="card"><small>Reader</small><p>${t(d.reader)}</p></div><div class="card"><small>Should feel</small><p>${t(d.feelings)}</p></div></div></header>
 ${section('Change first', '', d.first?.length ? `<div class="three">${d.first.map((f) => `<div class="card"><p>${t(f.why)}</p>${f.old ? `<p class="old">${t(f.old)}</p>` : ''}<p class="new">${t(f.new)}</p></div>`).join('')}</div>` : '')}
+${section('Is it clear?', 'What a newcomer can say after one look, with the words that told them.', d.clear?.length ? table('Is it clear?', ['They ask', 'Clear?', 'What the page tells them', 'After the change'], d.clear.map((c) => [t(c.question), answer(c.mark), t(c.answer), t(c.after)])) : '')}
 ${section('How it feels, step by step', 'A prediction, not a measurement. Full line: now. Broken line: where it should be.', steps.length ? `<div class="card"><small>Wants to go on</small><div class="curve"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="100" y1="50" y2="50" stroke="#dfe4e1"/><path class="should" d="${path('should')}"/><path class="now" d="${path('now')}"/></svg>${steps.map((s, i) => `<a class="dot${s.now[1] < 0 ? ' low' : ''}" href="#s${i + 1}" style="left:${x(i)}%;top:${y(s.now[1])}%" aria-label="Step ${i + 1}, ${t(s.name)}: ${t(s.now[0])}">${i + 1}</a>`).join('')}</div><small>Wants to leave</small></div>` : '')}
 ${section('The journey', '', steps.length ? `<div class="steps">${steps.map((s, i) => `<article class="card step${s.picture ? '' : ' bare'}" id="s${i + 1}">${picture(s.picture, s.name)}<div><h3>${i + 1}. ${t(s.name)}</h3><p><i>${t(s.thinks)}</i></p><div class="facts"><div><small>Feels now</small><p>${t(s.now[0])}</p>${s.because ? `<small>${t(s.because)}</small>` : ''}</div><div><small>Should feel</small><p>${t(s.should[0])}</p></div></div><div><small>Change</small><p${s.change ? ' class="new"' : ''}>${t(s.change || 'None')}</p></div></div></article>`).join('')}</div>` : '')}
 ${section('The way to the goal, action by action', t(d.cost ?? ''), d.path?.length ? table('The way to the goal', ['Action', 'Expect it?', 'See it?', 'Connect it?', 'Know it worked?', 'Why, and what they do instead'], d.path.map((p) => [t(p.action), ...p.answers.map(answer), t([p.why, p.instead].filter(Boolean).join(' '))])) : '')}

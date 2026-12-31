@@ -1,6 +1,6 @@
 ---
 name: ux-check
-description: Write copy from an empty page, and check copy that exists, by what people feel at each step on the way to the author's goal. For new copy it collects the facts, builds the skeleton from the reader's questions, writes three beginnings and then checks its own text. For a site it writes the wireframe of every page, walks the whole user journey and checks that every line leads to the next; for a post or email it checks the link of each line to the one before. Use for "write the copy", "write a landing page", "write a post", "write an email that sells", "copywriting", "headline", "ux check", "UX-check", "how will people feel", "user journey", "wireframe the site", "does it flow", "check the cohesion", "line by line", "buying trance", "why does nobody buy, click or reply", "will this offend anyone", or when a page or post should bring people to an action. Not for spacing, colours or alignment (ui-check) and not for AI-sounding wording alone (humanizer).
+description: Write copy from an empty page, and check copy that exists, by whether people understand it, can decide, and what they feel on the way to the author's goal. For new copy it collects the facts, builds the skeleton from the reader's questions, writes three beginnings and then checks its own text. For a site it writes the wireframe of every page, walks the whole user journey and checks that every line leads to the next; for a post or email it checks the link of each line to the one before. Use for "write the copy", "write a landing page", "write a post", "write an email that sells", "copywriting", "headline", "ux check", "how will people feel", "user journey", "does it flow", "is this confusing", "will they understand", "line by line", "buying trance", "why does nobody buy, click or reply", "will this offend anyone", or when a page or post should bring people to an action. Not for spacing, colours or alignment (ui-check) and not for AI-sounding wording alone (humanizer).
 ---
 
 # UX check
@@ -49,6 +49,8 @@ An agent that follows orders better than advice adds `--strict`: three tasks at 
 
 Use the local or test address; a live site counts the visit. Open the pictures and the `.txt` files with the Read tool. What you did not open, you did not check.
 
+**First of all: is it clear?** Before any feeling, do the tell-back in [references/clarity.md](references/clarity.md), for every kind of thing, also a single post or message: from the first screen or the first lines alone, what is it, is it for me, what do I get, what do I do now, what happens then? Each answer needs words you can quote. What confuses people loses them without a word, so a confusing thing is repaired before anything else. Then look for what stops the decision of someone who has understood.
+
 ## 3. Name the feeling at every step
 
 For each screen or line, write four things:
@@ -76,12 +78,12 @@ The places where the reader stops reading and starts judging. Look for each one:
 
 Check each one on the page before you write it down: open the picture, quote the words. A finding that does not survive this is dropped.
 
-Rank them: **stops** (they cannot go on, or go on with a wrong belief), **slows** (they hesitate or doubt), **small**. A bump before the goal costs more than one after it, and an early one costs everyone who comes later. Give the five to eight that matter and name the one to change first; a list of twenty hides the three that count.
+Rank them (what confuses, or stops the decision, always counts as **stops**): **stops** (they cannot go on, or go on with a wrong belief), **slows** (they hesitate or doubt), **small**. A bump before the goal costs more than one after it, and an early one costs everyone who comes later. Give the five to eight that matter and name the one to change first; a list of twenty hides the three that count.
 
 ## 5. Change it
 
 - **What is not yours stays exactly as it is:** the name of the product, company and people, the logo, the web address, prices, dates and every fact. A better line never needs a new name. When the name itself is the trouble, tell the author; do not change it. Before showing, compare old and new for each of these; for a page the script does it: `walk.mjs --compare <old page> <new page>` lists every name, number, price, address, link and question that is gone or new.
-- Repair in this order: the wrong promise, the missing answer, the broken link between lines, then the wording. New words on a page that answers the wrong question change nothing.
+- Repair in this order: what confuses, the wrong promise, the missing answer, the broken link between lines, then the wording. New words on a page that answers the wrong question change nothing.
 - Take away before adding. Most trances break on something that was put in.
 - Use only facts the project can back. A missing proof is a task for the author: `[NEED: …]`, never something to write.
 - Give the rewritten line itself, not advice about it. Keep the author's voice and the approved look. Show changed words on a published page before they go live.
@@ -98,7 +100,7 @@ For a site, a page or a post longer than a few lines, make the report: one local
 node "${CLAUDE_SKILL_DIR}/scripts/report.mjs" findings.json report.html
 ```
 
-In the chat, a few lines are enough: the feeling at the start and at the goal, the three changes that matter most with their new words, and what was not checked. For one short post, answer in the chat with a table: line, link to the line before, feeling, new line.
+In the chat, a few lines are enough: clear, at risk or confusing, and the words that make it so; the feeling at the start and at the goal, the three changes that matter most with their new words, and what was not checked. For one short post, answer in the chat with a table: line, link to the line before, feeling, new line.
 
 Say plainly that these are predictions. They find likely bumps well and a person's real reaction badly, and least well for groups that write little online. For a page that matters, give the author the five-person check at the end of [references/readers.md](references/readers.md).
 

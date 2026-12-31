@@ -171,6 +171,8 @@ const SOURCE = /\b(source|study|survey|according to|research|measured|report|as 
 const PRESSURE = /\b(don['’]?t miss|hurry|last chance|act now|before it['’]?s too late|limited[- ]time|ends (soon|today|tonight)|only \d+ (\w+ )?(left|remaining)|selling fast)\b/i;
 const UNFINISHED = /lorem ipsum|\bTODO\b|\bTBD\b|\[NEED|\[object Object\]|\{\{|\bundefined\b|\bNaN\b|your (text|headline|title) (goes )?here/;
 const VAGUE = /^(learn|read|see|find out|discover|show) more\b.{0,3}$|^(click|tap|press) here$|^(submit|more|here|ok|go|send)$/i;
+// Letters most readers know. Everything else has to be spelled out once on the page.
+const KNOWN = new Set('KB MB GB TB AI PDF FAQ OK US USA UK EU UAE TV PC ID GPS SMS CEO HR IT AM PM USD EUR GBP PKR AED NEW FREE BETA NEED TODO TBD WWW HTML CSS APP MIT DIY VIP BBC NASA UTC GMT CET IOS II III IV'.split(' '));
 /** Signs in the wording that a machine can count, English pages only. All of them are allowed; the reader decides. */
 function wording(p, main) {
   if (p.unfilled) return [['not finished', `${p.path}: still empty or "Loading" after waiting; what is written here may be missing words`]];
@@ -181,12 +183,18 @@ function wording(p, main) {
   if (p.lang && !/^en/i.test(p.lang)) return found;
   const stock = main.filter((l) => l.text.match(STOCK));
   if (stock.length > 1 || stock.some((l) => l.kind === 'h1')) several('fits any company', stock, 'words that every company uses; would it still fit with a competitor\'s name?');
-  several('says who', main.filter((l, i) => CLAIM.test(l.text) && !l.ask && !l.links.length && !SOURCE.test(l.text) && !SOURCE.test(main[i + 1]?.text ?? '')), 'a number or claim without a source beside it');
+  several('says who', main.filter((l, i) => CLAIM.test(l.text) && !l.ask && !l.links.length && !SOURCE.test(l.text) && !main.slice(i + 1, i + 4).some((n) => SOURCE.test(n.text) || n.links.some((k) => k.out))), 'a number or claim without a source beside it');
   several('pressure', main.filter((l) => PRESSURE.test(l.text)), 'hurries the reader; only when it is true');
   several('vague button', main.filter((l) => (l.kind === 'button' || l.links.length === 1) && VAGUE.test(l.text)), 'does not say what happens next');
   const long = main.filter((l) => l.kind !== 'picture').flatMap((l) => l.text.split(/(?<=[.!?])\s+/)).filter((s) => s.split(/\s+/).length > 32);
   if (long.length) found.push(['long sentence', `${p.path}: ${long.length} of more than 32 words, first "${long[0].slice(0, 70)}…"`]);
   const all = ` ${main.map((l) => l.text).join(' ')} `;
+  const letters = new Set(main.filter((l) => l.kind !== 'picture' && /\p{Ll}/u.test(l.text)).flatMap((l) => l.text.match(/(?<![\w.-]|[A-Z]{2} )[A-Z]{2,4}(?![\w-]|\.\w| [A-Z]{2})/g) ?? []));
+  const riddles = [...letters].filter((w) => !KNOWN.has(w) && !all.includes(`(${w})`) && !new RegExp(`\\b${w} \\(\\w+ \\w+`).test(all));
+  if (riddles.length) found.push(['letters', `${p.path}: ${riddles.slice(0, 8).join(', ')}: not spelled out on this page`]);
+  several('wall of text', main.filter((l) => l.kind !== 'picture' && l.text.split(' ').length > 90), 'more than 90 words in one block');
+  const choices = [...new Map(main.filter((l) => l.kind === 'button' && l.screen === 1).map((l) => [l.text.toLowerCase(), l])).values()];
+  if (choices.length > 3) several('many choices', choices, `${choices.length} buttons on the first screen; which one is the main one?`);
   const [we, you] = [/\b(we|our|us|ours)\b/gi, /\b(you|your|yours)\b/gi].map((r) => (all.match(r) ?? []).length);
   if (we >= 5 && we > you * 1.5) found.push(['about whom', `${p.path}: "we" and "our" ${we} times, "you" and "your" ${you} times`]);
   return found;
@@ -255,6 +263,17 @@ function remarks(pages, routes, goal) {
         else if (!promise.some((w) => kept.has(w)))
           notes.push(['promise', `${p.path}: "${k.label}" leads to ${next.path}${hash}, where the first words are "${first[0]?.text.slice(0, 70)}"`]);
       }
+    }
+    const called = new Map();
+    for (const l of p.lines) for (const k of l.links) if (k.to && !k.here && k.label && k.label.length < 40 && byUrl.get(clean(k.to))?.clicks !== 0) {
+      const to = clean(k.to) + hashOf(k);
+      // "See the prices" and "Prices" are one name; so are a button and its arrow.
+      const label = words(k.label).join(' ');
+      if (label) called.set(to, new Map([...(called.get(to) ?? []), [label, k.label]]));
+    }
+    for (const [to, names] of called) {
+      const own = [...names].filter(([a]) => ![...names.keys()].some((b) => a !== b && a.includes(b)));
+      if (own.length > 2) notes.push(['one place, many names', `${p.path}: ${short(to)} is called ${own.slice(0, 5).map(([, n]) => `"${n}"`).join(', ')}`]);
     }
     for (const [label, where] of places) if (where.size > 1 && words(label).length) notes.push(['one name, two places', `${p.path}: "${label}" leads to ${[...where].map((u) => short(u) + decodeURIComponent(new URL(u).hash)).join(' and ')}`]);
   }
@@ -359,6 +378,11 @@ const RECIPES = {
   pressure: 'Take the hurry out. Keep it only when the author confirms that it is true.',
   'fits any company': 'Write the line again: what does this product do for this reader on an ordinary day? Use facts from the project only.',
   'vague button': 'Name on the button what happens next, such as "See the prices".',
+  letters: 'Write the words out where the letters come first, or use a plain word instead.',
+  'many choices': 'Leave one main button on the first screen and at most one quiet second one. Move the others down.',
+  'one place, many names': 'Choose one name for this page and use it on every link and button that leads there.',
+  'wall of text': 'Split the block: one thought for each paragraph, at most three sentences.',
+  'long sentence': 'Make two or three sentences of it. Keep every fact and condition.',
   promise: 'Make the words of the link and the first line of the page it leads to agree.',
 };
 function strict(notes, failed, allow) {
@@ -393,7 +417,7 @@ try {
     const local = await walk(browser, pathToFileURL(join(HERE, 'fixtures/local/index.html')).href, join(folder, 'local'), '');
     const strays = local.list.length !== 2 || local.failed.length > 0;
     console.log(`local files: ${strays ? `opened ${[...local.list.map((p) => p.path), ...local.failed.map((f) => f.url)].join(', ')}` : 'stayed in their folder'}`);
-    const wanted = ['dead end', 'first screen', 'headline', 'pointing word', 'promise', 'missing place', 'one name, two places', 'unfinished', 'fits any company', 'says who', 'pressure', 'vague button', 'long sentence', 'about whom'];
+    const wanted = ['dead end', 'first screen', 'headline', 'pointing word', 'promise', 'missing place', 'one name, two places', 'unfinished', 'fits any company', 'says who', 'pressure', 'vague button', 'long sentence', 'about whom', 'letters', 'many choices', 'one place, many names', 'wall of text'];
     const got = new Set(poor.notes.map(([kind]) => kind));
     const missed = wanted.filter((w) => !got.has(w));
     const all = fine.list.flatMap((p) => p.lines.map((l) => l.text)).join('\n');
