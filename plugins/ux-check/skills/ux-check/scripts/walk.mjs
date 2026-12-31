@@ -205,7 +205,16 @@ function wording(p, main) {
     const own = core(l.text);
     return own.size > 3 && told.slice(0, i).some((b) => b.text !== l.text && b.text.split(' ').length < 60 && [...own].filter((w) => core(b.text).has(w)).length >= own.size * 0.8);
   });
-  if (again.length > 1) several('said twice', again, 'the same thing as a line above, in other words');
+  // Text that only says its own heading again: at most one new word.
+  const echo = main.filter((l, i) => {
+    const above = main[i - 1];
+    if (l.kind !== 'text' || !/^h[1-6]$/.test(above?.kind ?? '') || l.links.length) return false;
+    const [own, title] = [core(l.text), core(above.text)];
+    const fresh = [...own].filter((w) => !title.has(w)).length;
+    return own.size > 1 && own.size - fresh > 1 && fresh < 2;
+  });
+  const twice = [...new Set([...again, ...echo])];
+  if (twice.length > 1) several('said twice', twice, 'the same thing as a line or heading above, in other words');
   several('vague button', main.filter((l) => (l.kind === 'button' || l.links.length === 1) && VAGUE.test(l.text)), 'does not say what happens next');
   const long = main.filter((l) => l.kind !== 'picture').flatMap((l) => l.text.split(/(?<=[.!?])\s+/)).filter((s) => s.split(/\s+/).length > 32);
   if (long.length) found.push(['long sentence', `${p.path}: ${long.length} of more than 32 words, first "${long[0].slice(0, 70)}…"`]);

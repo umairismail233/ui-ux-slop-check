@@ -71,7 +71,10 @@ async () => {
   if (/^\s*$/.test(share)) share = '';
   // Drawings and pictures of the page's own, larger than an icon.
   const pictures = all.filter((el) => el.matches('img,video,svg,canvas') && box(el).width > 160 && box(el).height > 100).length;
+  // The large plane of our own starter base, as it comes out of the box: many pages have it.
+  const base = [...document.querySelectorAll('[data-look]')].map((el) => ({ look: el.dataset.look, stage: css(el).getPropertyValue('--stage').trim().toLowerCase() }))[0] ?? null;
   return {
+    base,
     title: document.title,
     mark: drawn.length ? 'drawn' : '',
     name: name?.textContent.trim() ?? '',

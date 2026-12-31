@@ -534,6 +534,10 @@ if (selfTest && browser) {
     const signs = results.find((r) => r.url.endsWith(`/${file}`) && r.signs)?.signs;
     if (!signs || judge(signs).answer !== answer) missed.push(`brand: ${answer} for ${file}`);
   }
+  // The same good signs on a look of our own base, unchanged: not a brand yet.
+  const worn = results.find((r) => r.url.endsWith('/brand.html') && r.signs)?.signs;
+  expected.push('brand: our own look');
+  if (!worn || judge({ ...worn, base: { look: 'sky', stage: '#b9dcff' } }).answer !== 'PARTLY') missed.push('brand: our own look');
   const broken = results.filter((r) => r.error);
   // Every kind of fault that can be reported needs its order for --strict.
   for (const c of new Set(results.flatMap((r) => r.findings).filter((f) => f.level === 'fix' || GATE.has(f.check)).map((f) => f.check))) if (!RECIPES[c]) missed.push(`an order for "${c}"`);

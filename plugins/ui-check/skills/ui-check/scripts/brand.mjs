@@ -7,6 +7,9 @@ const STOCK_COLOURS = new Set('#6366f1 #4f46e5 #4338ca #818cf8 #3b82f6 #2563eb #
 const STOCK_FONTS = /^(system-ui|-apple-system|blinkmacsystemfont|ui-sans-serif|ui-serif|sans-serif|serif|segoe ui|arial|helvetica|helvetica neue|times new roman|times|roboto|inter( variable)?|open sans|poppins|geist( sans)?|)$/i;
 const STOCK_ICONS = /(^|\/)(vite|react|next|vercel|astro|svelte|nuxt)\.svg$|^data:.*(emoji|<text)/i;
 
+// The large plane of each look in assets/starter/starter.css. A page that still has it wears our clothes, not its own.
+const LOOKS = { sun: '#ffcf33', leaf: '#0f4a35', sky: '#b9dcff', coral: '#ff9a7b', night: '#15171e' };
+
 /** What the project itself says: a person has already answered. */
 export function said(config) {
   if (config.brand) return `.ui-check.json says: ${config.brand}`;
@@ -19,18 +22,19 @@ export function judge(s) {
   const used = s.colours.filter((c) => c.colour !== '#0000ee'); // the browser's own link colour is nobody's choice
   const own = used[0] && !STOCK_COLOURS.has(used[0].colour) ? used[0] : null;
   const stock = s.colours.find((c) => STOCK_COLOURS.has(c.colour));
+  const look = s.base && LOOKS[s.base.look] === s.base.stage ? s.base.look : '';
   const font = s.fontLoaded && !STOCK_FONTS.test(s.font);
   const icon = !!s.icon && !STOCK_ICONS.test(s.icon);
   const signs = [
     ['logo', !!s.mark, s.mark ? 'there is a drawn one' : s.name ? `none found; "${s.name}" stands there as plain text` : 'none found'],
     ['typeface', !!font, font ? s.font : `${s.font || 'none'}: ${STOCK_FONTS.test(s.font) ? 'the default of most pages' : 'named, but it did not load'}`],
-    ['colour', !!own, own ? `${own.colour} in ${own.jobs} place${own.jobs === 1 ? '' : 's'}` : stock ? `${stock.colour}: the colour a toolkit starts with` : 'black, white and grey only'],
+    ['colour', !!own && !look, look ? `the look "${look}" of the starter base, unchanged` : own ? `${own.colour} in ${own.jobs} place${own.jobs === 1 ? '' : 's'}` : stock ? `${stock.colour}: the colour a toolkit starts with` : 'black, white and grey only'],
     ['icon in the tab', icon, icon ? 'yes' : s.icon ? 'the one of the toolkit' : 'none'],
     ['picture when shared', !!s.share, s.share ? 'yes' : 'none'],
   ];
   const has = Object.fromEntries(signs.map(([k, yes]) => [k, yes]));
   const count = signs.filter(([, yes]) => yes).length;
-  const answer = count >= 3 && (s.mark || s.share) ? 'YES' : s.mark || s.share || (has.colour && has.typeface && icon) ? (count > 1 ? 'PARTLY' : 'NO') : 'NO';
+  const answer = count >= 3 && !look && (s.mark || s.share) ? 'YES' : s.mark || s.share || (has.colour && has.typeface && icon) ? (count > 1 ? 'PARTLY' : 'NO') : 'NO';
   return { answer, signs, missing: signs.filter(([, yes]) => !yes).map(([k]) => k) };
 }
 

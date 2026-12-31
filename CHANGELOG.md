@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.4.2 (2027-01-01)
+
+An agent put a small logo on our starter base, left the rest as it was, and both checks passed.
+
+- **ui-check 1.9.2:** a look of the starter base with its own colours unchanged is no longer a brand. The gate says PARTLY.
+- **ux-check 2.5.1:** finds text that only says its own heading again.
+
 ## 1.4.1 (2027-01-01)
 
 - **ui-check 1.9.1:** nobody has to choose between A, B and C without knowing what they are. The script now writes the whole message for the user: what is missing, each direction in one line with its colours, which one the agent would take and why, and what every answer does. The picture says which part is the logo, the first screen, the post and the icon.

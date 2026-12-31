@@ -42,6 +42,7 @@ From each idea come four things that belong together:
 | **typeface** | a headline face whose voice fits | the name set in it does not look like the default |
 | **colour** | one ground that is owned, one ink, one loud colour, one quiet helper | about 6 parts ground, 2 ink, 1 loud, the rest almost nothing |
 
+- A look of the starter base is a start, not a brand: its large plane has to change to the ground of the direction. A small mark on the old colours is not a brand, and the gate says so.
 - One ground colour used boldly is remembered. Five equal colours are not.
 - Look at the closest competitors first. If they are all blue, blue is not yours.
 - The first idea is everybody's idea: a bulb for ideas, a rocket for speed, a spark for AI, a globe, a speech bubble, a letter in a circle. Leave it.
