@@ -27,5 +27,8 @@ jobs:
         run: |
           node cli.mjs ui --strict --shots 0 plugins/ui-check/skills/ui-check/assets/starter/page.html
           node cli.mjs ux --strict --shots 0 plugins/ui-check/skills/ui-check/assets/starter/page.html
+          node cli.mjs ui --brand --shots 0 examples/brand/index.html
+          if node cli.mjs ui --brand --shots 0 examples/brand/before.html; then echo "a page without a brand passed"; exit 1; fi
+          node cli.mjs brand examples/brand/brief.json
           if node cli.mjs ui --strict --shots 0 examples/slop/index.html; then echo "the bad page passed"; exit 1; fi
           if node cli.mjs ux --strict --shots 0 examples/slop/index.html; then echo "the bad page passed"; exit 1; fi

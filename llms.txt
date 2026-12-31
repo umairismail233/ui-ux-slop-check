@@ -15,6 +15,8 @@
 - [Evidence](https://github.com/umairismail233/ui-ux-slop-check/blob/main/plugins/ux-check/skills/ux-check/references/evidence.md): the research behind ux-check, and popular claims that did not hold up
 - [Research](https://github.com/umairismail233/ui-ux-slop-check/blob/main/research/README.md): 20 well-loved home pages measured; the middle one has 48 words and 5 text sizes on its first screen
 - [Agents that follow orders](https://github.com/umairismail233/ui-ux-slop-check/blob/main/plugins/ui-check/skills/ui-check/references/simple-agents.md): a gate, a ready CSS base and one task in each message
+- [The brand gate](https://github.com/umairismail233/ui-ux-slop-check/blob/main/plugins/ui-check/skills/ui-check/references/brand.md): keeps an existing brand; for a page without one, draws a sample picture with three directions and lets the user choose
+- [Premium](https://github.com/umairismail233/ui-ux-slop-check/blob/main/plugins/ui-check/skills/ui-check/references/premium.md): one idea first, five scenes without a library, a list of libraries with licence, size and when not to use them
 - [Examples](https://github.com/umairismail233/ui-ux-slop-check/blob/main/examples/README.md): one brief, a slop page and the repaired page
 
 ## From the same maker

@@ -1,0 +1,60 @@
+{
+  "page": "examples/brand/before.html",
+  "name": "Rotabean",
+  "headline": "Thursday night, and Saturday still has no barista.",
+  "button": "Leave your email",
+  "directions": [
+    {
+      "title": "The lit window",
+      "why": "A full week is a café with every light on. One dark window, and you see it at once.",
+      "ground": "#161310",
+      "ink": "#fff6e0",
+      "brand": "#ffcf33",
+      "on": "#17181c",
+      "second": "#8a7a5c",
+      "font": "Bricolage Grotesque",
+      "mark": "<svg viewBox='0 0 64 64'><path d='M30 4v26H8C8 15 17 5 30 4z' fill='var(--brand)'/><path d='M34 4v26h22C56 15 47 5 34 4z' fill='var(--brand)'/><path d='M8 34h22v26H12a4 4 0 0 1-4-4z' fill='var(--brand)'/><path d='M35.5 35.5h19V56a2.5 2.5 0 0 1-2.5 2.5H35.5z' fill='none' stroke='var(--second)' stroke-width='3'/></svg>",
+      "unit": "<svg viewBox='0 0 200 140'><rect width='200' height='140' rx='16' fill='var(--brand)'/><text x='100' y='82' text-anchor='middle' font-size='34' font-weight='700' font-family='var(--voice)' fill='var(--on)'>{word}</text></svg>",
+      "empty": "<svg viewBox='0 0 200 140'><rect x='3' y='3' width='194' height='134' rx='14' fill='none' stroke='var(--second)' stroke-width='5' stroke-dasharray='14 10'/></svg>",
+      "words": [
+        "Maya",
+        "Tom",
+        "Priya"
+      ],
+      "post": "One window is still dark."
+    },
+    {
+      "title": "One bean short",
+      "why": "The bean from the name counts the people. Three are there, and one is missing.",
+      "ground": "#0e3b2c",
+      "ink": "#f4f7e6",
+      "brand": "#ff9166",
+      "on": "#24110a",
+      "second": "#7fae94",
+      "font": "Gabarito",
+      "mark": "<svg viewBox='0 0 64 64'><g transform='translate(32 32) rotate(24) scale(0.95)'><ellipse rx='22' ry='30' fill='var(--brand)'/><path d='M3 -29C-13 -13 13 9 -3 29' fill='none' stroke='var(--ground)' stroke-width='5' stroke-linecap='round'/></g></svg>",
+      "unit": "<svg viewBox='0 0 200 140'><g transform='translate(100 70) rotate(24) scale(1.9)'><ellipse rx='22' ry='30' fill='var(--brand)'/><path d='M3 -29C-13 -13 13 9 -3 29' fill='none' stroke='var(--ground)' stroke-width='5' stroke-linecap='round'/></g></svg>",
+      "empty": "<svg viewBox='0 0 200 140'><g transform='translate(100 70) rotate(24) scale(1.9)'><ellipse rx='22' ry='30' fill='none' stroke='var(--second)' stroke-width='2.6' stroke-dasharray='7 5'/><path d='M3 -29C-13 -13 13 9 -3 29' fill='none' stroke='var(--second)' stroke-width='5' stroke-linecap='round'/></g></svg>",
+      "post": "Saturday is one bean short."
+    },
+    {
+      "title": "The empty name tag",
+      "why": "Every shift is a person with a name on the shirt. One tag has nobody yet.",
+      "ground": "#ffbdd0",
+      "ink": "#4a0c22",
+      "brand": "#4a0c22",
+      "on": "#ffffff",
+      "second": "#c2456c",
+      "font": "Schibsted Grotesk",
+      "mark": "<svg viewBox='0 0 64 64'><rect x='4' y='10' width='56' height='46' rx='10' fill='var(--brand)'/><rect x='23' y='16' width='18' height='5' rx='2.5' fill='var(--ground)'/><text x='32' y='49' text-anchor='middle' font-size='29' font-weight='800' font-family='var(--voice)' fill='var(--on)'>R</text></svg>",
+      "unit": "<svg viewBox='0 0 200 140'><path d='M24 24h152a16 16 0 0 1 16 16v80a16 16 0 0 1-16 16H24a16 16 0 0 1-16-16V40a16 16 0 0 1 16-16z' fill='#ffffff'/><rect x='78' y='36' width='44' height='10' rx='5' fill='var(--ground)'/><text x='100' y='102' text-anchor='middle' font-size='40' font-weight='700' font-family='var(--voice)' fill='var(--ink)'>{word}</text></svg>",
+      "empty": "<svg viewBox='0 0 200 140'><path d='M24 24h152a16 16 0 0 1 16 16v80a16 16 0 0 1-16 16H24a16 16 0 0 1-16-16V40a16 16 0 0 1 16-16z' fill='none' stroke='var(--second)' stroke-width='5' stroke-dasharray='14 10'/><rect x='78' y='36' width='44' height='10' rx='5' fill='var(--ground)'/><rect x='78' y='36' width='44' height='10' rx='5' fill='var(--second)'/></svg>",
+      "words": [
+        "Maya",
+        "Tom",
+        "Priya"
+      ],
+      "post": "Whose name goes here on Saturday?"
+    }
+  ]
+}

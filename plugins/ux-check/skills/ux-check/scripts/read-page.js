@@ -61,7 +61,7 @@
     } else if (el.matches('input:not([type=hidden]):not([type=submit]),select,textarea') && seen(el)) {
       add(el, 'field', `${line(el.labels?.[0]?.innerText || el.getAttribute('aria-label') || (el.placeholder && `"${el.placeholder}", no label`) || el.name || '(field without a name)')}${el.required ? ' (needed)' : ''}`);
       // Radio buttons of one name are one question.
-      blocks.get(el).ask = { name: el.type === 'radio' && el.name ? `radio ${el.name}` : `${blocks.size}`, typed: !el.matches('select,[type=radio],[type=checkbox],[type=range],[type=file]'), needed: el.required };
+      blocks.get(el).ask = { name: el.type === 'radio' && el.name ? `radio ${el.name}` : `${blocks.size}`, typed: !el.matches('select,[type=radio],[type=checkbox],[type=range],[type=file]'), needed: el.required, tag: el.tagName, type: el.type, keys: el.inputMode, fill: el.getAttribute('autocomplete') ?? '', called: `${el.name} ${el.id}` };
     }
   }
   // For links to a place inside the page (#form): the first line a visitor reads there.

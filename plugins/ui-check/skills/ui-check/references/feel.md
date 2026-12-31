@@ -71,7 +71,7 @@ Do not answer a vague complaint with a new colour. Find the cause on the picture
 | "Too much", "I'm lost" | several things call at the same volume | one main action; cut words by half; move the rest down or behind a press |
 | "It's empty" | space without order: things float | bring what belongs together closer, line up the edges, make the main thing larger |
 | "Something is off" | small slips: edges 3 px apart, uneven gaps, optical centre | steps 2 and 3 of `SKILL.md`; icons and arrows centred by eye, not only by box |
-| "Not premium" | loud: strong colours, heavy shadows, big words about itself | fewer things, finer lines, calm colours, one very good picture, exact spacing |
+| "Not premium" | loud: strong colours, heavy shadows, big words about itself; or no idea of its own | [premium.md](premium.md): one idea, a typeface with a voice, one very good picture, exact spacing |
 | "Not modern" | old habits: borders round everything, tiny grey text, centred long texts | space instead of lines, 16 px and more, left-aligned running text |
 | "Childish" | bright colours together, round everything, toys on a serious subject | one of them at most; calm the rest |
 | "It doesn't fit together" | parts from different days | one icon style, one picture style, one way for cards; from the tokens |

@@ -17,6 +17,15 @@ Both pages are for the same invented product and use the same facts. We wrote th
 
 Rotabean does not exist.
 
+## A brand and a scene
+
+[brand/](brand) shows the next step for the same product. [before.html](brand/before.html) has a good idea and no brand: the gate says NO. [brief.json](brand/brief.json) holds three directions, the user chose A, and [index.html](brand/index.html) is the page with it: now the gate says YES. Open it and scroll.
+
+```bash
+node cli.mjs ui --brand examples/brand/before.html
+node cli.mjs brand examples/brand/brief.json
+```
+
 ## Measure them yourself
 
 ```bash

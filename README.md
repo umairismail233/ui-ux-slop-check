@@ -35,6 +35,9 @@ Then say what you want in your own words:
 | Say | What happens |
 | --- | --- |
 | "Check the UI of this page" | measures it on a phone and a laptop, fixes it, measures again |
+| "Check it on all devices" | seven screens, from a small phone to a large monitor, then with movement and without scripts |
+| "Make it look like a brand" | looks whether you have one; if not, draws three directions with your own words and asks you |
+| "Make it premium" | finds the one idea of the page first, and takes a library last |
 | "Will this confuse people?" | tells back what a newcomer understands from the first screen, and repairs what is missing |
 | "Why does nobody press the button?" | walks from the first screen to the button and names the place where people stop |
 | "Write a landing page for this" | asks for the facts, then writes three different beginnings |
@@ -100,11 +103,30 @@ On 11 of the 20, you see the real product at once: a true screen or a true objec
 
 `ui-check --feel` puts your page next to these numbers. When you say "it's boring" or "it looks cheap", the skill has a list of what that usually means and what to change. It is a hint, not a law: a page can fit every number and still be dull. [How we measured, all pages, all values](research).
 
+## No brand yet? It asks before it paints
+
+A palette makes a page coloured. A brand makes it recognised. So before a new design, `ui-check` looks for five signs of a brand: a drawn logo, a typeface, a colour, an icon in the tab, a picture when shared.
+
+- **You have a brand:** it stays exactly as it is.
+- **You don't:** you get one picture, your page today and three directions made from your own name and headline. You pick A, B, C, or keep it as it is. Nothing changes before you answer.
+
+<img src="assets/three-brand-directions.png" width="100%" alt="A sample picture for the invented product Rotabean. On top the page today, without a logo. Below, three brand directions, each with logo, first screen, post, app icon and colours: the lit window in black and yellow, one bean short in green and coral, the empty name tag in pink and burgundy.">
+
+We tried the gate on the 20 loved home pages above: it found a brand on all 20. It sees that a brand is there, not whether it is a good one, and it is no trademark check.
+
+## Premium starts with an idea, not a library
+
+On about half of those 20 pages we found no animation library in the code. What they share is one idea, one good typeface and something real on the first screen. So the skill looks for the idea first. Here it was in the headline: every filled shift is a lit window, and one is dark.
+
+<img src="assets/premium-night-to-morning.png" width="100%" alt="Three screens of the same page. Thursday night: a dark page with lit yellow windows for each shift and one empty. While scrolling, the empty window lights up. At the end the page turns yellow like the morning, with the form.">
+
+[The page](examples/brand) uses no library. The skill brings six open-licence fonts, five ready scenes, and a list of 12 libraries with licence, size, and when not to use them: [premium.md](plugins/ui-check/skills/ui-check/references/premium.md).
+
 ## The two skills
 
 ### ui-check gives the agent eyes
 
-- **Measures in a real browser**, at 390 and 1366 px: contrast, text size, line height, tap size, equal cards, symmetry, centred labels, sideways scrolling, missing names, things that jump while loading. Text on a photo or a gradient is measured by its pixels.
+- **Measures in a real browser**, on a phone and a laptop, or on seven screens with `--devices`: contrast, text size, line height, tap size, equal cards, symmetry, centred labels, sideways scrolling, missing names, words cut in two, bars that cover a phone, things that jump while loading. Text on a photo or a gradient is measured by its pixels.
 - **Knows the generated look:** purple gradients, emoji as icons, three equal cards. One can be a choice; several together get reported.
 - **Compares the feel** with pages people love, before you have to say that something is missing.
 - **Learns your theme** before it changes anything, and can write a `DESIGN.md` when you have none.
@@ -116,6 +138,7 @@ On 11 of the 20, you see the real product at once: a true screen or a true objec
 - **Asks first: is it clear?** What is this, is it for me, what do I get, what do I press, what happens then? Each answer needs words on the page. Confused people do not ask, they leave.
 - **Finds what stops the decision:** options nobody can compare, letters nobody explained, three names for one page, a button that hides the next step.
 - **Walks the site** from the first screen to your goal and says what the way costs: clicks, questions, typing.
+- **Checks the way on a phone:** the right keyboard for each field, what the phone may fill in by itself, the main button on the first screen of a small one.
 - **Names the feeling at every step**, with its cause on the page and the smallest change that helps.
 - **Writes copy from an empty page:** facts first, then the reader's questions, then three beginnings that go in different directions.
 - **Never invents proof.** A missing fact is written as `[NEED: price after the pilot]` and comes back to you.
@@ -165,7 +188,8 @@ Works with any agent that can run a command, without installing the skill. Messa
 ## What they do not do
 
 - They do not know your users. `ux-check` predicts; it ends with a short test you can do with five real people.
-- They do not replace taste. The script finds a gap that is 5 px off and a page that is too loud. It does not have the idea for you.
+- They do not replace taste. The script finds a gap that is 5 px off and a page that is too loud. The ideas come from your agent, and the choice is yours.
+- They do not hold a real phone. Chrome plays the devices; look at your page once on a real iPhone before a launch.
 - They do not click, type or send forms on your page.
 - A page the script could not open is reported as "not checked", never as fine.
 

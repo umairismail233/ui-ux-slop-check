@@ -19,10 +19,11 @@ Long rules get skipped. A task gets done. So the check is not a rule at the end 
 **Message 1, the page.** The base goes in here; a gate at the end repairs a page and does not redesign it. Three choices make the page: the look, the moment and the picture. Make them yourself when you can. They are one line each, and they are what a weak model does worst.
 
 ```text
-Build <page> from assets/starter/starter.css and page.html. Keep the classes and the order of the parts.
+Copy the folder assets/starter next to <page>. Build <page> from its page.html. Keep the classes and the order of the parts.
 Look: [sun, leaf, sky, coral or night]
 Headline, the moment the reader knows: [such as "Sunday night, and Friday still has no barista."]
 Picture, a small table from the product: [the rows, the columns, and the one place that is marked]
+What happens to the marked place, once: [such as "Asked|Priya"]
 Say on the page: [the facts, one on each line]
 Know, but do not say: [such as "there are no customers yet"]
 Goal: [the one thing the visitor does]
@@ -74,9 +75,17 @@ One agent of this kind, one invented product, four pages.
 
 **An agent of this kind does what the gate asks and shows what the base shows, and nothing more.** So the look has to be in the base.
 
+**The brand is not a task for the gate.** After a PASS the script may add one line, `BRAND: NO`. An agent that follows orders must not invent a brand. Send it this instead, in a message of its own:
+
+```text
+Run <the ui command> --brand <page>. If it says YES, answer "brand: yes" and stop.
+Otherwise read references/brand.md, write brief.json with three directions and run scripts/brand-board.mjs brief.json.
+Your answer must be the picture and one question: A, B, C, or keep it as it is? Change nothing on the page.
+```
+
 ## 2. The base
 
-`assets/starter/starter.css` has the decisions a weak model gets wrong: sizes, spaces, buttons, fields, focus. `page.html` shows how they are put together and passes both checks, on a phone and a laptop, in all five looks: `data-look="sun"`, `leaf`, `sky`, `coral`, `night`. `sky` and `night` are calm. `sun`, `coral` and `leaf` are loud: one plane of one strong colour over most of the first screen, far more than most loved pages have, so `--feel` points it out. Choose them when the product may be loud. A look is a coloured first screen, a large headline, and a piece of the product standing on its edge. When the project has a colour of its own, put it in `--stage` and `--brand`; the gate notices when the text on it cannot be read.
+`assets/starter/starter.css` has the decisions a weak model gets wrong: sizes, spaces, buttons, fields, focus. `page.html` shows how they are put together and passes both checks on every device in all five looks. Each look has a headline typeface of its own (folder `fonts`: keep it beside the file), and the marked place is solved once while the visitor watches (`scenes.js`; more scenes: [premium.md](premium.md)). The looks: `data-look="sun"`, `leaf`, `sky`, `coral`, `night`. `sky` and `night` are calm. `sun`, `coral` and `leaf` are loud: one plane of one strong colour over most of the first screen, far more than most loved pages have, so `--feel` points it out. Choose them when the product may be loud. A look is a coloured first screen, a large headline, and a piece of the product standing on its edge. When the project has a colour of its own, put it in `--stage` and `--brand`; the gate notices when the text on it cannot be read.
 
 The picture (`.board`) is one small table with one marked place (`td.mark`): the thing the page is about. At most four columns, so that a phone shows all of it.
 

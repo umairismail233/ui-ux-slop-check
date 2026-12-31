@@ -5,6 +5,7 @@
 (options) => {
   const o = { minText: 12, minTap: 24, scale: null, ignore: [], ...options };
   const vw = document.documentElement.clientWidth;
+  const touch = o.touch ?? vw <= 600; // a finger, no mouse
   const found = new Map();
   // One line for all of a kind, the worst first: they often have one cause.
   const ranked = (level, check, message, rank, row) => {
@@ -511,12 +512,79 @@
 
   window.__uiOver = overPicture;
 
+  // ---- 6b. What a mouse does and a finger cannot; what an iPhone does with small fields; bars that stay
+  if (touch) {
+    const seen = new Set();
+    const byHover = (rules) => {
+      for (const rule of rules) {
+        if (rule.media && !matchMedia(rule.media.mediaText).matches) continue;
+        if (rule.cssRules?.length) byHover(rule.cssRules);
+        if (!rule.selectorText?.includes(':hover')) continue;
+        const s = rule.style;
+        if (!(parseFloat(s.opacity) > 0.5 || s.visibility === 'visible' || (s.display && s.display !== 'none'))) continue;
+        for (const one of rule.selectorText.split(',').filter((t) => t.includes(':hover'))) {
+          let els = [];
+          try {
+            els = [...document.querySelectorAll(one.replace(/:hover/g, '').replace(/::[\w-]+/g, '').trim() || '*')];
+          } catch {
+            continue; // a selector this browser does not know
+          }
+          for (const el of els) {
+            const c = css(el);
+            const away = c.display === 'none' || c.visibility === 'hidden' || px(c.opacity) < 0.1;
+            if (!away || seen.has(el) || !el.textContent.trim() || el.closest('[role=tooltip],[aria-hidden=true]')) continue;
+            // A press works too when a button beside it opens the same thing.
+            if (parentOf(el)?.querySelector('[aria-expanded],summary')) continue;
+            seen.add(el);
+            ranked('fix', 'hover only', 'can only be seen with a mouse', 0, name(el));
+          }
+        }
+      }
+    };
+    for (const sheet of [...document.styleSheets, ...document.adoptedStyleSheets])
+      try {
+        byHover(sheet.cssRules);
+      } catch {
+        /* a stylesheet of another site cannot be read */
+      }
+  }
+  if (vw <= 600)
+    for (const el of all)
+      if (el.matches('select,textarea,input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file],[type=submit],[type=button],[type=reset],[type=image])') && px(css(el).fontSize) < 15.95)
+        ranked('fix', 'field zoom', 'an iPhone zooms the page in when this field is pressed (text under 16px)', px(css(el).fontSize), `${r1(px(css(el).fontSize))}px: ${name(el)}`);
+  // A word cut in two by a narrow box ("May" / "a"). Long words and addresses may break.
+  for (const el of all) {
+    if (css(el).wordBreak === 'keep-all' || css(el).hyphens === 'auto') continue;
+    for (const n of el.childNodes) {
+      if (n.nodeType !== 3) continue;
+      for (const { 0: word, index } of n.data.matchAll(/[\p{L}\p{N}]{3,18}/gu)) {
+        if (/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}\p{Script=Lao}\p{Script=Khmer}]/u.test(word) || /\S*[@/._]\S*/.test(n.data.slice(Math.max(0, index - 1), index + word.length + 1).trim().replace(/[.]$/, ''))) continue;
+        const range = document.createRange();
+        range.setStart(n, index);
+        range.setEnd(n, index + word.length);
+        const tops = [...range.getClientRects()].filter((r) => r.width > 1).map((r) => Math.round(r.top));
+        if (tops.length > 1 && Math.max(...tops) - Math.min(...tops) > 6) add('fix', 'broken word', 'a word is cut in two because its box is too narrow', el);
+      }
+    }
+  }
+  if (!o.canvas) {
+    const vh = innerHeight; // bars stand at the edges of this height, also on a page that is wider than the phone
+    const bars = all.filter((el) => ['fixed', 'sticky'].includes(css(el).position) && box(el).width > vw * 0.8 && box(el).height < vh * 0.9 && (box(el).top <= 1 || box(el).bottom >= vh - 1) && !['none'].includes(css(el).pointerEvents));
+    const outerBars = bars.filter((el) => !bars.some((other) => other !== el && other.contains(el)));
+    // Bars can lie on top of each other or be see-through: count the rows of the screen where one is really in front.
+    let taken = 0;
+    for (let y = 4; y < vh; y += 8) if (outerBars.some((el) => box(el).top <= y && box(el).bottom >= y && [0.1, 0.5, 0.9].some((x) => el.contains(document.elementFromPoint(vw * x, y))))) taken += 8;
+    if (taken > vh * 0.35) add('fix', 'bars', `bars that stay on the screen take ${Math.round((taken / vh) * 100)}% of its height`, outerBars[0]);
+    const title = all.find((el) => el.tagName === 'H1');
+    if (title && vh < 500 && box(title).height > vh * 0.8) add('look', 'bars', 'the main heading alone fills a phone on its side', title);
+  }
+
   // ---- 7. Fingers, names and pictures
   const controls = all.filter((el) => el.matches('a[href],button,input:not([type=hidden]),select,textarea,summary,[role=button],[role=tab]'));
   let small = 0;
   const tiny = [];
   // A small target is still easy when nothing else lies within 24px around its middle (WCAG 2.2, 2.5.8).
-  const middles = vw <= 600 ? controls.map((el) => [el, box(el)]) : [];
+  const middles = touch ? controls.map((el) => [el, box(el)]) : [];
   const crowded = (el, b) => {
     const [x, y, r] = [(b.left + b.right) / 2, (b.top + b.bottom) / 2, o.minTap / 2];
     return middles.some(([other, q]) => {
@@ -527,7 +595,7 @@
     });
   };
   for (const el of controls) {
-    if (vw <= 600) {
+    if (touch) {
       const target = el.matches('[type=checkbox],[type=radio]') ? (el.closest('label') ?? el.labels?.[0] ?? el) : el;
       const inText = css(el).display === 'inline' && ownText(parentOf(el));
       const b = box(target);

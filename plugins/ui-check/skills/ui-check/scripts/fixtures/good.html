@@ -56,7 +56,17 @@
         <tr><td>Tue</td><td>8</td><td>4</td><td>Two people, because the market is open.</td></tr>
         <tr><td>Wed</td><td>7</td><td>3</td><td>Milk is delivered to the back door today.</td></tr>
       </table>
+      <!-- must stay quiet: movement that adds to words already there, one moving thing, a hint that a finger also sees -->
+      <style>
+        .js .rise { opacity: 0 } .js .rise.on { opacity: 1; transition: opacity .3s }
+        @media (hover: hover) { .hint i { opacity: 0 } .hint:hover i { opacity: 1 } }
+        @keyframes blink { to { opacity: .5 } } .live { width: 40px; height: 40px; background: var(--teal); animation: blink 1s infinite alternate }
+      </style>
+      <p class="rise">These words are there with and without a script.</p>
+      <script>document.documentElement.classList.add('js'); setTimeout(() => document.querySelector('.rise').classList.add('on'), 100);</script>
+      <p class="hint">Price <i>twelve a month</i></p>
+      <div class="live"></div>
       <h2 style="text-wrap: balance; max-width: 200px">Two or three words alone</h2>
     </main>
-  </body>
+  <p style="width:150px;overflow-wrap:anywhere">Write to a.very.long.address@example-company.example or read example.org/a/long/way</p></body>
 </html>

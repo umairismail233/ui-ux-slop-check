@@ -41,7 +41,21 @@ Put the question that can end it for them first ("Do you have a web app?"), so t
 
 Fewer is not a law. Tests go both ways: some forms lost requests when fields were taken away (`evidence.md`). Remove the fields that ask without a reason, and count before and after. Never promise a percentage.
 
-## 4. When it goes wrong
+## 4. On a phone
+
+Most people do the walk with one thumb, standing, on a slow network. Do it again at 360 x 640, not only on the tall phone of the pictures.
+
+- **The first screen of a small phone** shows what it is and the main button, without scrolling (`small phone` in the report).
+- **Each field brings its own keys:** `type="email"`, `type="tel"`, `type="url"`, `inputmode="numeric"` for a code or a card (`wrong keyboard`). Never `type="number"` for a phone number, a card or a postcode: it drops zeros at the front.
+- **The phone fills in what it knows:** `autocomplete="email"`, `name`, `tel`, `postal-code`, `one-time-code` (`typed by hand`). Paste is always allowed.
+- **The keyboard covers half of the screen.** Is the field still in sight, and is the button reachable when it is open? Look at this by hand; the script does not open a keyboard.
+- **Leaving and coming back** (to read a code, to look something up) must not empty the form.
+- A phone number is a `tel:` link, an address opens the map.
+- Nothing that matters appears only when a mouse rests on it.
+
+How it looks on each device (sizes, edges, landscape) is the work of `ui-check:ui-check --devices`.
+
+## 5. When it goes wrong
 
 | Moment | They must be able to answer |
 | --- | --- |
@@ -55,7 +69,7 @@ Fewer is not a law. Tests go both ways: some forms lost requests when fields wer
 
 Read these in the code or in a test copy. Never send a real form or cause a real error on a live site.
 
-## 5. The end
+## 6. The end
 
 - Say what is true: "sent", "received" and "done" are three things. No party for a step that is only half done.
 - Name what completed, what happens next, who does it and by when. The form's own promise must return here, in the same words.

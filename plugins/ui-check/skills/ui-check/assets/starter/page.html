@@ -4,6 +4,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Morning list: every order on one page</title>
 <link rel="stylesheet" href="starter.css">
+<link rel="stylesheet" href="scenes.css">
+<script src="scenes.js" defer></script>
 <!-- An example that passes. Keep the classes and the order of the parts; replace every word with true ones from the project.
      data-look: sun (food, shops, everyday work), leaf (money, health, nature), sky (offices, travel, schools),
      coral (people, events, beauty), night (tools for technical people). -->
@@ -11,7 +13,7 @@
 <main>
   <div class="stage">
     <header class="wrap bar"><strong>Morning list</strong><a href="#order">Make my first list</a></header>
-    <div class="wrap stack">
+    <div class="wrap stack arrive">
       <!-- The moment the reader knows, in their words. Not the name of the product and not what kind of thing it is. -->
       <h1>Five in the morning, and one order is missing.</h1>
       <!-- What the product does about it, in one sentence. -->
@@ -20,13 +22,14 @@
       <p class="small">Free for one bakery.</p>
     </div>
   </div>
-  <!-- The picture shows that moment in the product. At most four columns, short words, one .mark. -->
+  <!-- The picture shows that moment in the product. At most four columns, short words, one .mark.
+       data-then: what happens to the marked place while the visitor watches, once. The last word is how it ends. -->
   <div class="wrap show"><div class="panel">
     <table class="board">
       <thead><tr><th>Tuesday</th><th>Rye</th><th>Rolls</th><th>Seed loaf</th></tr></thead>
       <tbody>
         <tr><th>Station</th><td class="on">12</td><td class="on">140</td><td class="on">8</td></tr>
-        <tr><th>Market</th><td class="on">24</td><td class="mark">Missing</td><td class="on">16</td></tr>
+        <tr><th>Market</th><td class="on">24</td><td class="mark" data-then="Asked|24">Missing</td><td class="on">16</td></tr>
         <tr><th>School</th><td class="on">12</td><td class="on">90</td><td class="on">12</td></tr>
       </tbody>
     </table>

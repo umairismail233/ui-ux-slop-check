@@ -1,5 +1,7 @@
 # Choose a colour palette
 
+**First the brand gate ([brand.md](brand.md)).** For a site or an app without a brand, a palette alone changes the paint and not the impression; the colours come out of the brand idea there. This file is for the rest: a tool, a dashboard, an extra colour, or a user who wants colours only.
+
 Only for a project without colours, or when the user asks for new ones. A project that has colours keeps them: [follow-theme.md](follow-theme.md).
 
 ## 1. What it has to do

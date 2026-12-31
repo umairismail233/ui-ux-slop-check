@@ -1,26 +1,37 @@
 /* A ready base for a page when the project has no look of its own yet. Choose one look on <body>, use the classes,
    and write no other colour, size or space. When the project has a theme, the theme wins and this file is not used. */
+/* Fonts: open licence (SIL OFL), in the folder fonts beside this file. Copy that folder with it. A browser loads only the two in use.
+   They hold the Latin letters of Western Europe; for another script choose a font of its own. */
+@font-face { font-family: "Bricolage Grotesque"; src: url("fonts/bricolage-grotesque.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Fraunces"; src: url("fonts/fraunces.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Schibsted Grotesk"; src: url("fonts/schibsted-grotesk.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Gabarito"; src: url("fonts/gabarito.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Funnel Display"; src: url("fonts/funnel-display.woff2") format("woff2"); font-weight: 300 800; font-display: swap; }
+@font-face { font-family: "Figtree"; src: url("fonts/figtree.woff2") format("woff2"); font-weight: 300 900; font-display: swap; }
+
 :root {
   --ink: #17181c; --soft: #4d5560; --ground: #ffffff; --line: #d5d9de; --alert: #b42318;
   --s1: 8px; --s2: 16px; --s3: 24px; --s4: 40px; --s5: clamp(56px, 7vw, 88px); --lift: 120px;
-  --small: 14px; --text: 17px; --lead: 20px; --big: 24px; --head: clamp(28px, 3.4vw, 40px); --title: clamp(40px, 6vw, 68px);
+  --small: 14px; --text: 17px; --lead: 20px; --big: 24px; --head: clamp(28px, 3.4vw, 40px); --title: clamp(40px, 6.4vw, 104px);
   --round: 12px; --wide: 1040px; --read: 60ch;
+  --plain: Figtree, system-ui, "Segoe UI", Roboto, sans-serif; --voice: var(--plain); --loud: 700; --tight: -0.03em;
 }
 /* The looks. --stage: the ground of the first screen. --brand: buttons. --tint: a filled place in the picture. */
-[data-look="sun"] { --stage: #ffcf33; --stage-ink: #17181c; --brand: #17181c; --on-brand: #ffffff; --call: #17181c; --on-call: #ffffff; --tint: #fff1c2; }
-[data-look="leaf"] { --stage: #0f4a35; --stage-ink: #ffffff; --brand: #0f4a35; --on-brand: #ffffff; --call: #d6f58a; --on-call: #12301f; --tint: #dcf3e4; }
-[data-look="sky"] { --stage: #b9dcff; --stage-ink: #0b2545; --brand: #0b2545; --on-brand: #ffffff; --call: #0b2545; --on-call: #ffffff; --tint: #e3f1ff; }
-[data-look="coral"] { --stage: #ff9a7b; --stage-ink: #2b0f08; --brand: #2b0f08; --on-brand: #ffffff; --call: #2b0f08; --on-call: #ffffff; --tint: #ffe6dd; }
-[data-look="night"] { --stage: #15171e; --stage-ink: #ffffff; --brand: #15171e; --on-brand: #ffffff; --call: #ffd54a; --on-call: #17181c; --tint: #e8eaf0; }
+[data-look="sun"] { --stage: #ffcf33; --stage-ink: #17181c; --brand: #17181c; --on-brand: #ffffff; --call: #17181c; --on-call: #ffffff; --tint: #fff1c2; --voice: "Bricolage Grotesque", var(--plain); }
+[data-look="leaf"] { --stage: #0f4a35; --stage-ink: #ffffff; --brand: #0f4a35; --on-brand: #ffffff; --call: #d6f58a; --on-call: #12301f; --tint: #dcf3e4; --voice: Fraunces, Georgia, serif; --loud: 560; --tight: -0.02em; }
+[data-look="sky"] { --stage: #b9dcff; --stage-ink: #0b2545; --brand: #0b2545; --on-brand: #ffffff; --call: #0b2545; --on-call: #ffffff; --tint: #e3f1ff; --voice: "Schibsted Grotesk", var(--plain); }
+[data-look="coral"] { --stage: #ff9a7b; --stage-ink: #2b0f08; --brand: #2b0f08; --on-brand: #ffffff; --call: #2b0f08; --on-call: #ffffff; --tint: #ffe6dd; --voice: Gabarito, var(--plain); --tight: -0.015em; }
+[data-look="night"] { --stage: #15171e; --stage-ink: #ffffff; --brand: #15171e; --on-brand: #ffffff; --call: #ffd54a; --on-call: #17181c; --tint: #e8eaf0; --voice: "Funnel Display", var(--plain); }
 
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
-body { font: 400 var(--text)/1.55 system-ui, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--ground); overflow-wrap: break-word; }
+body { font: 400 var(--text)/1.55 var(--plain); color: var(--ink); background: var(--ground); overflow-wrap: break-word; }
 img, svg, video { display: block; max-width: 100%; height: auto; }
 a { color: inherit; }
 :focus-visible { outline: 3px solid var(--brand); outline-offset: 3px; }
-h1 { font-size: var(--title); font-weight: 800; line-height: 1.04; letter-spacing: -0.02em; max-width: 20ch; text-wrap: balance; }
-h2 { font-size: var(--head); font-weight: 800; line-height: 1.12; letter-spacing: -0.015em; text-wrap: balance; }
+h1, h2, h3 { font-family: var(--voice); font-weight: var(--loud); }
+h1 { font-size: var(--title); line-height: 1.02; letter-spacing: var(--tight); max-width: 20ch; text-wrap: balance; }
+h2 { font-size: var(--head); line-height: 1.1; letter-spacing: calc(var(--tight) * 0.7); text-wrap: balance; }
 h3 { font-size: var(--big); line-height: 1.25; text-wrap: balance; }
 p { max-width: var(--read); text-wrap: pretty; }
 .lead { font-size: var(--lead); max-width: 34ch; text-wrap: balance; }
@@ -42,18 +53,26 @@ p { max-width: var(--read); text-wrap: pretty; }
 
 /* Parts. One .button on a screen; everything else that can be pressed is a link */
 .button { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 var(--s3); border: 1px solid var(--brand); border-radius: var(--round); background: var(--brand); color: var(--on-brand); font-family: inherit; font-size: var(--text); font-weight: 700; line-height: 1.2; text-decoration: none; cursor: pointer; }
-.button:hover { filter: brightness(1.12); }
+.button { transition: transform 0.15s, filter 0.15s; }
+@media (hover: hover) { .button:hover { filter: brightness(1.12); } }
+.button:active { transform: scale(0.98); }
 .panel { display: grid; gap: var(--s2); padding: var(--s3); border: 1px solid var(--line); border-radius: var(--round); background: var(--ground); color: var(--ink); box-shadow: 0 16px 40px rgb(23 24 28 / 0.12); }
 .form { width: min(100%, 440px); text-align: left; }
 .field { display: grid; gap: var(--s1); width: 100%; font-weight: 700; }
 .field input, .field select, .field textarea { width: 100%; min-height: 52px; padding: var(--s1) var(--s2); border: 1px solid #7d858e; border-radius: var(--round); background: var(--ground); color: inherit; font: inherit; font-weight: 400; }
 
+::selection { background: var(--ink); color: var(--ground); }
+
 /* The picture: a small true piece of the product. td.on is a filled place, td.mark the one place the page is about */
-.board { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: var(--s1); font-size: var(--small); text-align: left; }
+.board { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: var(--s1); font-size: var(--small); font-variant-numeric: tabular-nums; text-align: left; }
 .board th { font-weight: 600; color: var(--soft); }
 .board tbody th { font-size: var(--text); color: var(--ink); }
 .board td { height: 52px; padding: 0 12px; border: 2px solid transparent; border-radius: 8px; font-weight: 600; background: #f3f4f6; }
 .board td.on { background: var(--tint); }
 .board td.mark { background: var(--ground); border: 2px dashed var(--alert); color: var(--alert); }
+@media (max-width: 380px) { :root { --title: 36px; } .wrap { width: calc(100% - 32px); } }
+/* A phone on its side: the button has to stay on the first screen */
+@media (max-height: 480px) { :root { --title: 40px; --s4: 16px; } .stack { gap: var(--s2); } .stage h1 { max-width: none; } .bar { min-height: 52px; } }
 @media (max-width: 600px) { .board { border-spacing: 4px; } .board tbody th { font-size: var(--small); } .board td { padding: 0 8px; } .panel { padding: var(--s2); } }
+@media (max-width: 380px) { .board td { padding: 0 2px; } .panel:has(.board) { padding: var(--s1); } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

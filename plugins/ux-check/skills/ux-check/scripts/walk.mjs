@@ -28,6 +28,7 @@ import { Browser, sleep } from './browser.mjs';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const DEADLINE = 100_000;
 const AT_ONCE = 3;
+const SMALL_PHONE = { width: 360, height: 640 };
 const args = process.argv.slice(2);
 const take = (flag, fallback) => {
   const at = args.indexOf(flag);
@@ -120,6 +121,14 @@ async function visit(browser, { url, name, hashes }, folder) {
     const page = await run(`(${readPage})()`);
     if (!page.lines.length) throw new Error('the page is empty');
     page.unfilled = await run(filling);
+    // Does the button of the first screen still show on a small phone, with the browser's own bars taking their part?
+    if (widths[0] <= 600) {
+      await cdp('Emulation.setDeviceMetricsOverride', { ...SMALL_PHONE, deviceScaleFactor: 1, mobile: true });
+      await sleep(200);
+      page.small = (await run(`(${readPage})()`)).lines.filter((l) => l.zone === 'main' && l.kind === 'button').map((l) => ({ text: l.text, y: l.y }));
+      await size(widths[0]);
+      await sleep(100);
+    }
     const pictures = [];
     for (const width of shots ? widths : []) {
       if (width !== widths[0]) {
@@ -212,6 +221,36 @@ function wording(p, main) {
   return found;
 }
 
+/** What a phone needs to know about a field: which keys to show, and what it may fill in by itself. */
+const FIELDS = [
+  { what: /\be-?mail\b/i, types: ['email'], keys: ['email'], fill: 'email' },
+  { what: /\b(phone|mobile|telephone|tel|whatsapp)\b/i, types: ['tel'], keys: ['tel', 'numeric'], fill: 'tel' },
+  { what: /\b(website|web address|url)\b/i, types: ['url'], keys: ['url'] },
+  { what: /\b(how many|number of|quantity|amount)\b/i, types: ['number'], keys: ['numeric', 'decimal'] },
+  { what: /\b(card number|one-time code|verification code)\b/i, types: [], keys: ['numeric'], fill: 'cc-number or one-time-code' },
+  { what: /^(your |full |first |last )?(full )?name\b|\b(first|last|full|your) name\b/i, fill: 'name' },
+  { what: /\b(postcode|post code|zip code|postal code)\b/i, fill: 'postal-code' },
+];
+function onAPhone(p, main) {
+  const found = [];
+  const wrong = [];
+  const alone = [];
+  for (const l of main) {
+    if (!l.ask?.typed || l.ask.tag !== 'INPUT' || l.ask.type === 'search') continue;
+    const label = l.text.replace(/ \(needed\)$/, '');
+    if (label.length > 60 || /\bor\b/i.test(label)) continue; // "Email or user name" is right as plain text
+    const rule = FIELDS.find((f) => f.what.test(label)) ?? (label === '(field without a name)' ? FIELDS.find((f) => f.what.test(l.ask.called)) : undefined);
+    if (!rule) continue;
+    if (rule.types && !rule.types.includes(l.ask.type) && !rule.keys.includes(l.ask.keys)) wrong.push(`"${label}" (${rule.types[0] ? `type="${rule.types[0]}"` : `inputmode="${rule.keys[0]}"`})`);
+    if (rule.fill && (!l.ask.fill || l.ask.fill === 'off')) alone.push(`"${label}" (autocomplete="${rule.fill}")`);
+  }
+  if (wrong.length) found.push(['wrong keyboard', `${p.path}: a phone shows the letters, not the right keys: ${wrong.slice(0, 5).join(', ')}`]);
+  if (alone.length) found.push(['typed by hand', `${p.path}: the phone may not fill this in: ${alone.slice(0, 5).join(', ')}`]);
+  const seen = main.find((l) => l.kind === 'button' && l.screen === 1);
+  if (seen && p.small?.length && !p.small.some((b) => b.y < SMALL_PHONE.height - 40)) found.push(['small phone', `${p.path}: "${seen.text.slice(0, 40)}" is not on the first screen of a small phone (${SMALL_PHONE.width} x ${SMALL_PHONE.height}); it begins at ${Math.round(p.small[0].y)} px`]);
+  return found;
+}
+
 /** The facts of a page: what a new version has no right to change by accident. */
 function facts(page) {
   const all = [page.title, ...page.lines.map((l) => l.text)].join('\n');
@@ -251,7 +290,7 @@ function remarks(pages, routes, goal) {
       notes.push(['dead end', `${p.path}: nothing in the page leads on`]);
     if (actions.length && !actions.some((l) => l.screen === 1)) notes.push(['first screen', `${p.path}: nothing to press on the first screen`]);
     if (!main.some((l) => l.kind === 'h1')) notes.push(['headline', `${p.path}: no main headline`]);
-    notes.push(...wording(p, main));
+    notes.push(...wording(p, main), ...onAPhone(p, main));
     for (const l of main) {
       if (/^h[1-4]$/.test(l.kind) && /^(it|its|this|that|these|those|they|them)\b/i.test(l.text))
         notes.push(['pointing word', `${p.path}: "${l.text}" starts with a word that points back; someone who skims has not read what it points to`]);
@@ -386,6 +425,9 @@ const RECIPES = {
   'dead end': 'End the page with one link or button to the next step.',
   headline: 'Give the page one h1 that says what the reader gets here.',
   'first screen': 'Put the main link or button on the first screen.',
+  'small phone': 'Bring the main button higher: a shorter headline or text above it, or less space. Do not make the text smaller than 16px.',
+  'wrong keyboard': 'Give the field the type or inputmode that stands beside it. Keep its label.',
+  'typed by hand': 'Give the field the autocomplete that stands beside it.',
   'says who': 'Put the source beside the claim, or take the claim out. Never write a number that the author did not give you.',
   'talks itself down': 'Take this line out. It was a note for you, not for the reader. Claim nothing in its place.',
   'said twice': 'Take the line out, or put a new fact from the author in its place. When a section is then empty, take out the section.',
@@ -431,7 +473,7 @@ try {
     const local = await walk(browser, pathToFileURL(join(HERE, 'fixtures/local/index.html')).href, join(folder, 'local'), '');
     const strays = local.list.length !== 2 || local.failed.length > 0;
     console.log(`local files: ${strays ? `opened ${[...local.list.map((p) => p.path), ...local.failed.map((f) => f.url)].join(', ')}` : 'stayed in their folder'}`);
-    const wanted = ['dead end', 'first screen', 'headline', 'pointing word', 'promise', 'missing place', 'one name, two places', 'unfinished', 'fits any company', 'says who', 'pressure', 'vague button', 'long sentence', 'about whom', 'letters', 'many choices', 'one place, many names', 'wall of text', 'talks itself down', 'said twice'];
+    const wanted = ['dead end', 'first screen', 'headline', 'pointing word', 'promise', 'missing place', 'one name, two places', 'unfinished', 'fits any company', 'says who', 'pressure', 'vague button', 'long sentence', 'about whom', 'letters', 'many choices', 'one place, many names', 'wall of text', 'talks itself down', 'said twice', 'small phone', 'wrong keyboard', 'typed by hand'];
     const got = new Set(poor.notes.map(([kind]) => kind));
     const missed = wanted.filter((w) => !got.has(w));
     const all = fine.list.flatMap((p) => p.lines.map((l) => l.text)).join('\n');
@@ -440,7 +482,7 @@ try {
     console.log(`words lost on the good site: ${lost.length}${lost.map((t) => `\n  ${t}`).join('')}`);
     // A button to a place inside a page is kept or broken by the words there, not by the top of that page.
     if (!poor.notes.some(([kind, text]) => kind === 'promise' && text.includes('b.html#form, where the first words are "Tell us about you"'))) missed.push('promise at a place');
-    if (!fine.routes.cost?.startsWith('1 click, then 2 questions (1 needed, 1 to type)')) missed.push(`cost of the way (${fine.routes.cost})`);
+    if (!fine.routes.cost?.startsWith('1 click, then 3 questions (1 needed, 2 to type)')) missed.push(`cost of the way (${fine.routes.cost})`);
     const { gone, fresh } = changes(...(await both(browser, ['old', 'new'].map((n) => pathToFileURL(join(HERE, `fixtures/versions/${n}.html`)).href))));
     const told = [gone, fresh].map((l) => l.join('\n'));
     if (!['Tideline', '$12', 'hello@tideline.example', 'Phone number'].every((t) => told[0].includes(t)) || !told[1].includes('Shoreline') || /Kitchen|Monday/.test(told.join())) missed.push(`changes between two versions (${told.join(' / ')})`);

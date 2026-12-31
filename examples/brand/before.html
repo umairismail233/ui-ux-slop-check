@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rotabean: the weekly staff rota for your café</title>
+<meta name="description" content="Rotabean makes the weekly staff rota for a café. It marks a shift nobody has and asks the people who are free that day. Free for one café, no card needed.">
+<meta name="theme-color" content="#161310">
+<link rel="preload" href="fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="starter.css">
+<link rel="stylesheet" href="scenes.css">
+<script src="scenes.js" defer></script>
+<style>
+/* Rotabean: Thursday night to Saturday morning. A filled shift is a lit window; the empty one is dark. */
+body[data-look] { --stage: #161310; --stage-ink: #fff6e0; --call: #ffcf33; --on-call: #17181c; --wide: 1120px; --lift: 0px; background: var(--stage); color: var(--stage-ink); }
+.stage { padding-bottom: 0; }
+.stage h1 { max-width: 17ch; }
+.board { --soft: #b9ad98; --ink: #fff6e0; border-spacing: 12px; font-size: 18px; }
+.board td { height: 84px; padding: 0 20px; border-radius: 10px; font-weight: 700; }
+.board td.on { background: linear-gradient(#ffdc6b, #ffc21f); color: #2a1c00; }
+.board td.mark { background: #1f1b16; border-color: #6d6252; color: #fff6e0; }
+.board thead th { font-size: 16px; padding-left: 20px; }
+.board thead th:first-child { padding-left: 0; }
+.board tbody th { font-size: 18px; }
+/* The newly lit window: the others turn down, so that the eye finds it */
+.story .on:not(.lit) { background: #4a3710; color: #f3dfae; }
+.story .lit { background: linear-gradient(#fff0b8, #ffcf33); box-shadow: 0 0 0 1px #ffe89a, 0 0 56px 4px rgb(255 207 51 / 0.45); }
+.front { padding-block: var(--s4) var(--s5); }
+.story h2 { --head: clamp(32px, 4.4vw, 60px); max-width: 12ch; }
+.story .shot { background: #1c1813; padding: var(--s3); }
+.story .board { border-spacing: 8px; }
+.morning { background: #ffcf33; color: #17181c; }
+.morning :focus-visible { outline-color: #17181c; }
+@media (max-width: 600px) {
+  .board { border-spacing: 5px; font-size: 16px; } .board td { height: 64px; padding: 0 10px; }
+  .board thead th { padding-left: 10px; font-size: 14px; } .board tbody th { font-size: 14px; }
+  .story .board { font-size: 14px; } .story .board td { padding: 0 6px; height: 56px; }
+  .story .board thead th { padding-left: 6px; }
+  .board thead th:first-child, .story .board thead th:first-child { padding-left: 0; }
+  .story .shot { padding: var(--s2); }
+}
+@media (max-width: 380px) { .board, .story .board { border-spacing: 4px; font-size: 14px; } .board thead th { padding-left: 4px; } .story .shot { padding: 8px 4px; } .story .board th { letter-spacing: -0.01em; } }
+</style>
+<body data-look="sun">
+<main>
+  <div class="stage">
+    <header class="wrap bar"><strong>Rotabean</strong><a href="#start">Get a sign-in link</a></header>
+    <div class="wrap stack arrive">
+      <h1>Thursday night, and Saturday still has no barista.</h1>
+      <p class="lead">Rotabean makes the weekly staff rota for a café.</p>
+      <a class="button" href="#start">Leave your email</a>
+    </div>
+    <div class="wrap front">
+      <table class="board">
+        <thead><tr><th>Role</th><th>Thu</th><th>Fri</th><th>Sat</th></tr></thead>
+        <tbody>
+          <tr><th>Counter</th><td class="on">Maya</td><td class="on">Tom</td><td class="on">Maya</td></tr>
+          <tr><th>Barista</th><td class="on">Priya</td><td class="on">Priya</td><td class="mark">Empty</td></tr>
+          <tr><th>Kitchen</th><td class="on">Tom</td><td class="on">Maya</td><td class="on">Tom</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="wrap front">
+    <ol class="story" style="--beats: 2; --near: 1.7; --x: 96%; --y: 60%">
+      <li><div class="say"><h2>A shift nobody has is marked.</h2></div><div class="shot"><div class="near"><table class="board">
+        <thead><tr><th>Role</th><th>Thu</th><th>Fri</th><th>Sat</th></tr></thead>
+        <tbody>
+          <tr><th>Counter</th><td class="on">Maya</td><td class="on">Tom</td><td class="on">Maya</td></tr>
+          <tr><th>Barista</th><td class="on">Priya</td><td class="on">Priya</td><td class="mark">Empty</td></tr>
+          <tr><th>Kitchen</th><td class="on">Tom</td><td class="on">Maya</td><td class="on">Tom</td></tr>
+        </tbody>
+      </table></div></div></li>
+      <li><div class="say"><h2>The people who are free that day are asked.</h2></div><div class="shot"><div class="near"><table class="board">
+        <thead><tr><th>Role</th><th>Thu</th><th>Fri</th><th>Sat</th></tr></thead>
+        <tbody>
+          <tr><th>Counter</th><td class="on">Maya</td><td class="on">Tom</td><td class="on">Maya</td></tr>
+          <tr><th>Barista</th><td class="on">Priya</td><td class="on">Priya</td><td class="on lit">Priya</td></tr>
+          <tr><th>Kitchen</th><td class="on">Tom</td><td class="on">Maya</td><td class="on">Tom</td></tr>
+        </tbody>
+      </table></div></div></li>
+    </ol>
+  </div>
+  <div class="morning open" id="start"><section class="wrap section end">
+    <h2>Leave your email, get a sign-in link</h2>
+    <form class="panel form">
+      <label class="field">Your email <input type="email" name="email" autocomplete="email" required></label>
+      <button class="button">Email me the sign-in link</button>
+    </form>
+    <p class="small">Free for one café. No card needed.</p>
+  </section>
+  <footer class="wrap bar small"><span>Rotabean. The weekly staff rota for a café.</span></footer></div>
+</main>
+</body>
+</html>

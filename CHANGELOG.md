@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.4.0 (2027-01-01)
+
+- **ui-check 1.9.0**
+  - **The brand gate**, `--brand`: does the page have a logo, typeface, colour, icon and sharing picture of its own? If yes, all of it stays. If not, `brand-board.mjs` draws one picture with three directions on the user's own words, and the user chooses. It refuses a changed name, colours nobody can read, and three versions that differ only in colour.
+  - **Premium:** a guide that starts with one idea, five scenes without a library, six open-licence fonts in the starter base, and a list of 12 libraries with licence and size.
+  - **All devices**, `--devices`: seven screens, then with movement and without scripts. `--strict` always does this now, so it takes about 20 seconds a page and can find more than before.
+  - New faults: a word cut in two, content that needs a mouse, fields that make an iPhone zoom, bars that cover a phone, text that needs a script to be seen, too much or costly movement, a heavy page.
+- **ux-check 2.5.0**
+  - The way on a phone: wrong keyboard, fields the phone may not fill in, a main button below the first screen of a small phone.
+- The slop example has a field of 16 px instead of 14, so that it still has the 17 faults of the pictures.
+
 ## 1.3.1 (2027-01-01)
 
 - **ui-check 1.7.1:** says which looks are calm and which are loud. The README shows one agent's four tries.

@@ -13,6 +13,8 @@ This project is under the [MIT licence](LICENSE). It contains or builds on the w
 | ux-check | [cuellarfr/design-skills](https://github.com/cuellarfr/design-skills) | `7e25e66` | [LICENSE-cuellarfr](plugins/ux-check/skills/ux-check/licenses/LICENSE-cuellarfr) |
 | ux-check | [yaxeen/storytelling-skills](https://github.com/yaxeen/storytelling-skills) | `24ef3c1` | [LICENSE-yaxeen](plugins/ux-check/skills/ux-check/licenses/LICENSE-yaxeen) |
 
+The starter base and the brand example contain the fonts Bricolage Grotesque, Fraunces, Schibsted Grotesk, Gabarito, Funnel Display and Figtree, each under the SIL Open Font License; the licence text lies [beside each file](plugins/ui-check/skills/ui-check/assets/starter/fonts).
+
 The example page uses the font [Figtree](https://github.com/erikdkennedy/figtree) under the [SIL Open Font License](examples/fixed/FIGTREE-OFL.txt).
 
 These projects did not take part in this one and do not endorse it.

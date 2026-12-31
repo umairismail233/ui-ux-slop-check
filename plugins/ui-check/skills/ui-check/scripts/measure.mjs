@@ -4,10 +4,13 @@
 //
 //   node measure.mjs <url or .html file> [more pages] [options]
 //     --widths 390,1366    widths to open (add 320 for the narrowest phone, 1920 for a wide screen)
+//     --devices            seven screens instead of two (small phone, phone, phone on its side, two tablets, laptop, large screen),
+//                          then once with movement and once with the page's scripts switched off. --strict does this by itself
 //     --dark               dark mode
 //     --slow               slow connection and phone processor, to see what jumps while loading
 //     --feel               compare the first screen with home pages people love (references/feel.md); for pages that introduce something
 //     --strict             for agents that follow orders: three tasks at a time, then PASS or FAIL (references/simple-agents.md)
+//     --brand              the brand gate: logo, typeface, colour, icon. YES, PARTLY or NO, and what to do (references/brand.md)
 //     --only fix           leave out the "look" lines
 //     --shots 4            screens to photograph for each page and width (0: none)
 //     --out <folder>       where the pictures go (default: a new folder in the temp folder)
@@ -25,6 +28,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { judge, said, tell } from './brand.mjs';
 import { GATE, RECIPES, strict } from './recipes.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -45,10 +49,13 @@ const has = (flag) => {
 const selfTest = has('--self-test');
 const [asJson, dark, slow] = [has('--json'), has('--dark'), has('--slow')];
 const feel = has('--feel') || selfTest;
+const brandOnly = has('--brand');
 const orders = has('--strict');
+const ownWidths = args.includes('--widths');
+const everywhere = (has('--devices') || orders) && !ownWidths;
 const only = take('--only', '');
-const shots = Number(take('--shots', selfTest ? '0' : '4'));
-const widths = take('--widths', '390,1366').split(',').map(Number);
+const shots = Number(take('--shots', selfTest ? '0' : brandOnly ? '1' : '4'));
+const widths = take('--widths', brandOnly ? '1366' : '390,1366').split(',').map(Number);
 const outDir = take('--out', '');
 const post = take('--post', '');
 const each = take('--each', '');
@@ -70,6 +77,16 @@ if (unknown || !pages.length || widths.some((w) => !(w >= 200)) || !(shots >= 0)
   console.error(unknown ? `Unknown option ${unknown}` : 'Usage: node measure.mjs <url or .html file> [--widths 390,1366] [--dark] [--slow]');
   process.exit(2);
 }
+/** Chrome plays these. It is not Safari, and not a real phone in a hand. */
+const DEVICES = [
+  { place: 'small phone 320', width: 320, height: 640, phone: true },
+  { place: 'phone 390', width: 390, height: 844, phone: true },
+  { place: 'phone on its side 844', width: 844, height: 390, phone: true },
+  { place: 'tablet 768', width: 768, height: 1024, touch: true },
+  { place: 'tablet on its side 1024', width: 1024, height: 768, touch: true },
+  { place: 'laptop 1366', width: 1366, height: 768 },
+  { place: 'large screen 1920', width: 1920, height: 1080 },
+];
 const urls = pages.map((p) => (/^https?:|^file:/.test(p) ? p : pathToFileURL(resolve(p)).href));
 const configFile = resolve('.ui-check.json');
 const config = !selfTest && existsSync(configFile) ? JSON.parse(readFileSync(configFile, 'utf8')) : {};
@@ -77,6 +94,8 @@ const source = (file) => readFileSync(join(HERE, file), 'utf8').replace(/^(?:\/\
 const inPage = source('in-page.js');
 const inPixels = source('pixels.js');
 const inFeel = source('feel.js');
+const inMoving = source('moving.js');
+const inBrand = source('brand.js');
 const loved = JSON.parse(readFileSync(join(HERE, '../references/loved.json'), 'utf8'));
 
 function findBrowser() {
@@ -186,9 +205,75 @@ const HARD = 'text is hard to read on its ground'; // as in in-page.js
 const LOOK = `((el) => [el, el.parentElement].filter(Boolean).map((e) => { const s = getComputedStyle(e);
   return [s.outlineStyle === 'none' ? '' : s.outlineStyle + s.outlineWidth + s.outlineColor, s.boxShadow, s.borderColor, s.backgroundColor, s.textDecorationLine].join() }).join('|'))`;
 
-async function check(browser, { url, width, canvas }) {
-  const phone = !canvas && width <= 600;
-  const height = canvas ? canvas.size[1] : phone ? 844 : 768;
+/** With movement allowed, then with the page's scripts switched off: does it move too much, and are the words there without help? */
+async function trial(browser, { url }) {
+  const look = async (scripts) => {
+    const { browserContextId } = await browser.send('Target.createBrowserContext');
+    const { targetId } = await browser.send('Target.createTarget', { url: 'about:blank', browserContextId });
+    const { sessionId } = await browser.send('Target.attachToTarget', { targetId, flatten: true });
+    const cdp = (method, params) => browser.send(method, params, sessionId);
+    const run = async (expression) => (await cdp('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result.value;
+    let loaded;
+    const load = new Promise((done) => (loaded = done));
+    const bytes = { all: 0, script: 0 };
+    const kinds = new Map();
+    const stop = browser.on(({ method, params, sessionId: from }) => {
+      if (from !== sessionId) return;
+      if (method === 'Page.loadEventFired') loaded();
+      if (method === 'Network.responseReceived') kinds.set(params.requestId, params.type);
+      if (method === 'Network.loadingFinished') {
+        bytes.all += params.encodedDataLength;
+        if (kinds.get(params.requestId) === 'Script') bytes.script += params.encodedDataLength;
+      }
+    });
+    try {
+      await Promise.all(['Page.enable', 'Network.enable'].map((m) => cdp(m)));
+      if (process.env.UI_CHECK_COOKIE)
+        for (const pair of process.env.UI_CHECK_COOKIE.split(';')) {
+          const at = pair.indexOf('=');
+          if (at > 0) await cdp('Network.setCookie', { url, name: pair.slice(0, at).trim(), value: pair.slice(at + 1).trim() });
+        }
+      await cdp('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+      await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'no-preference' }] });
+      if (!scripts) await cdp('Emulation.setScriptExecutionDisabled', { value: true });
+      await cdp('Page.navigate', { url });
+      await Promise.race([load, sleep(12_000)]);
+      await sleep(scripts ? 1200 : 300);
+      const start = await run(`(${inMoving})()`);
+      if (!scripts) return { start };
+      const high = await run('Math.min(document.scrollingElement.scrollHeight, 20000)');
+      for (let y = 0; y < high; y += 600) {
+        await run(`scrollTo({ top: ${y}, behavior: 'instant' })`);
+        await sleep(110);
+      }
+      await sleep(900);
+      return { start, end: await run(`(${inMoving})()`), bytes };
+    } finally {
+      stop();
+      await browser.send('Target.disposeBrowserContext', { browserContextId }).catch(() => {});
+    }
+  };
+  const [on, off] = await Promise.all([look(true), look(false)]);
+  const findings = [];
+  const put = (level, check, message, where) => where.length && findings.push({ level, check, message, count: where.length, where: where.slice(0, 6) });
+  const read = new Set(on.end.read.map((t) => t.text));
+  const plain = new Set(off.start.read.map((t) => t.text)); // the same words stand somewhere else on the page
+  put('fix', 'without script', 'words nobody can read when the script does not run', off.start.hidden.filter((t) => read.has(t.text) && !plain.has(t.text)).map((t) => t.name));
+  if (off.start.letters < on.start.letters * 0.3) put('look', 'without script', 'the page is nearly empty without its scripts', ['usual for a web app, a loss for a page that introduces something']);
+  if (on.start.moving.length > 2) put('look', 'movement', `${on.start.moving.length} things move without end on the first screen`, on.start.moving);
+  const waiting = on.start.hidden.filter((t) => t.below && read.has(t.text));
+  if (waiting.length > 8) put('look', 'movement', 'nearly every block fades in while scrolling', waiting.map((t) => t.name));
+  put('look', 'costly movement', 'moves by changing its size or place in the layout: slow on a cheap phone', [...new Set([...on.start.costly, ...on.end.costly])]);
+  const mb = (n) => (n / 1048576).toFixed(1);
+  if (on.bytes.all > 3 * 1048576 || on.bytes.script > 800 * 1024)
+    put(on.bytes.all > 12 * 1048576 ? 'fix' : 'look', 'weight', `heavy for a phone on a slow network: ${mb(on.bytes.all)} MB, ${mb(on.bytes.script)} MB of it scripts`, ['smaller pictures and video first; load a heavy library only when its part comes into view']);
+  return { url, width: 0, findings, pictures: [] };
+}
+
+async function check(browser, { url, width, canvas, device }) {
+  const phone = !canvas && (device ? !!device.phone : width <= 600);
+  const finger = phone || !!device?.touch;
+  const height = canvas ? canvas.size[1] : device ? device.height : phone ? 844 : 768;
   const { browserContextId } = await browser.send('Target.createBrowserContext');
   const { targetId } = await browser.send('Target.createTarget', { url: 'about:blank', browserContextId });
   const { sessionId } = await browser.send('Target.attachToTarget', { targetId, flatten: true });
@@ -200,6 +285,7 @@ async function check(browser, { url, width, canvas }) {
   };
   const errors = new Set();
   const asked = new Map();
+  const refused = new Set();
   const missing = new Map();
   let busy = 0;
   let quietSince = Date.now();
@@ -214,7 +300,11 @@ async function check(browser, { url, width, canvas }) {
       asked.set(params.requestId, params.request.url);
     }
     if (method === 'Network.loadingFailed' && !params.canceled) missing.set(asked.get(params.requestId), params.type);
-    if (method === 'Network.responseReceived' && params.response.status >= 400) missing.set(params.response.url, params.type);
+    if (method === 'Network.responseReceived' && params.response.status >= 400) {
+      refused.add(params.requestId);
+      missing.set(params.response.url, params.type);
+    }
+    if (method === 'Network.loadingFinished' && !refused.has(params.requestId)) missing.delete(asked.get(params.requestId)); // a preload may fail where the real request works
     if (method === 'Network.loadingFinished' || method === 'Network.loadingFailed') {
       busy = Math.max(0, busy - 1);
       quietSince = Date.now();
@@ -227,6 +317,7 @@ async function check(browser, { url, width, canvas }) {
   try {
     await Promise.all(['Page.enable', 'Runtime.enable', 'Network.enable'].map((m) => cdp(m)));
     await cdp('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: canvas ? sharp : phone ? 2 : 1, mobile: phone });
+    if (finger) await cdp('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
     await cdp('Emulation.setEmulatedMedia', {
       features: [
         { name: 'prefers-reduced-motion', value: 'reduce' },
@@ -263,10 +354,10 @@ async function check(browser, { url, width, canvas }) {
       const full = await run('Math.min(document.scrollingElement.scrollHeight, 16000)');
       if (canvas.each && full > height) await cdp('Emulation.setDeviceMetricsOverride', { width, height: full, deviceScaleFactor: sharp, mobile: false });
     }
-    const { findings, seen } = await run(`(${inPage})(${JSON.stringify({ ...config, canvas })})`);
+    const { findings, seen } = await run(`(${inPage})(${JSON.stringify({ ...config, canvas, ...(device && { touch: finger }) })})`);
     if (seen < 2) throw new Error('the page is empty');
 
-    if (feel && !canvas) {
+    if (feel && !canvas && (!device || [390, 1366].includes(width))) {
       const { data } = await cdp('Page.captureScreenshot', { format: 'png' });
       const now = await run(`(${inFeel})(${JSON.stringify(data)})`);
       const group = loved[phone ? 390 : 1366];
@@ -325,8 +416,11 @@ async function check(browser, { url, width, canvas }) {
       if (steps > shots) pictures.push(`(${steps - shots} more screens below; --shots ${steps} takes them all)`);
     }
 
+    const signs = !canvas && width >= 1200 && (brandOnly || orders || selfTest) ? await run(`(${inBrand})()`) : null;
+    if (brandOnly) return { url, width, findings: [], pictures, signs };
+
     // The keyboard: every stop has to be visible.
-    if (!phone && !canvas) {
+    if (!finger && !canvas) {
       await run(`(() => { scrollTo({ top: 0, behavior: 'instant' }); document.activeElement?.blur(); window.__uiLook = new Map();
         for (const el of document.querySelectorAll('a[href],button,input,select,textarea,summary,[tabindex]')) window.__uiLook.set(el, ${LOOK}(el)); })()`);
       const lost = new Set();
@@ -373,7 +467,7 @@ async function check(browser, { url, width, canvas }) {
     for (const f of findings) delete f.rows;
     const order = { fix: 0, look: 1 };
     findings.sort((a, b) => order[a.level] - order[b.level]);
-    return { url, width, findings, pictures };
+    return { url, width, findings, pictures, signs, ...(canvas && { high: await run("Math.ceil(document.body.getBoundingClientRect().height)") }) };
   } finally {
     stop();
     await browser.send('Target.disposeBrowserContext', { browserContextId }).catch(() => {});
@@ -384,10 +478,17 @@ const folder = shots ? (outDir ? resolve(outDir) : mkdtempSync(join(tmpdir(), 'u
 if (folder) mkdirSync(folder, { recursive: true });
 let browser;
 const results = [];
-const jobs = canvas ? urls.map((url) => ({ url, width: canvas.size[0], canvas })) : urls.flatMap((url) => widths.map((width) => ({ url, width })));
+const jobs = canvas
+  ? urls.map((url) => ({ url, width: canvas.size[0], canvas }))
+  : everywhere
+    ? urls.flatMap((url) => [...DEVICES.map((device) => ({ url, width: device.width, place: device.place, device })), { url, width: 0, place: 'with movement, and without scripts', trial: true }])
+    : urls.flatMap((url) => widths.map((width) => ({ url, width })));
+if (selfTest) jobs.push(...urls.flatMap((url) => [{ url, width: 844, device: DEVICES[2] }, { url, width: 0, trial: true }]));
+for (const job of jobs) job.place ??= `${job.width}px`;
 if (selfTest)
   for (const file of ['post-bad.html', 'post-good.html'])
     jobs.push({ url: pathToFileURL(join(HERE, 'fixtures', file)).href, width: 1080, canvas: asCanvas('portrait', '.page') });
+if (selfTest) jobs.push({ url: pathToFileURL(join(HERE, 'fixtures/brand.html')).href, width: 1366 });
 const queue = [...jobs];
 const until = Date.now() + DEADLINE;
 try {
@@ -399,7 +500,7 @@ try {
         let timer;
         const late = new Promise((_, fail) => (timer = setTimeout(() => fail(new Error('took too long')), Math.min(Math.max(left, 1), 60_000))));
         try {
-          results.push(await Promise.race([check(browser, job), late]));
+          results.push(await Promise.race([(job.trial ? trial : check)(browser, job), late]));
         } catch (error) {
           results.push({ ...job, error: error.message, findings: [], pictures: [] });
         } finally {
@@ -419,7 +520,7 @@ const at = (r) => jobs.findIndex((j) => j.url === r.url && j.width === r.width);
 results.sort((a, b) => at(a) - at(b));
 
 if (selfTest && browser) {
-  const expected = ['edge', 'cut text', 'spacing', 'even rows', 'alignment', 'balance', 'symmetry', 'theme', 'text size', 'text sizes', 'last line', 'table columns', 'out of sight', 'fonts', 'own font', 'contrast', 'field contrast', 'tap size', 'names', 'pictures', 'raw values', 'keyboard', 'generated look', 'picture contrast', 'feel'];
+  const expected = ['edge', 'cut text', 'spacing', 'even rows', 'alignment', 'balance', 'symmetry', 'theme', 'text size', 'text sizes', 'last line', 'table columns', 'out of sight', 'fonts', 'own font', 'contrast', 'field contrast', 'tap size', 'hover only', 'broken word', 'field zoom', 'bars', 'without script', 'movement', 'costly movement', 'names', 'pictures', 'raw values', 'keyboard', 'generated look', 'picture contrast', 'feel'];
   const of = (file) => results.filter((r) => r.url.endsWith(`/${file}`)).flatMap((r) => r.findings);
   const caught = new Set(of('bad.html').flatMap((f) => [f.check, ...(f.where.some((w) => w.includes('picture or gradient')) ? ['picture contrast'] : []), ...(f.message.includes("browser's own font") ? ['own font'] : []), ...(f.message.includes('sample text') ? ['field contrast'] : [])]));
   const missed = expected.filter((c) => !caught.has(c));
@@ -427,6 +528,11 @@ if (selfTest && browser) {
   for (const c of ['size', 'safe zone', 'text size', 'covered', 'symmetry', 'words']) {
     expected.push(`post: ${c}`);
     if (!of('post-bad.html').some((f) => f.check === c)) missed.push(`post: ${c}`);
+  }
+  for (const [file, answer] of [['bad.html', 'NO'], ['brand.html', 'YES']]) {
+    expected.push(`brand: ${answer}`);
+    const signs = results.find((r) => r.url.endsWith(`/${file}`) && r.signs)?.signs;
+    if (!signs || judge(signs).answer !== answer) missed.push(`brand: ${answer} for ${file}`);
   }
   const broken = results.filter((r) => r.error);
   // Every kind of fault that can be reported needs its order for --strict.
@@ -437,13 +543,29 @@ if (selfTest && browser) {
   for (const r of broken) console.log(`could not check ${r.url} at ${r.width}: ${r.error}`);
   process.exitCode = missed.length || wrong.length || broken.length ? 1 : 0;
 } else if (browser) {
+  for (const r of results) r.place = jobs[at(r)].place;
   for (const r of results) if (only) r.findings = r.findings.filter((f) => f.level === only);
-  if (orders) strict(results, config.ignore);
+  if (brandOnly) {
+    const words = said(config);
+    for (const r of results) {
+      if (r.signs) r.brand = judge(r.signs);
+      if (asJson) continue;
+      if (r.error) console.log(`\n== ${r.url}\nNOT CHECKED, ${r.error}`);
+      else tell(r.url, r.brand, words, r.pictures[0]);
+    }
+    if (asJson) console.log(JSON.stringify(results, null, 2));
+    else if (!words && results.some((r) => r.brand && r.brand.answer !== 'YES')) process.exitCode = 1;
+  } else if (orders) {
+    const done = strict(results, config.ignore);
+    const signs = results.find((r) => r.signs)?.signs;
+    const brand = signs && !said(config) && judge(signs);
+    if (done && brand && brand.answer !== 'YES') console.log(`BRAND: ${brand.answer} (missing: ${brand.missing.join(', ')}). This is for the user to decide, not for you: run the same command with --brand in place of --strict and do what it says.`);
+  }
   else if (asJson) console.log(JSON.stringify(results, null, 2));
   else
     for (const r of results) {
       const count = (level) => r.findings.filter((f) => f.level === level).length;
-      console.log(`\n== ${r.url} at ${r.width}px: ${r.error ? `NOT CHECKED, ${r.error}` : `${count('fix')} to fix, ${count('look')} to look at`}`);
+      console.log(`\n== ${r.url} at ${r.place}: ${r.error ? `NOT CHECKED, ${r.error}` : `${count('fix')} to fix, ${count('look')} to look at`}`);
       for (const f of r.findings)
         console.log(`  [${f.level}] ${f.check}: ${f.message}${f.count > 1 ? ` (${f.count} times)` : ''}${f.where.length ? `\n         ${f.where.join('\n         ')}` : ''}`);
       if (r.pictures.length) console.log(`  pictures:\n         ${r.pictures.join('\n         ')}`);

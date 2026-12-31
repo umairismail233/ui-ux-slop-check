@@ -7,6 +7,13 @@ export const RECIPES = {
   edge: 'Find the element named here that is wider than the screen. Give it max-width: 100%; in a flex or grid row also min-width: 0; let the row wrap on small screens. Do not use overflow: hidden on the page.',
   covered: 'Move the element or give it its own space, so that nothing lies on top of it.',
   'cut text': 'Let the text wrap: remove the fixed height, white-space: nowrap or the line limit.',
+  'without script': 'The text waits for a script. Turn it round: the text is visible in the CSS, and only the script itself hides it just before it moves it (add a class to <html> in the script, and hide under that class).',
+  'hover only': 'Show it always on a touch screen: @media (hover: none) { … { opacity: 1; visibility: visible } }. Or open it with a button that has aria-expanded.',
+  'field zoom': 'Set font-size: 16px or more on input, select and textarea.',
+  'broken word': 'Give the word room: less padding at the side, a shorter word that means the same, or one column less on a phone. Not smaller than 14px.',
+  bars: 'On screens under 500px high let the bar scroll away: @media (max-height: 500px) { … { position: static } }.',
+  movement: 'Keep one thing that moves, the one the page is about. Take the movement off everything else; the text simply stands there.',
+  'costly movement': 'Move with transform and opacity only, not with width, height, top, left or margin.',
   contrast: 'Make the text darker on a light ground, or lighter on a dark one, until it reaches the needed number. On a picture or gradient: put a plain ground behind the text.',
   names: 'Give the button or field a visible text or a <label for>. For an icon alone: aria-label with the action, such as "Close".',
   keyboard: 'Add :focus-visible { outline: 3px solid; outline-offset: 2px } and remove outline: none.',
@@ -31,7 +38,7 @@ export const RECIPES = {
   'generated look': 'Take out the habits named here: flat brand colour instead of the gradient, plain letters, no emoji as icons, no glow. Put a real picture of the product there.',
 };
 /** "look" findings that an agent without an eye must also settle: each has one clear repair. */
-export const GATE = new Set(['generated look', 'out of sight', 'text sizes', 'last line']);
+export const GATE = new Set(['generated look', 'out of sight', 'text sizes', 'last line', 'movement', 'costly movement']);
 const KEEP = 'Change only this. Keep every word, name, price, link and picture. Do not hide, shrink or delete the element, and do not add it to "ignore".';
 
 /** The next three tasks over all pages and widths, or PASS. Returns true when the work is done. */
@@ -43,18 +50,18 @@ export function strict(results, ignored) {
       const task = tasks.get(f.check) ?? { check: f.check, says: new Set(), where: new Set(), widths: new Set() };
       task.says.add(f.message);
       for (const w of f.where) task.where.add(w);
-      task.widths.add(r.width);
+      task.widths.add(r.place);
       tasks.set(f.check, task);
     }
   const order = Object.keys(RECIPES);
   const list = [...tasks.values()].sort((a, b) => (order.indexOf(a.check) + 1 || 99) - (order.indexOf(b.check) + 1 || 99));
   const unread = results.filter((r) => r.error);
-  for (const r of unread) console.log(`NOT CHECKED: ${r.url} at ${r.width}px: ${r.error}`);
+  for (const r of unread) console.log(`NOT CHECKED: ${r.url}, ${r.place}: ${r.error}`);
   if (ignored?.length) console.log(`Left out by .ui-check.json: ${ignored.join(', ')}. Tell the user.`);
   if (list.length) {
     console.log(`RESULT: FAIL. ${list.length} kinds of fault left. Do ${list.length > 3 ? 'these 3 now' : 'these now'}, in this order.\n`);
     list.slice(0, 3).forEach((t, i) => {
-      console.log(`TASK ${i + 1}: ${t.check} (at ${[...t.widths].join(' and ')}px)\n  Wrong: ${[...t.says].slice(0, 3).join('; ')}\n  Where: ${[...t.where].slice(0, 6).join('\n         ') || 'the whole page'}\n  Do:    ${RECIPES[t.check] ?? 'Correct what is named here.'}\n`);
+      console.log(`TASK ${i + 1}: ${t.check} (${[...t.widths].join(', ')})\n  Wrong: ${[...t.says].slice(0, 3).join('; ')}\n  Where: ${[...t.where].slice(0, 6).join('\n         ') || 'the whole page'}\n  Do:    ${RECIPES[t.check] ?? 'Correct what is named here.'}\n`);
     });
     console.log(`${KEEP}\nThen run the same command again. The work is not done before it prints RESULT: PASS. Do not tell the user that it is done.`);
     return false;
@@ -64,6 +71,6 @@ export function strict(results, ignored) {
     return false;
   }
   const pictures = results.flatMap((r) => r.pictures);
-  console.log(`RESULT: PASS at ${[...new Set(results.map((r) => r.width))].join(' and ')}px.\n${pictures.length ? `Open these pictures and look at them before you answer:\n  ${pictures.join('\n  ')}\n` : ''}Tell the user: what you changed, the widths that were checked, and what was not checked. A PASS means no measured faults. It does not mean that the page is beautiful.`);
+  console.log(`RESULT: PASS on ${[...new Set(results.map((r) => r.place))].join(', ')}.\n${pictures.length ? `Open these pictures and look at them before you answer:\n  ${pictures.join('\n  ')}\n` : ''}Tell the user: what you changed, what was checked, and that nobody has looked at it on a real iPhone yet (this is Chrome playing the devices). A PASS means no measured faults. It does not mean that the page is beautiful.`);
   return true;
 }

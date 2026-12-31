@@ -31,8 +31,14 @@ One family is enough for an app. Two at most: one for headings, one for text. Th
 | crafted, characterful | Fraunces | Work Sans | Clay, Olive, Plum |
 | books, long texts | Literata | Literata | Brick, Clay, Forest |
 | readers with weak eyesight, everyone included | Atkinson Hyperlegible Next | Atkinson Hyperlegible Next | any |
+| lively, food, shops | Bricolage Grotesque | Figtree | Honey, Lime, a dark ground with one light |
+| clear, public, travel, schools | Schibsted Grotesk | Figtree | Ocean, Indigo |
+| round and warm, events | Gabarito | Figtree | Rose, Honey |
+| technical with a face of its own | Funnel Display | Figtree | Graphite, night |
 | code | JetBrains Mono | (with any of these) | any |
 | Urdu | Noto Nastaliq Urdu, line height about 2 | Noto Naskh Arabic for small text | any |
+
+Bricolage Grotesque, Fraunces, Schibsted Grotesk, Gabarito, Funnel Display and Figtree lie ready in `assets/starter/fonts/` with their licences (Latin letters of Western Europe). Copy the licence file with the font.
 
 These are starting points, not a limit. In the first round show six pairs on the project's own words, in the project's own colours, and let the user point. Say which one you would take and why.
 

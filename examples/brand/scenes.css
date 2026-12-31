@@ -1,0 +1,56 @@
+/* Ready signature scenes. Load after starter.css, with scenes.js (defer). ONE scene on a page, plus .arrive if you like.
+   Every scene can be read without its script, stands still for people who ask for less movement, and moves only
+   transform, opacity and clip-path. */
+
+/* 1. arrive: the first screen comes in once, line after line. No script. Put it on .stack */
+@media (prefers-reduced-motion: no-preference) {
+  .arrive > * { animation: arrive 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  .arrive > :nth-child(2) { animation-delay: 0.08s; }
+  .arrive > :nth-child(3) { animation-delay: 0.16s; }
+  .arrive > :nth-child(n + 4) { animation-delay: 0.24s; }
+  @keyframes arrive { from { opacity: 0.2; transform: translateY(24px); } }
+}
+
+/* 2. moment: the marked place in the picture is solved while you watch, once.
+      <td class="mark" data-then="Asking|Priya">Empty</td>   the last word is the end state */
+.board td { transition: background-color 0.5s, border-color 0.5s, color 0.5s, box-shadow 0.5s; }
+
+/* 3. story: words pass on the left, one picture stays on the right and changes with them. On a phone, each picture stands under its words.
+      <ol class="story" style="--beats: 3"> <li><div class="say"><h2>..</h2></div><div class="shot"><div class="near">picture</div></div></li> .. </ol>
+      --x, --y: the place the picture moves closer to; --near: how close, on the later beats */
+.story { --near: 1; --x: 50%; --y: 50%; list-style: none; padding: 0; display: grid; gap: var(--s5); width: 100%; }
+.story li { display: grid; gap: var(--s3); }
+.story .say { display: grid; gap: var(--s2); align-content: center; }
+.story .shot { overflow: hidden; border-radius: 20px; }
+.story .near { transform-origin: var(--x) var(--y); }
+.story li + li .near { transform: scale(var(--near)); }
+@media (min-width: 900px) and (min-height: 560px) {
+  .js .story { grid-template-columns: 1fr 1.35fr; grid-template-rows: repeat(var(--beats), auto); gap: 0 var(--s5); }
+  .js .story li { display: contents; }
+  .js .story .say { grid-column: 1; min-height: 78vh; }
+  .js .story .shot { grid-column: 2; grid-row: 1 / -1; align-self: start; position: sticky; top: calc(50vh - 200px); height: 400px; margin-block: calc(39vh - 200px); display: grid; align-items: center; opacity: 0; transition: opacity 0.5s; }
+  .js .story li.now .shot { opacity: 1; }
+  .js .story .near { transform: scale(1); transition: transform 1s cubic-bezier(0.3, 0.7, 0.2, 1); }
+  .js .story:not([data-beat="1"]) .near { transform: scale(var(--near)); }
+}
+
+/* 4. open: the last section opens like a window while it comes into view. No script; without support it is simply open */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .open { animation: open linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+    @keyframes open { from { clip-path: inset(0 var(--shut, 26%) round 28px); } to { clip-path: inset(0 0 round 0); } }
+  }
+}
+@media (max-width: 600px) { .open { --shut: 7%; } }
+
+/* 5. compare: before and after in one frame, moved by the visitor.
+      <div class="compare"><div>before</div><div>after</div><input type="range" aria-label="Show before or after" value="50"></div> */
+.compare { display: grid; gap: var(--s2); width: 100%; }
+.js .compare { position: relative; gap: 0; }
+.js .compare > div { grid-area: 1 / 1; }
+.js .compare > div + div { clip-path: inset(0 0 0 var(--at, 50%)); }
+.js .compare::after { content: ""; grid-area: 1 / 1; justify-self: start; width: 2px; margin-left: var(--at, 50%); background: var(--brand); pointer-events: none; }
+.compare input { width: 100%; min-height: 44px; margin-top: var(--s1); accent-color: var(--brand); }
+html:not(.js) .compare input { display: none; }
+
+@media (prefers-reduced-motion: reduce) { .story .shot, .story .near, .board td { transition: none !important; } }
