@@ -1,0 +1,16 @@
+{
+  "portrait": { "size": [1080, 1350], "safe": [60, 60, 60, 60], "for": "Instagram, LinkedIn and Facebook feed post, carousel page (4:5)" },
+  "square": { "size": [1080, 1080], "safe": [60, 60, 60, 60], "for": "feed post or carousel page anywhere (1:1)" },
+  "instagram-3x4": { "size": [1080, 1440], "safe": [60, 60, 60, 60], "for": "Instagram post published from the app (3:4); LinkedIn cuts it to 4:5" },
+  "story": { "size": [1080, 1920], "safe": [270, 65, 380, 65], "for": "Instagram, Facebook or WhatsApp story (9:16)" },
+  "reel": { "size": [1080, 1920], "safe": [270, 130, 672, 65], "for": "cover or frame of a Reel, TikTok or Short (9:16)" },
+  "x": { "size": [1600, 900], "safe": [60, 60, 60, 60], "for": "X post (16:9)" },
+  "link": { "size": [1200, 630], "safe": [50, 50, 50, 50], "for": "link preview (og:image), landscape post (1.91:1)" },
+  "youtube": { "size": [1280, 720], "safe": [40, 40, 90, 40], "for": "YouTube thumbnail; the length covers the bottom right corner (16:9)" },
+  "pinterest": { "size": [1000, 1500], "safe": [80, 60, 80, 60], "for": "Pinterest pin (2:3)" },
+  "linkedin-banner": { "size": [1584, 396], "safe": [40, 40, 40, 560], "for": "LinkedIn profile banner; the photo covers the bottom left (4:1)" },
+  "linkedin-company": { "size": [1128, 191], "safe": [16, 24, 16, 260], "for": "LinkedIn company cover; the logo covers the bottom left" },
+  "x-header": { "size": [1500, 500], "safe": [60, 60, 60, 380], "for": "X header; the photo covers the bottom left (3:1)" },
+  "facebook-cover": { "size": [1640, 624], "safe": [40, 265, 40, 265], "for": "Facebook page cover; phones cut the sides" },
+  "youtube-banner": { "size": [2560, 1440], "safe": [551, 662, 551, 663], "for": "YouTube channel banner; only the middle shows everywhere" }
+}

@@ -1,0 +1,19 @@
+# ui-ux-slop-check
+
+> Two free, MIT-licensed Agent Skills that teach AI coding agents (Claude Code, Cursor, Codex and others) to avoid AI slop. ui-check opens a page in a real browser, measures it and fixes how it looks. ux-check reads it as a visitor and fixes what it says.
+
+- Install in Claude Code: `/plugin marketplace add umairismail233/ui-ux-slop-check`, then `/plugin install ui-check@ui-ux-slop-check` and `/plugin install ux-check@ui-ux-slop-check`
+- Install in other agents: `npx skills add umairismail233/ui-ux-slop-check`
+- Needs: Node 22 or newer, Chrome or Edge. The scripts install nothing and have no server.
+
+## Read
+
+- [README](https://github.com/umairismail233/ui-ux-slop-check/blob/main/README.md): what AI slop is, what each skill does, questions and answers
+- [ui-check](https://github.com/umairismail233/ui-ux-slop-check/blob/main/plugins/ui-check/skills/ui-check/SKILL.md): the skill for layout, contrast, symmetry, theme, colours, fonts and social pictures
+- [ux-check](https://github.com/umairismail233/ui-ux-slop-check/blob/main/plugins/ux-check/skills/ux-check/SKILL.md): the skill for user journey, clarity, trust and copywriting
+- [Evidence](https://github.com/umairismail233/ui-ux-slop-check/blob/main/plugins/ux-check/skills/ux-check/references/evidence.md): the research behind ux-check, and popular claims that did not hold up
+- [Examples](https://github.com/umairismail233/ui-ux-slop-check/blob/main/examples/README.md): one brief, a slop page and the repaired page
+
+## From the same maker
+
+- [Adoption Coach](https://adoptioncoach.online/?from=ai): product tours, tips and checklists inside your web app, so that new users know what to do. Beta, with a free pilot.

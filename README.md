@@ -1,0 +1,176 @@
+<h1 align="center">ui-ux-slop-check: teach your AI agent to avoid AI slop</h1>
+
+<p align="center"><img src="assets/ai-slop-before-after.png" width="100%" alt="The same café rota page twice. Left: a purple gradient AI slop landing page with 18 things to fix. Right: the page after ui-check and ux-check with 0 to fix."></p>
+
+<p align="center">
+<a href="https://github.com/umairismail233/ui-ux-slop-check/actions/workflows/test.yml"><img src="https://github.com/umairismail233/ui-ux-slop-check/actions/workflows/test.yml/badge.svg" alt="Tests on Windows, macOS and Linux"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-c6f24e?labelColor=111418" alt="MIT licence"></a>
+<a href="https://github.com/umairismail233/ui-ux-slop-check/releases"><img src="https://img.shields.io/github/v/release/umairismail233/ui-ux-slop-check?label=release&color=c6f24e&labelColor=111418" alt="Latest release"></a>
+</p>
+
+**ui-ux-slop-check is two free [Agent Skills](https://agentskills.io) for Claude Code, Cursor, Codex and other coding agents.** `ui-check` opens your page in a real browser, measures it and fixes what looks wrong. `ux-check` reads it as a tired visitor would and rewrites the lines that lose them.
+
+An agent writes the page, says "done", and often never opens it. You are the one who finds the uneven cards, the text that cannot be read on a phone, and the headline that could belong to any company. These two skills make the agent look first.
+
+## Install
+
+**Claude Code**
+
+```text
+/plugin marketplace add umairismail233/ui-ux-slop-check
+/plugin install ui-check@ui-ux-slop-check
+/plugin install ux-check@ui-ux-slop-check
+```
+
+**Cursor, Codex, OpenCode and other agents**, with the [skills](https://github.com/vercel-labs/skills) command:
+
+```bash
+npx skills add umairismail233/ui-ux-slop-check
+```
+
+You need Node 22 or newer, and Chrome or Edge. The scripts install nothing else.
+
+Then say what you want in your own words:
+
+| Say | What happens |
+| --- | --- |
+| "Check the UI of this page" | measures it on a phone and a laptop, fixes it, measures again |
+| "Why does nobody press the button?" | walks from the first screen to the button and names the place where people stop |
+| "Write a landing page for this" | asks for the facts, then writes three different beginnings |
+| "Which colours and font fit us?" | shows palettes and fonts that fit, with readable text checked |
+| "Make a LinkedIn post about this" | draws the picture at the right size and measures it before you see it |
+
+## What is AI slop?
+
+Merriam-Webster made "slop" its [word of the year 2025](https://www.merriam-webster.com/wordplay/word-of-the-year): "digital content of low quality that is produced usually in quantity by means of artificial intelligence."
+
+On a web page you know it when you see it:
+
+| The sign | Who catches it |
+| --- | --- |
+| Cards of different heights, labels off centre, more space on one side | `ui-check` measures it |
+| Grey text on purple, letters of 10 px, buttons too small for a thumb | `ui-check` measures it |
+| A page that slides sideways on a phone | `ui-check` measures it |
+| A look that ignores your own colours, fonts and components | `ui-check` learns your theme first |
+| "Unlock the future of seamless…" | `ux-check` asks: would it still fit a competitor? |
+| "Trusted by 10,000+ teams" on day one | `ux-check` asks: says who? No proof, no claim |
+| "Get Started", and no word about what comes next | `ux-check` reads the button as a promise |
+
+## See it work
+
+We made a page with the usual faults for an invented product. Then we followed the two skills, with the same brief and the same name. On a phone and a laptop together, the first page has 18 things to fix and the second has none. [Open both pages](examples) and run the check yourself.
+
+<img src="assets/ai-slop-on-a-phone.png" width="100%" alt="The two pages on a phone. Before: 11 to fix, the page scrolls sideways by 330 pixels. After: 0 to fix, same name and same product.">
+
+This is what `ui-check` tells the agent about the first page (shortened):
+
+```text
+examples/slop/index.html at 390px: 11 to fix, 5 to look at
+  [fix] edge: the page scrolls sideways by 330px
+  [fix] even rows: boxes in one row have different heights: 306, 486, 249px
+  [fix] balance: label is not in the middle: 11px above, 16px below   "Learn More"
+  [fix] text size: text of 10px is too small to read
+  [fix] contrast: text is hard to read: contrast 3.5, needs 4.5       "Get Started Free"
+  [fix] tap size: too small to tap (at least 24px) (3 times)
+  [fix] names: a control without a name for screen readers
+
+examples/fixed/index.html at 390px: 0 to fix, 0 to look at
+```
+
+And this is the report `ux-check` makes: what to change first, and where the reader starts to leave.
+
+<img src="assets/ux-check-report.png" width="100%" alt="A ux-check report: the goal, the reader, three lines to change first with old and new words, and a curve of how the reader feels at each step.">
+
+## The two skills
+
+### ui-check gives the agent eyes
+
+- **Measures in a real browser**, at 390 and 1366 px: contrast, text size, line height, tap size, equal cards, symmetry, centred labels, sideways scrolling, missing names, things that jump while loading.
+- **Learns your theme** before it changes anything, and can write a `DESIGN.md` when you have none.
+- **Colours and fonts:** 1,200 palettes in one offline page, every text pair at 4.5 contrast or better, and font pairs chosen by feeling and easy reading.
+- **Social pictures** for LinkedIn, Instagram, X, YouTube, Pinterest and link previews, at the right size.
+
+### ux-check gives the agent a reader
+
+- **Walks the site** from the first screen to your goal and says what the way costs: clicks, questions, typing.
+- **Names the feeling at every step**, with its cause on the page and the smallest change that helps.
+- **Writes copy from an empty page:** facts first, then the reader's questions, then three beginnings that go in different directions.
+- **Never invents proof.** A missing fact is written as `[NEED: price after the pilot]` and comes back to you.
+- **Shows its sources.** What research supports, and what it does not, is in [evidence.md](plugins/ux-check/skills/ux-check/references/evidence.md).
+
+Both keep what is yours: your name, logo, prices and facts stay as they are.
+
+## What they do not do
+
+- They do not know your users. `ux-check` predicts; it ends with a short test you can do with five real people.
+- They do not replace taste. The script finds a gap that is 5 px off, not a boring idea.
+- They do not click, type or send forms on your page.
+- A page the script could not open is reported as "not checked", never as fine.
+
+## Questions
+
+### How do I stop Claude Code from making pages that look AI-generated?
+
+Give it a way to see the result and a rule to look before it says "done". Install `ui-check` and add this line to your `CLAUDE.md` or `AGENTS.md`:
+
+```text
+After every change to something people look at, run ui-check and fix what it finds before you show it.
+```
+
+### What is the difference between ui-check and ux-check?
+
+`ui-check` is about how a page looks: spacing, contrast, balance, theme. `ux-check` is about what a page does to the reader: is it clear, is it believed, do they go on. Use `ux-check` first for the words, then `ui-check` for the look.
+
+### Do the skills work with Cursor, Codex and other agents?
+
+They are plain `SKILL.md` folders with Node scripts, so any agent that reads Agent Skills and can run a command can use them. We built and tested them in Claude Code. If something does not work in your agent, [tell us](https://github.com/umairismail233/ui-ux-slop-check/issues).
+
+### Does my page leave my computer?
+
+The scripts open it in your own Chrome or Edge, with an empty profile, and write the pictures to a folder on your disk. They have no server and no tracking. Your agent then reads the pictures, as it reads your code.
+
+### Can I check a page behind a sign-in?
+
+Yes, with a test account. Put its cookie in `UI_CHECK_COOKIE` or `UX_CHECK_COOKIE`. The skills are told never to ask for a password.
+
+### Is it free for commercial work?
+
+Yes. MIT licence, for private and commercial projects.
+
+## Your agent has a guide now. Do your users?
+
+A clean page brings people in. Then they sign in to your web app, and the next question is: where do I click?
+
+**[Adoption Coach](https://adoptioncoach.online/?from=social)** is from the same maker. It shows people what to do inside your web app, step by step: tours, tips and checklists, on your own screens. Your developer adds one line; your team makes the guides without code. It never reads what your users type. It is in Beta, with a free pilot.
+
+**[See how it works →](https://adoptioncoach.online/?from=social)**
+
+## Tests
+
+Each script has pages with planted faults and a clean page. It has to find every fault and give no false alarm. The tests run on Windows, macOS and Linux for every change.
+
+```bash
+node plugins/ui-check/skills/ui-check/scripts/measure.mjs --self-test
+node plugins/ux-check/skills/ux-check/scripts/walk.mjs --self-test
+```
+
+Found slop that they miss? [Send the page or a picture](https://github.com/umairismail233/ui-ux-slop-check/issues/new?template=missed-slop.yml). It can become the next planted fault. More in [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Thanks
+
+The scripts are our own. Parts of the method come from these MIT-licensed skills, read whole and written again in our words:
+
+| Skill | From | Taken |
+| --- | --- | --- |
+| ui-check | [vercel-labs/web-interface-guidelines](https://github.com/vercel-labs/web-interface-guidelines) | interface rules |
+| ui-check | [emilkowalski/skills](https://github.com/emilkowalski/skills) | worst-case data, things that jump |
+| ux-check | [aniusch/human-interfaces](https://github.com/aniusch/human-interfaces) | four questions at every action |
+| ux-check | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) | so what, says who, ideas for copywriting |
+| ux-check | [Trystan-SA/product-engineer-skills](https://github.com/Trystan-SA/product-engineer-skills) | what the way to the goal costs |
+| ux-check | [45ck/hci-review-skill](https://github.com/45ck/hci-review-skill) | when it goes wrong, one name for one thing |
+| ux-check | [cuellarfr/design-skills](https://github.com/cuellarfr/design-skills) | what people expected at each step |
+| ux-check | [yaxeen/storytelling-skills](https://github.com/yaxeen/storytelling-skills) | one promise from picture to page |
+
+The exact versions are in [NOTICE.md](NOTICE.md), the licence texts in each skill's `licenses` folder. These projects did not take part in this one.
+
+Made by [Umair Ismail](https://umairismail.online), who builds [Adoption Coach](https://adoptioncoach.online/?from=social). [MIT licence](LICENSE).

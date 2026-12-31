@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Every fault once</title>
+    <style>
+      :root { --ink: #14202b; --paper: #ffffff; --line: #cbd3dc; --teal: #0f6b58; --soft: #f3f5f7; }
+      * { box-sizing: border-box; }
+      body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: var(--ink); background: var(--paper); }
+      main { padding: 24px; }
+      .card { border: 1px solid var(--line); padding: 16px; }
+      .row { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 24px; }
+      .row .card { width: 90px; }
+      .chips { display: flex; margin-bottom: 24px; }
+      .chip { background: var(--soft); padding: 8px; margin-right: 8px; }
+      .chip:nth-child(2) { margin-right: 20px; }
+      .slip { margin-left: 3px; }
+      .odd { padding: 17px; background: #ff00aa; color: #000; margin-bottom: 24px; }
+      .tiny { font-size: 9px; }
+      .pale { color: #cbd3dc; }
+      .cut { width: 90px; overflow: hidden; white-space: nowrap; }
+      .wide { width: 1500px; background: var(--soft); }
+      .btn { display: inline-block; border: 1px solid var(--line); background: var(--soft); width: 160px; text-align: center; padding: 8px 40px 8px 8px; }
+      .bare { outline: none; border: 0; background: var(--soft); width: 16px; height: 16px; padding: 0; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Every fault once</h1>
+      <div class="row"><div class="card">One</div><div class="card">Two lines of text</div></div>
+      <div class="chips"><div class="chip">A</div><div class="chip">B</div><div class="chip">C</div><div class="chip">D</div></div>
+      <div><p>A block of text on the left edge.</p><p class="slip">A block three pixels off the edge.</p></div>
+      <div class="odd">A colour and a space from nowhere</div>
+      <p class="tiny">Text nobody can read</p>
+      <p class="pale">Pale text on white</p>
+      <div class="cut">This sentence does not fit in its box</div>
+      <p><a class="btn" href="#x">Off centre</a></p>
+      <p>Total: undefined</p>
+      <button class="bare"></button>
+      <img src="data:image/png;base64,broken" width="40" height="40" />
+      <div class="wide">Wider than the screen</div>
+    </main>
+    <!-- planted: fonts (a font nobody has; lines far too tight) -->
+    <p style="font-family: 'No Such Font 77', serif; max-width: 320px; line-height: 1.05">Running text with lines this close together is hard to follow, and the font that was asked for is not on this computer at all.</p>
+  <!-- planted: symmetry (pushed 12px off the middle; columns 8px apart in width; a card left alone) -->
+    <div style="width: 340px"><div style="width: 300px; margin-left: 26px; background: #eee; height: 80px">Off the middle</div></div>
+    <div style="display: grid; grid-template-columns: 160px 168px; gap: 8px"><section style="height: 80px">Left column</section><section style="height: 80px">Right column</section></div>
+  </body>
+</html>

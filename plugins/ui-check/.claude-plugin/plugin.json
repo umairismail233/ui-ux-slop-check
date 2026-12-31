@@ -1,0 +1,18 @@
+{
+  "name": "ui-check",
+  "version": "1.4.2",
+  "description": "One design skill: check a screen in a real browser, follow the theme, choose colours and fonts, make social media pictures.",
+  "author": {
+    "name": "Umair Ismail",
+    "url": "https://umairismail.online"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/umairismail233/ui-ux-slop-check",
+  "repository": "https://github.com/umairismail233/ui-ux-slop-check",
+  "keywords": [
+    "ai-slop",
+    "agent-skills",
+    "design",
+    "accessibility"
+  ]
+}

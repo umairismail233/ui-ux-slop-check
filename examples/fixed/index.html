@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rotabean: the staff rota for one café</title>
+<style>
+@font-face { font-family: Figtree; src: url(figtree.woff2) format("woff2"); font-weight: 300 900; font-display: block; }
+:root { --ink: #17171a; --quiet: #55555e; --line: #dedee3; --sun: #ffcf33; --sun-soft: #fff4cc; --alert: #b3261e; --edge: #85858f; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.5 Figtree, system-ui, sans-serif; color: var(--ink); background: #fff; }
+a { color: inherit; }
+.in { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+.top { background: var(--sun); }
+nav { display: flex; justify-content: space-between; align-items: center; height: 72px; }
+.logo { font-size: 20px; font-weight: 800; text-decoration: none; }
+nav a { font-weight: 600; text-underline-offset: 4px; padding: 12px 0; }
+.hero { text-align: center; padding-top: 48px; }
+h1 { font-size: 64px; line-height: 1.05; letter-spacing: -.03em; font-weight: 800; margin: 0 auto 16px; max-width: 720px; text-wrap: balance; }
+.hero p { font-size: 20px; margin: 0 auto 24px; max-width: 560px; text-wrap: balance; }
+.btn { display: inline-block; padding: 12px 24px; border: 0; border-radius: 8px; font: 700 16px/24px Figtree, sans-serif; background: var(--ink); color: #fff; text-decoration: none; cursor: pointer; }
+.hero small, form small { display: block; margin-top: 12px; font-size: 14px; }
+.stage { background: linear-gradient(var(--sun) 50%, #fff 50%); padding: 40px 0 64px; }
+.rota { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 24px; box-shadow: 0 16px 40px rgba(23, 23, 26, .12); }
+table { width: 100%; border-collapse: separate; border-spacing: 8px; table-layout: fixed; }
+th { font-size: 14px; font-weight: 600; color: var(--quiet); text-align: left; padding: 0 0 4px; }
+tbody th { font-size: 16px; color: var(--ink); padding: 0; }
+td { height: 48px; border-radius: 8px; background: #f4f4f6; padding: 0 12px; font-size: 14px; font-weight: 600; }
+td.on { background: var(--sun-soft); }
+td.gap { background: #fff; border: 2px dashed var(--alert); color: var(--alert); }
+h2 { font-size: 36px; line-height: 1.15; letter-spacing: -.02em; font-weight: 800; margin: 0 0 32px; text-align: center; text-wrap: balance; }
+ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+li { border-top: 4px solid var(--sun); padding-top: 16px; }
+h3 { font-size: 20px; line-height: 1.3; margin: 0 0 8px; }
+li p { margin: 0; color: var(--quiet); }
+.start { padding: 80px 0; text-align: center; }
+.start h2 { margin-bottom: 16px; }
+.start p { margin: 0 0 24px; }
+form { display: grid; grid-template-columns: 280px auto; gap: 8px 12px; justify-content: center; text-align: left; }
+label { grid-column: 1 / -1; font-weight: 600; }
+input { height: 48px; padding: 0 16px; border: 1px solid var(--edge); border-radius: 8px; font: 16px Figtree, sans-serif; }
+form small { grid-column: 1 / -1; margin-top: 0; color: var(--quiet); }
+footer { border-top: 1px solid var(--line); padding: 24px 0; text-align: center; font-size: 14px; color: var(--quiet); }
+.phone { display: none; }
+@media (max-width: 720px) {
+  .hero { padding-top: 24px; }
+  h1 { font-size: 44px; }
+  .hero p { font-size: 18px; }
+  .rota { padding: 16px; }
+  table { border-spacing: 4px; }
+  .far { display: none; }
+  td { padding: 0 8px; }
+  h2 { font-size: 30px; }
+  ol { grid-template-columns: 1fr; }
+  form { grid-template-columns: 1fr; }
+  .start { padding: 64px 0; }
+}
+</style>
+</head>
+<body>
+<div class="top"><div class="in">
+<nav><a class="logo" href="#top" id="top">Rotabean</a><a href="#how">How it works</a></nav>
+<main class="hero">
+<h1>Sunday night, and Friday still has no barista.</h1>
+<p>Rotabean shows the empty shift first, and who is free to take it.</p>
+<a class="btn" href="#start">Make next week's rota</a>
+<small>Free for one café. No card.</small>
+</main></div></div>
+<div class="stage"><div class="in"><div class="rota">
+<table>
+<thead><tr><th scope="col">Morning shift</th><th scope="col">Thu</th><th scope="col">Fri</th><th scope="col" class="far">Sat</th><th scope="col" class="far">Sun</th></tr></thead>
+<tbody>
+<tr><th scope="row">Counter</th><td class="on">Maya</td><td class="on">Maya</td><td class="on far">Tom</td><td class="on far">Tom</td></tr>
+<tr><th scope="row">Barista</th><td class="on">Leo</td><td class="gap">Empty</td><td class="on far">Leo</td><td class="on far">Ana</td></tr>
+<tr><th scope="row">Kitchen</th><td class="on">Sam</td><td class="on">Sam</td><td class="on far">Ines</td><td class="on far">Ines</td></tr>
+</tbody></table>
+</div></div></div>
+<section class="in" id="how">
+<h2>From empty shift to a sent rota</h2>
+<ol>
+<li><h3>See the gap</h3><p>A shift nobody has is red until someone takes it.</p></li>
+<li><h3>Ask who is free</h3><p>Only people who can work that day get the question.</p></li>
+<li><h3>Send the week</h3><p>Everyone gets the same rota on their phone.</p></li>
+</ol>
+</section>
+<section class="in start" id="start">
+<h2>Make next week's rota</h2>
+<p>Add your people first. The empty shifts show up by themselves.</p>
+<form><label for="mail">Your email</label><input id="mail" name="email" type="email" autocomplete="email"><button class="btn" type="button">Send my sign-in link</button><small>Free for one café. No card.</small></form>
+</section>
+<footer><div class="in">Example page made for a test. Rotabean does not exist.</div></footer>
+</body>
+</html>

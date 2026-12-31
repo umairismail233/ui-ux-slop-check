@@ -1,0 +1,18 @@
+{
+  "name": "ux-check",
+  "version": "2.1.1",
+  "description": "Write copy from an empty page, and check pages, posts, emails and pictures by what people feel at each step: wireframe, user journey, the way to the goal action by action, line by line.",
+  "author": {
+    "name": "Umair Ismail",
+    "url": "https://umairismail.online"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/umairismail233/ui-ux-slop-check",
+  "repository": "https://github.com/umairismail233/ui-ux-slop-check",
+  "keywords": [
+    "ai-slop",
+    "agent-skills",
+    "ux",
+    "copywriting"
+  ]
+}

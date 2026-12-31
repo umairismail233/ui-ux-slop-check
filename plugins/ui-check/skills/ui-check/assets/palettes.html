@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Palettes</title>
+<style>
+:root { --ink: #1b1b1b; --quiet: #5a5a5a; --line: #d9d9d9; --paper: #ffffff; --ground: #f5f5f5; }
+* { box-sizing: border-box; margin: 0; }
+body { background: var(--ground); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+main { max-width: 1240px; margin: 0 auto; padding: 48px 24px; display: grid; gap: 32px; }
+header { display: grid; gap: 8px; justify-items: center; text-align: center; }
+h1 { font-size: 40px; line-height: 1.15; letter-spacing: -0.02em; }
+header p { color: var(--quiet); }
+.moods { display: grid; gap: 8px; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.moods button, .tools button, .tools label { height: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+.moods [aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.tools { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 260px)); justify-content: center; }
+.tools label { display: flex; align-items: center; justify-content: center; gap: 12px; cursor: pointer; }
+.tools input { width: 28px; height: 28px; padding: 0; border: 0; background: none; cursor: pointer; }
+.grid { display: grid; gap: 24px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.pal { display: grid; gap: 8px; padding: 0; border: 0; background: none; text-align: center; }
+.strip { display: grid; grid-template-columns: repeat(5, 1fr); height: 128px; border-radius: 16px; overflow: hidden; box-shadow: 0 0 0 1px rgb(0 0 0 / 8%); }
+.pal b { font-weight: 500; font-size: 14px; }
+.pal small { font-size: 14px; color: var(--quiet); }
+#more { justify-self: center; width: 260px; height: 48px; border: 0; border-radius: 12px; background: var(--ink); color: var(--paper); font-weight: 600; }
+dialog { width: min(960px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 32px; border: 0; border-radius: 24px; background: var(--paper); color: var(--ink); }
+dialog::backdrop { background: rgb(0 0 0 / 50%); }
+.in { display: grid; gap: 24px; }
+.top { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; text-align: center; }
+.top button { grid-column: 3; height: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+.top h2 { font-size: 24px; grid-column: 2; }
+.big { display: grid; grid-template-columns: repeat(5, 1fr); border-radius: 16px; overflow: hidden; }
+.big button { height: 112px; border: 0; padding: 0; font-size: 14px; }
+.screens { display: grid; gap: 16px; grid-template-columns: repeat(3, 1fr); }
+.screen { display: grid; gap: 16px; align-content: space-between; padding: 24px; border-radius: 16px; border: 1px solid var(--l); background: var(--g); color: var(--t); }
+.screen h3 { font-size: 22px; line-height: 1.2; text-wrap: balance; }
+.screen p { font-size: 14px; color: var(--q); }
+.bar { height: 8px; border-radius: 4px; background: var(--l); }
+.bar i { display: block; width: 66%; height: 8px; border-radius: 4px; background: var(--a); }
+.btn { display: grid; place-items: center; height: 44px; border-radius: 8px; background: var(--b); color: var(--o); font-weight: 600; }
+.post { justify-items: center; text-align: center; border-color: transparent; }
+.post h3 { font-size: 28px; }
+#copy { justify-self: center; width: 260px; height: 48px; border: 0; border-radius: 12px; background: var(--ink); color: var(--paper); font-weight: 600; }
+.note { text-align: center; font-size: 14px; color: var(--quiet); }
+@media (max-width: 900px) { .moods { grid-template-columns: repeat(2, 1fr); } .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; } .screens { grid-template-columns: 1fr; } .strip { height: 96px; } main { padding: 32px 16px; } }
+@media (max-width: 600px) { h1 { font-size: 32px; } dialog { padding: 16px; } .big button { font-size: 12px; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Find your colours</h1>
+    <p>Press Space for new ones. Open one to see it on a real screen.</p>
+  </header>
+  <div class="moods" id="moods"></div>
+  <div class="tools">
+    <label><input type="color" id="mine" value="#0f6b58" aria-label="Start from my colour"> <span id="mineText">Start from my colour</span></label>
+    <button id="shuffle">New ones (Space)</button>
+  </div>
+  <div class="grid" id="grid"></div>
+  <button id="more">Show 24 more</button>
+</main>
+<dialog id="box" aria-labelledby="name"><div class="in" id="in"></div></dialog>
+<script id="engine">
+// OKLCH to hex. A colour the screen cannot show gets less chroma, never another lightness or hue.
+const enc = (v) => (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055);
+const lin = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+const bytes = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+function hexOf([L, C, H]) {
+  for (let c = C; ; c -= 0.004) {
+    const [a, b] = [Math.max(c, 0) * Math.cos((H * Math.PI) / 180), Math.max(c, 0) * Math.sin((H * Math.PI) / 180)];
+    const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3, m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3, s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+    const rgb = [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s];
+    if (c <= 0 || rgb.every((v) => v > -0.001 && v < 1.001)) return '#' + rgb.map((v) => Math.round(enc(Math.min(1, Math.max(0, v))) * 255).toString(16).padStart(2, '0')).join('');
+  }
+}
+function lchOf(hex) {
+  const [r, g, b] = bytes(hex).map(lin);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const [A, B] = [1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+  return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, Math.hypot(A, B), ((Math.atan2(B, A) * 180) / Math.PI + 360) % 360];
+}
+const lum = (hex) => { const [r, g, b] = bytes(hex).map(lin); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
+const apart = (p, q) => Math.hypot(p[0] - q[0], p[1] * Math.cos(p[2] / 57.2958) - q[1] * Math.cos(q[2] / 57.2958), p[1] * Math.sin(p[2] / 57.2958) - q[1] * Math.sin(q[2] / 57.2958));
+const random = (seed) => () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+
+// A mood is a list of recipes: five colours as [lightness, chroma, turn of the hue], and the hues it may start from.
+const MOODS = {
+  Calm: { hues: [[150, 270]], r: [[[.28, .04, 0], [.48, .07, 10], [.68, .07, 20], [.85, .04, 30], [.96, .015, 40]], [[.32, .05, 0], [.55, .08, 0], [.76, .06, -30], [.9, .04, -60], [.97, .012, -90]]] },
+  Bold: { hues: [[0, 360]], r: [[[.24, .05, 0], [.52, .2, 0], [.68, .19, 45], [.85, .16, 95], [.97, .015, 90]], [[.2, .03, 180], [.55, .22, 0], [.75, .15, 180], [.88, .14, 210], [.97, .01, 180]]] },
+  Warm: { hues: [[10, 75]], r: [[[.3, .07, -20], [.5, .15, 0], [.67, .16, 20], [.82, .13, 45], [.96, .03, 55]], [[.26, .05, 0], [.46, .13, 5], [.72, .14, 30], [.88, .07, 45], [.97, .015, 50]]] },
+  Cool: { hues: [[185, 290]], r: [[[.25, .07, 20], [.45, .13, 10], [.63, .13, 0], [.8, .09, -25], [.96, .02, -40]], [[.22, .05, 0], [.42, .1, 0], [.62, .1, -40], [.82, .1, -70], [.95, .03, -80]]] },
+  Sunset: { hues: [[265, 330]], r: [[[.26, .1, 0], [.44, .16, 40], [.62, .18, 85], [.78, .14, 120], [.92, .07, 145]], [[.24, .07, -20], [.42, .13, 30], [.65, .17, 75], [.83, .13, 135], [.96, .03, 150]]] },
+  Nature: { hues: [[105, 165]], r: [[[.27, .05, 10], [.43, .09, 0], [.6, .11, -15], [.8, .09, -35], [.95, .03, -45]], [[.28, .04, 0], [.46, .08, 0], [.7, .09, -40], [.62, .11, -85], [.95, .025, -45]]] },
+  Earthy: { hues: [[30, 100]], r: [[[.27, .03, 0], [.44, .07, 0], [.61, .08, 15], [.78, .05, 30], [.94, .02, 40]], [[.3, .03, 90], [.48, .05, 80], [.58, .1, 0], [.8, .06, 30], [.95, .018, 40]]] },
+  Pastel: { hues: [[0, 360]], r: [[[.8, .08, 0], [.86, .07, 50], [.91, .06, 100], [.86, .06, 170], [.8, .07, 240]], [[.76, .08, 0], [.84, .06, 25], [.9, .04, 60], [.94, .03, 120], [.82, .06, 180]]] },
+  Vintage: { hues: [[15, 60]], r: [[[.32, .05, 190], [.5, .07, 160], [.58, .12, 0], [.78, .1, 45], [.93, .035, 55]], [[.3, .06, -30], [.52, .11, 0], [.73, .1, 45], [.65, .05, 140], [.92, .03, 60]]] },
+  Jewel: { hues: [[0, 360]], r: [[[.22, .06, 0], [.36, .12, 0], [.44, .14, 60], [.68, .13, 150], [.94, .02, 150]], [[.2, .05, 20], [.38, .13, 0], [.5, .13, -60], [.75, .12, 180], [.95, .02, 180]]] },
+  Luxury: { hues: [[0, 360]], r: [[[.16, .02, 0], [.28, .04, 0], [.45, .06, 0], [.76, .09, 'gold'], [.95, .02, 'gold']], [[.18, .012, 0], [.34, .02, 0], [.62, .05, 'gold'], [.84, .06, 'gold'], [.97, .008, 'gold']]] },
+  'One hue': { hues: [[0, 360]], r: [[[.26, .07, 0], [.44, .12, 0], [.62, .13, 0], [.8, .08, 0], [.96, .02, 0]], [[.2, .04, 0], [.38, .09, 0], [.56, .13, 0], [.74, .11, 0], [.92, .04, 0]]] },
+};
+const PER_MOOD = 100;
+const WORD = [[20, 'Rose'], [40, 'Brick'], [58, 'Clay'], [78, 'Amber'], [100, 'Honey'], [122, 'Olive'], [140, 'Leaf'], [160, 'Forest'], [185, 'Jade'], [205, 'Lagoon'], [230, 'Sky'], [255, 'Ocean'], [280, 'Indigo'], [305, 'Violet'], [335, 'Plum'], [361, 'Rose']];
+const word = ([L, C, H]) => (C < 0.035 ? (L > 0.8 ? 'Paper' : L > 0.5 ? 'Stone' : 'Ink') : WORD.find(([end]) => H < end)[1]);
+/** The same mood, number and start colour always give the same palette. */
+function palette(mood, number, own) {
+  const m = MOODS[mood];
+  for (let attempt = 0; ; attempt += 1) {
+    const next = random((Object.keys(MOODS).indexOf(mood) + 1) * 100003 + number * 7919 + attempt * 104729);
+    const recipe = m.r[Math.floor(next() * m.r.length)];
+    const [from, to] = m.hues[Math.floor(next() * m.hues.length)];
+    const base = from + (to - from) * next();
+    const [loud, bright, turn] = [0.8 + next() * 0.4, (next() - 0.5) * 0.06, 0.7 + next() * 0.6];
+    const flip = m.hues[0][1] - m.hues[0][0] === 360 && next() < 0.5 ? -1 : 1;
+    let cols = recipe.map(([L, C, t]) => [Math.min(0.98, Math.max(0.14, L + bright * (L < 0.9 ? 1 : 0.2) + (next() - 0.5) * 0.04)), C * loud, (t === 'gold' ? 80 + next() * 12 : base + t * turn * flip + (next() - 0.5) * 12 + 720) % 360]);
+    // Light green-blues glow on a screen: keep them quiet.
+    cols = cols.map(([L, C, H]) => [L, L > 0.72 && H > 160 && H < 235 ? Math.min(C, 0.1) : C, H]);
+    let at = -1;
+    if (own) {
+      const mine = lchOf(own);
+      const byLight = (i) => Math.abs(cols[i][0] - mine[0]);
+      at = [0, 1, 2, 3, 4].sort((a, b) => byLight(a) - byLight(b))[0];
+      const shift = mine[1] > 0.03 ? mine[2] - cols[at][2] : 0;
+      cols = cols.map(([L, C, H], i) => (i === at ? mine : [L, C, (H + shift + 720) % 360]));
+    }
+    const hex = cols.map((c, i) => (i === at ? own.toLowerCase() : hexOf(c)));
+    const real = hex.map(lchOf);
+    if (attempt < 60 && real.some((c, i) => real.some((d, j) => j > i && apart(c, d) < 0.075))) continue;
+    const two = [...real].sort((a, b) => b[1] - a[1]).map(word);
+    const second = two.find((w) => w !== two[0]);
+    return { mood, number, hex, name: second ? `${two[0]} and ${second}` : `Only ${two[0]}` };
+  }
+}
+/** Gives the five colours their jobs on a screen. A colour that cannot carry its text moves in lightness until it can. */
+function jobs(hex, dark) {
+  const all = hex.map((h) => ({ h, c: lchOf(h) })).sort((a, b) => a.c[0] - b.c[0]);
+  const [low, high] = [all[0], all[4]];
+  const t = dark
+    ? { g: hexOf([Math.min(low.c[0], 0.2), Math.min(low.c[1], 0.05), low.c[2]]), t: hexOf([0.96, Math.min(high.c[1], 0.02), high.c[2]]) }
+    : { g: high.c[0] > 0.93 ? high.h : hexOf([0.97, Math.min(high.c[1], 0.02), high.c[2]]), t: hexOf([Math.min(low.c[0], 0.27), Math.min(low.c[1], 0.06), low.c[2]]) };
+  const inside = all.slice(low.c[0] < 0.35 ? 1 : 0, high.c[0] > 0.9 ? 4 : 5).sort((a, b) => b.c[1] - a.c[1]);
+  const walk = (c, ok, step) => { for (let L = c[0]; L > 0.05 && L < 0.99; L += step) { const h = hexOf([L, c[1], c[2]]); if (ok(h)) return h; } return step < 0 ? '#111111' : '#ffffff'; };
+  const seen = (h) => contrast(h, t.g) >= (dark ? 3 : 1.6);
+  t.b = seen(inside[0].h) ? inside[0].h : walk(inside[0].c, seen, dark ? 0.01 : -0.01);
+  const ink = hexOf([0.18, 0.02, low.c[2]]);
+  t.o = contrast('#ffffff', t.b) >= 4.5 ? '#ffffff' : ink;
+  if (contrast(t.o, t.b) < 4.5) t.b = walk(lchOf(t.b), (h) => contrast(ink, h) >= 4.5, 0.01);
+  t.a = [...inside.slice(1)].sort((a, b) => apart(b.c, inside[0].c) - apart(a.c, inside[0].c))[0]?.h ?? t.b;
+  if (!seen(t.a)) t.a = walk(lchOf(t.a), seen, dark ? 0.01 : -0.01);
+  t.q = walk([dark ? 0.76 : 0.5, 0.015, low.c[2]], (h) => contrast(h, t.g) >= 4.6, dark ? 0.01 : -0.01);
+  t.l = hexOf(dark ? [0.36, 0.02, low.c[2]] : [0.88, 0.015, high.c[2]]);
+  return t;
+}
+</script>
+<script>
+const $ = (id) => document.getElementById(id);
+const moods = Object.keys(MOODS);
+let [mood, own, round, shown] = ['All', '', 0, 24];
+const list = () => Array.from({ length: shown }, (_, i) => {
+  const m = mood === 'All' ? moods[i % moods.length] : mood;
+  const n = (mood === 'All' ? Math.floor(i / moods.length) : i) + round * (mood === 'All' ? 2 : 24);
+  return palette(m, n, own);
+});
+const label = (h) => (contrast('#ffffff', h) >= 4.5 ? '#ffffff' : '#111111');
+const style = (t) => Object.entries(t).map(([k, v]) => `--${k}:${v}`).join(';');
+function draw() {
+  $('moods').innerHTML = ['All', ...moods].slice(0, 13).map((m) => `<button aria-pressed="${m === mood}">${m}</button>`).join('') + '<button id="reset">Start over</button>';
+  const now = list();
+  $('grid').innerHTML = now.map((p, i) => `<button class="pal" data-i="${i}"><span class="strip">${p.hex.map((h) => `<i style="background:${h}"></i>`).join('')}</span><b>${p.name}</b><small>${p.mood} ${p.number + 1}</small></button>`).join('');
+  $('grid').onclick = (e) => { const at = e.target.closest('.pal'); if (at) open(now[at.dataset.i]); };
+}
+function open(p) {
+  const [light, dark] = [jobs(p.hex, false), jobs(p.hex, true)];
+  const screen = (t, title) => `<div class="screen" style="${style(t)}"><p>${title}</p><h3>Your week at a glance</h3><p>Twelve people finished the first task.</p><div class="bar"><i></i></div><span class="btn">Continue</span></div>`;
+  $('in').innerHTML = `<div class="top"><h2 id="name">${p.name}, ${p.mood} ${p.number + 1}</h2><button aria-label="Close">✕</button></div>
+    <div class="big">${p.hex.map((h) => `<button style="background:${h};color:${label(h)}" aria-label="Copy ${h}">${h}</button>`).join('')}</div>
+    <div class="screens">${screen(light, 'Light screen')}${screen(dark, 'Dark screen')}<div class="screen post" style="--g:${light.b};--t:${light.o};--q:${light.o};--l:${light.b}"><p>Post</p><h3>One idea, said large</h3><p>Your name</p></div></div>
+    <button id="copy">Copy for Claude</button><p class="note" id="said" role="status">Paste it in the chat, and it becomes your theme.</p>`;
+  const say = (text) => navigator.clipboard.writeText(text).then(() => ($('said').textContent = 'Copied.'), () => ($('said').textContent = text));
+  $('in').querySelector('.top button').onclick = () => $('box').close();
+  for (const b of $('in').querySelectorAll('.big button')) b.onclick = () => say(b.textContent);
+  $('copy').onclick = () => say(`Use this palette: ${p.name} (${p.mood} ${p.number + 1}). Colours ${p.hex.join(' ')}. Light: ground ${light.g}, text ${light.t}, quiet text ${light.q}, line ${light.l}, brand ${light.b}, on brand ${light.o}, accent ${light.a}. Dark: ground ${dark.g}, text ${dark.t}, quiet text ${dark.q}, line ${dark.l}, brand ${dark.b}, on brand ${dark.o}, accent ${dark.a}.`);
+  $('box').showModal();
+}
+const shuffle = () => { round = Math.floor(Math.random() * 100000); shown = 24; draw(); scrollTo({ top: 0 }); };
+$('moods').onclick = (e) => {
+  if (e.target.id === 'reset') { [mood, own, round, shown] = ['All', '', 0, 24]; $('mineText').textContent = 'Start from my colour'; }
+  else if (e.target.tagName === 'BUTTON') [mood, round, shown] = [e.target.textContent, 0, 24];
+  draw();
+};
+$('mine').oninput = (e) => { own = e.target.value; $('mineText').textContent = `Built around ${own}`; draw(); };
+$('shuffle').onclick = () => { shuffle(); $('shuffle').blur(); };
+$('more').onclick = () => { shown += 24; draw(); };
+// After a mouse click the button lets go of the focus, so that Space means "new ones" again. With the keyboard nothing changes.
+addEventListener('click', (e) => { if (e.detail && !e.target.closest('dialog')) e.target.closest('button')?.blur(); }, true);
+addEventListener('keydown', (e) => { if (e.code === 'Space' && !$('box').open && !e.target.closest('button,input')) { e.preventDefault(); shuffle(); } });
+$('box').onclick = (e) => { if (e.target === $('box')) $('box').close(); };
+draw();
+if (location.hash) open(palette(...decodeURIComponent(location.hash.slice(1)).split('/').map((v, i) => (i ? +v : v))));
+</script>
+</body>
+</html>

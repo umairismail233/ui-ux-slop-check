@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>A clean page</title>
+    <style>
+      :root { --ink: #14202b; --paper: #ffffff; --line: #cbd3dc; --teal: #0f6b58; --soft: #f3f5f7; }
+      * { box-sizing: border-box; margin: 0; }
+      body { font: 16px/1.5 system-ui, sans-serif; color: var(--ink); background: var(--paper); }
+      main { max-width: 960px; margin: 0 auto; padding: 24px; display: grid; gap: 24px; }
+      h1 { font-size: 32px; line-height: 1.2; }
+      h2 { font-size: 20px; }
+      .cards { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+      .card { border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+      form { display: flex; gap: 8px; align-items: flex-end; }
+      label { flex: 1; min-width: 0; }
+      input, .btn { height: 44px; border-radius: 8px; border: 1px solid var(--line); font: inherit; }
+      input { width: 100%; padding: 0 12px; background: var(--paper); color: inherit; }
+      .btn { padding: 0 16px; background: var(--teal); color: var(--paper); border-color: var(--teal); }
+      :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+      .bars { display: flex; gap: 4px; align-items: flex-end; height: 80px; }
+      .bar { width: 16px; background: var(--teal); }
+      .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 160px; }
+      a { color: var(--teal); }
+      header { position: absolute; inset: 0 0 auto; padding: 16px 24px; color: var(--paper); }
+      .hero { height: 96px; background: var(--ink); }
+    </style>
+  </head>
+  <body>
+    <header>Light words over a dark picture</header>
+    <div class="hero"></div>
+    <main>
+      <h1>A clean page</h1>
+      <p>Words with <a href="#cards">a link in the middle</a> of the sentence.</p>
+      <section class="cards" id="cards">
+        <article class="card"><h2>One</h2><p>Short.</p></article>
+        <article class="card"><h2>Two</h2><p>A longer text that takes two or three lines in a narrow card, as real text does.</p></article>
+        <article class="card"><h2>Three</h2><p>Short.</p></article>
+      </section>
+      <form><label>Work email <input type="email" name="email" autocomplete="email" /></label><button class="btn">Send</button></form>
+      <div class="bars" role="img" aria-label="Four weeks">
+        <div class="bar" style="height: 20px"></div><div class="bar" style="height: 48px"></div><div class="bar" style="height: 32px"></div><div class="bar" style="height: 80px"></div>
+      </div>
+      <p class="name" title="Aleksandra Wiśniewska-Kowalczyk">Aleksandra Wiśniewska-Kowalczyk</p>
+    </main>
+  </body>
+</html>

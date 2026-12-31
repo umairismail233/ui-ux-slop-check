@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+title: "ui-ux-slop-check: Agent Skills that teach AI coding agents to avoid AI slop"
+message: "If you write about this project, you can cite it like this."
+type: software
+authors:
+  - family-names: Ismail
+    given-names: Umair
+    website: "https://umairismail.online"
+repository-code: "https://github.com/umairismail233/ui-ux-slop-check"
+license: MIT
+version: 1.0.0
+date-released: "2026-12-31"
+keywords: [ai-slop, agent-skills, claude-code, ui-design, ux, copywriting, accessibility]

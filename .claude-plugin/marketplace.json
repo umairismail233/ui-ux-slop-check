@@ -1,0 +1,21 @@
+{
+  "name": "ui-ux-slop-check",
+  "owner": {
+    "name": "Umair Ismail"
+  },
+  "metadata": {
+    "description": "Two skills that teach your AI agent to avoid AI slop: ui-check for how a page looks, ux-check for what it does to the reader."
+  },
+  "plugins": [
+    {
+      "name": "ui-check",
+      "source": "./plugins/ui-check",
+      "description": "Gives your agent eyes: checks a page in a real browser and fixes spacing, contrast, symmetry and phone layout, follows your theme, chooses colours and fonts, makes social pictures."
+    },
+    {
+      "name": "ux-check",
+      "source": "./plugins/ux-check",
+      "description": "Gives your agent a reader: walks the way to your goal, names what people feel at each step, and writes or repairs the copy without inventing proof."
+    }
+  ]
+}

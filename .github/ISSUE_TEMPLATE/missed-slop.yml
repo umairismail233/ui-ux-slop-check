@@ -1,0 +1,29 @@
+name: Slop the skills missed
+description: A page, picture or text with a fault that ui-check or ux-check did not find.
+labels: [missed-slop]
+body:
+  - type: dropdown
+    id: skill
+    attributes:
+      label: Which skill?
+      options: [ui-check, ux-check, both]
+    validations:
+      required: true
+  - type: textarea
+    id: page
+    attributes:
+      label: The page, picture or text
+      description: A small HTML example is best. Do not send private pages.
+    validations:
+      required: true
+  - type: textarea
+    id: fault
+    attributes:
+      label: What is wrong with it?
+    validations:
+      required: true
+  - type: input
+    id: agent
+    attributes:
+      label: Your agent and system
+      placeholder: Claude Code on macOS
