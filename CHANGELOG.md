@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.1 (2027-01-01)
+
+- **ui-check 1.7.1:** says which looks are calm and which are loud. The README shows one agent's four tries.
+
 ## 1.3.0 (2027-01-01)
 
 The same agent built the page again from the base: clean, nothing invented, and dull.

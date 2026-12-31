@@ -151,8 +151,14 @@ The work is not done before it prints RESULT: PASS.
 
   <img src="assets/starter-looks.png" width="100%" alt="The same example page in four looks: yellow, light blue, coral and dark. Each has a large headline, one button and a table with one marked place.">
 
-- **One task in each message:** [ready messages](plugins/ui-check/skills/ui-check/references/simple-agents.md) to copy. In our first test the agent changed 4 of 365 lines, exactly what the gate asked and nothing more. So the base goes first and the gate last.
+- **One task in each message:** [ready messages](plugins/ui-check/skills/ui-check/references/simple-agents.md) to copy. The base goes first and the gate last; below is why.
 - **A lock:** the command ends with an error until it passes, so a commit or a build can refuse the page.
+
+**One agent, four tries, the same invented product:**
+
+<img src="assets/one-agent-four-tries.png" width="100%" alt="Four first screens made by the same agent. One, no skill: beige page. Two, the checks at the end: nearly the same page. Three, from a plain base: clean and dull. Four, from the new base with a clear brief: yellow page, the headline Thursday night and Saturday still has no barista, and the rota with the empty place.">
+
+With the checks only at the end, it changed 4 of 365 lines. From the new base, with the look, the headline and the picture named in the brief, it made the fourth page, and both checks passed. We wrote that headline; the agent built the page. It is one test, not a benchmark.
 
 Works with any agent that can run a command, without installing the skill. Ten lines to paste into `AGENTS.md`: [simple-agents.md](plugins/ui-check/skills/ui-check/references/simple-agents.md).
 

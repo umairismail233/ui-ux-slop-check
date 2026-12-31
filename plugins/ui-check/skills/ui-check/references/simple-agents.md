@@ -64,18 +64,19 @@ Never hide or delete something to make a task go away.
 
 ### What a test showed
 
-One agent of this kind, one invented product, three pages.
+One agent of this kind, one invented product, four pages.
 
 | Asked for | What came | What we changed |
 | --- | --- | --- |
 | "Build it again with the skills until both gates pass" | Both passed. 4 of 365 lines were different. | More faults stop the gate; the base goes into the first message |
 | "Build it from zero, from the starter base, only with these facts" | A new page, clean, nothing invented, and dull. "No customers yet" from the brief stood on the page. | The base has five looks and a picture; the gate stops lines that talk the product down or say a thing twice; "know, but do not say" |
+| Message 1 as it stands above, with look, headline and picture given | Both passed. True words, a page with character, nothing to repair. | nothing |
 
 **An agent of this kind does what the gate asks and shows what the base shows, and nothing more.** So the look has to be in the base.
 
 ## 2. The base
 
-`assets/starter/starter.css` has the decisions a weak model gets wrong: sizes, spaces, buttons, fields, focus. `page.html` shows how they are put together and passes both checks, on a phone and a laptop, in all five looks: `data-look="sun"`, `leaf`, `sky`, `coral`, `night`. A look is a coloured first screen, a large headline, and a piece of the product standing on its edge. When the project has a colour of its own, put it in `--stage` and `--brand`; the gate notices when the text on it cannot be read.
+`assets/starter/starter.css` has the decisions a weak model gets wrong: sizes, spaces, buttons, fields, focus. `page.html` shows how they are put together and passes both checks, on a phone and a laptop, in all five looks: `data-look="sun"`, `leaf`, `sky`, `coral`, `night`. `sky` and `night` are calm. `sun`, `coral` and `leaf` are loud: one plane of one strong colour over most of the first screen, far more than most loved pages have, so `--feel` points it out. Choose them when the product may be loud. A look is a coloured first screen, a large headline, and a piece of the product standing on its edge. When the project has a colour of its own, put it in `--stage` and `--brand`; the gate notices when the text on it cannot be read.
 
 The picture (`.board`) is one small table with one marked place (`td.mark`): the thing the page is about. At most four columns, so that a phone shows all of it.
 
