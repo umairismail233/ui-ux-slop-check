@@ -62,10 +62,9 @@ Open it before the user sees it. Weak mark? Draw it again: fewer shapes, larger.
 
 ## 4. Advise, and ask one question
 
-Show the picture and write no more than this:
+The script prints the message: what is missing, what A, B and C are in one line each, which one you would take ("pick" and "because" in the brief), and what each answer does. Send it with the picture, in the user's language. **Never ask only "A, B or C?"**: somebody who has not opened the picture cannot answer that. Can you ask with buttons? Then make four: A, B and C with their titles, and "Keep it as it is". No way to show a picture? Give its full path, above the message.
 
-> Your page works, but nobody would recognise it: no logo, no icon, no picture when it is shared. Here are three ways to give it a face, with your own words. I would take **A**, because [one reason about their customers]. A, B, C, or keep it as it is?
-
+- "I don't know": take your own pick, say why in one sentence, and ask only for a yes.
 - "Something from A and something from B": one more picture, with that mix.
 - "None": ask which **one** thing is wrong, the idea or the look, and draw three new ones.
 - "Keep it": respect it, write it into `.ui-check.json`, go on with the work.

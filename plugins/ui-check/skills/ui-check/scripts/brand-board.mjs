@@ -11,7 +11,8 @@
 //          "mark": "<svg viewBox='0 0 64 64'>…</svg>",
 //          "unit": "<svg viewBox='0 0 200 140'>…{word}…</svg>", "empty": "<svg viewBox='0 0 200 140'>…</svg>",
 //          "words": ["Maya", "Tom", "Priya"],
-//          "post": "the short line for a post" } ] }
+//          "post": "the short line for a post" } ],
+//       "pick": "A", "because": "one reason about their customers" }     what you would take; goes into the message to the user
 //     In the drawings: var(--ground) var(--ink) var(--brand) var(--on) var(--second).
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -42,9 +43,23 @@ const contrast = (a, b) => {
   return (x + 0.05) / (y + 0.05);
 };
 
+/** A plain name for a colour, for people who read the message before they see the picture. */
+const colour = (hex) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const [max, min] = [Math.max(r, g, b), Math.min(r, g, b)];
+  const l = (max + min) / 510;
+  if (max - min < 24 || max < 40) return l < 0.2 ? 'black' : l > 0.88 ? 'white' : 'grey';
+  const h = (60 * (max === r ? (g - b) / (max - min) : max === g ? 2 + (b - r) / (max - min) : 4 + (r - g) / (max - min)) + 360) % 360;
+  if ((h < 15 || h >= 320) && l > 0.7) return 'pink';
+  const name = [[15, 'red'], [40, 'orange'], [68, 'yellow'], [165, 'green'], [195, 'turquoise'], [255, 'blue'], [290, 'purple'], [345, 'pink'], [361, 'red']].find(([end]) => h < end)[1];
+  if (l < 0.3) return name === 'orange' || name === 'yellow' ? 'brown' : `dark ${name === 'pink' ? 'red' : name}`;
+  return l > 0.8 ? `light ${name}` : name;
+};
+
 // What must be true before anything is drawn
 const wrong = [];
 const list = brief.directions ?? [];
+if (brief.pick && !(['A', 'B', 'C'].includes(brief.pick) && brief.because)) wrong.push('"pick" has to be A, B or C, with "because": one reason about the customers.');
 if (list.length !== 3) wrong.push('Give three directions: one is an order, five are a burden.');
 for (const k of ['name', 'headline', 'button']) if (!brief[k]) wrong.push(`"${k}" is missing. Take it from the page, word for word.`);
 for (const [i, d] of list.entries()) {
@@ -91,6 +106,7 @@ const row = (d, i) => {
   const [, weight, tight] = FONTS[d.font];
   return `<section style="--ground:${d.ground};--ink:${d.ink};--brand:${d.brand};--on:${d.on};--second:${d.second};--voice:'${d.font}';--loud:${weight};--tight:${tight}em">
   <header><b>${'ABC'[i]}</b><h2>${esc(d.title)}</h2><p>${esc(d.why)}</p></header>
+  <div class="row what"><span>Logo</span><span>First screen</span><span>A post</span><span>Icon, colours</span></div>
   <div class="row">
     <div class="tile logo">${draw(d.mark)}<span>${esc(brief.name)}</span></div>
     <div class="tile site"><div class="bar"><span class="lockup">${draw(d.mark)}${esc(brief.name)}</span></div>
@@ -108,6 +124,7 @@ ${[...new Set([...list.map((d) => d.font), 'Figtree'])].map((f) => `@font-face{f
 .now{display:grid;grid-template-columns:560px 1fr;gap:48px;align-items:center}.now img{width:100%;display:block;border-radius:16px;outline:1px solid #d5d9de}.now h1{font-size:56px;line-height:1.05;letter-spacing:-.03em;max-width:18ch;text-wrap:balance}.now p{margin-top:20px;font-size:28px;color:#4d5560;max-width:44ch}
 header{display:flex;align-items:baseline;gap:20px;margin-bottom:20px}header b{font-size:44px;line-height:1}h2{font-size:34px;line-height:1.1;letter-spacing:-.02em}header p{color:#4d5560}
 .row{display:grid;grid-template-columns:372px 1fr 440px 132px;gap:16px;height:440px}.tile{background:var(--ground);color:var(--ink);border-radius:20px;overflow:hidden;position:relative}
+.row.what{height:auto;margin-bottom:10px;font-size:20px;color:#4d5560}.end{border-top:1px solid #d5d9de;padding-top:32px;font-size:28px}.end b{font-size:34px;letter-spacing:-.02em}.end p{margin-top:6px;color:#4d5560}
 .logo{display:grid;place-content:center;justify-items:center;gap:24px;font:var(--loud) 48px/1 var(--voice);letter-spacing:var(--tight)}.logo svg{width:132px;height:132px}
 .lockup{display:inline-flex;align-items:center;gap:10px;font:var(--loud) 24px/1 var(--voice);letter-spacing:var(--tight)}.lockup svg{width:32px;height:32px}
 .site{padding:24px 32px;display:grid;justify-items:center;align-content:start;text-align:center}.bar{width:100%;text-align:left}.site h3{font:var(--loud) 46px/1.04 var(--voice);letter-spacing:var(--tight);max-width:19ch;text-wrap:balance;margin:14px 0 20px}
@@ -117,6 +134,7 @@ header{display:flex;align-items:baseline;gap:20px;margin-bottom:20px}header b{fo
 </style><body>
 <div class="now"><img alt="The page today" src="data:image/png;base64,${picture}"><div><h1>Today: ${missing.includes('logo') ? 'a page with a name, and no face.' : 'a good start, not yet a brand.'}</h1><p>Missing: ${esc(missing.join(', '))}. Below, three ways it could look. Same name, same words.</p></div></div>
 ${list.map(row).join('\n')}
+<div class="end"><b>Your choice: A, B, C, or keep it as it is.</b><p>Name and words stay the same. Nothing changes until you answer.</p></div>
 </body></html>`;
 const file = join(out, 'brand-board.html');
 writeFileSync(file, html);
@@ -124,8 +142,19 @@ const probe = measure('--shots', '0', '--post', '1800x1800', file); // opens it 
 const bad = (probe[0].findings ?? []).filter((f) => ['files', 'script error', 'broken word', 'cut text', 'contrast'].includes(f.check) && f.level === 'fix');
 const high = probe[0].high ?? 0;
 const [drawn] = measure('--post', `1800x${high}`, file);
+const parts = today.brand.missing.map((m) => ({ typeface: 'typeface of its own', colour: 'colour of its own', 'icon in the tab': 'icon in the browser tab', 'picture when shared': 'picture when somebody shares the link' })[m] ?? m);
+const message = `---
+Your page has no ${parts.join(', no ')}. So people may not recognise it next time.
+Here are three ways to give it a face. The name and the words stay the same.
+
+${list.map((d, i) => `${'ABC'[i]}. ${d.title} (${[...new Set([colour(d.ground), colour(d.brand)])].join(' and ')}). ${d.why}`).join('\n')}
+${brief.pick ? `\nI would take ${brief.pick}, because ${brief.because.replace(/\.$/, '')}.\n` : ''}
+Answer A, B or C and I put it on the page: logo, icon, colours, headline font.
+Answer "keep" and nothing changes. You can also mix: "A with the colours of C".
+---`;
 console.log(`RESULT: ${bad.length ? 'LOOK' : 'OK'}${bad.map((f) => `\n  ${f.check}: ${f.message}: ${f.where.slice(0, 4).join(' | ')}`).join('')}
 picture: ${drawn.pictures[0]}
 Open it and look before the user sees it. Would each mark still be known at the size of a coin? Do the three differ in idea, not only in colour?
 Does a mark look like a logo you know? Then draw it again.
-Then show it and ask one question: A, B, C, or keep it as it is? Say which one you would take, and why, in one sentence.`);
+Then send the user the picture and this message, in their language. If you can ask with buttons, make the four answers buttons.
+${message}`);

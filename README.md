@@ -36,7 +36,7 @@ Then say what you want in your own words:
 | --- | --- |
 | "Check the UI of this page" | measures it on a phone and a laptop, fixes it, measures again |
 | "Check it on all devices" | seven screens, from a small phone to a large monitor, then with movement and without scripts |
-| "Make it look like a brand" | looks whether you have one; if not, draws three directions with your own words and asks you |
+| "Make it look like a brand" | looks whether you have one; if not, draws three directions with your own words, says what each one is, and asks you |
 | "Make it premium" | finds the one idea of the page first, and takes a library last |
 | "Will this confuse people?" | tells back what a newcomer understands from the first screen, and repairs what is missing |
 | "Why does nobody press the button?" | walks from the first screen to the button and names the place where people stop |

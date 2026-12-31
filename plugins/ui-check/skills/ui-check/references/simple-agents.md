@@ -79,8 +79,8 @@ One agent of this kind, one invented product, four pages.
 
 ```text
 Run <the ui command> --brand <page>. If it says YES, answer "brand: yes" and stop.
-Otherwise read references/brand.md, write brief.json with three directions and run scripts/brand-board.mjs brief.json.
-Your answer must be the picture and one question: A, B, C, or keep it as it is? Change nothing on the page.
+Otherwise read references/brand.md, write brief.json with three directions and your pick, and run scripts/brand-board.mjs brief.json.
+Your answer must be the picture and the message the script prints between the two lines of ---. Change nothing on the page.
 ```
 
 ## 2. The base

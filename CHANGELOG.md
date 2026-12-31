@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.1 (2027-01-01)
+
+- **ui-check 1.9.1:** nobody has to choose between A, B and C without knowing what they are. The script now writes the whole message for the user: what is missing, each direction in one line with its colours, which one the agent would take and why, and what every answer does. The picture says which part is the logo, the first screen, the post and the icon.
+
 ## 1.4.0 (2027-01-01)
 
 - **ui-check 1.9.0**
