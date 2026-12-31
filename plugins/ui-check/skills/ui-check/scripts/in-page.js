@@ -6,6 +6,15 @@
   const o = { minText: 12, minTap: 24, scale: null, ignore: [], ...options };
   const vw = document.documentElement.clientWidth;
   const found = new Map();
+  // One line for all of a kind, the worst first: they often have one cause.
+  const ranked = (level, check, message, rank, row) => {
+    const key = `ranked|${level}|${message}`;
+    const item = found.get(key) ?? { level, check, message, count: 0, where: [], rows: [] };
+    item.count += 1;
+    item.rows.push([rank, row]);
+    item.where = item.rows.sort((a, b) => a[0] - b[0]).slice(0, 6).map(([, text]) => text);
+    found.set(key, item);
+  };
   const add = (level, check, message, el) => {
     const key = `${level}|${check}|${message}`;
     const item = found.get(key) ?? { level, check, message, count: 0, where: [] };
@@ -22,7 +31,7 @@
   const r1 = (n) => Math.round(n * 10) / 10;
   const classes = (el) => (typeof el.className === 'string' ? el.className.trim().split(/\s+/) : []).filter(Boolean);
   const name = (el) => {
-    const text = (el.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 28);
+    const text = ((el.querySelector('script,style') ? el.innerText : el.textContent) ?? '').trim().replace(/\s+/g, ' ').slice(0, 28);
     const id = el.id ? `#${el.id}` : '';
     const cls = classes(el).slice(0, 2).map((c) => `.${c}`).join('');
     return `${el.tagName.toLowerCase()}${id}${cls}${text ? ` "${text}"` : ''}`;
@@ -87,7 +96,9 @@
   };
   walk(document.body);
   const shown = new Set(all);
-  const texts = all.filter((el) => ownText(el) && el.tagName !== 'svg');
+  // Words moved out of sight so that an icon stands in their place: nobody reads them on the screen.
+  const replaced = (el) => Math.abs(px(css(el).textIndent)) > 500 || px(css(el).fontSize) < 1;
+  const texts = all.filter((el) => ownText(el) && el.tagName !== 'svg' && !replaced(el));
 
   // ---- 1. Nothing past the edge of the screen
   const spill = document.scrollingElement.scrollWidth - vw;
@@ -126,10 +137,13 @@
     }
     return rows;
   };
-  const uneven = (gaps) => gaps.length > 1 && Math.max(...gaps) - Math.min(...gaps) > 1.5;
+  // Boxes that overlap (words of a heading, a chip over the edge) are not a row with gaps.
+  const uneven = (gaps) => gaps.length > 1 && gaps.every((g) => g > -1) && Math.max(...gaps) - Math.min(...gaps) > 1.5;
+  /** Equal gaps and one far wider at an end: most likely a group of its own. */
+  const apart = (gaps) => [gaps.slice(1), gaps.slice(0, -1)].some((rest) => rest.length > 1 && !uneven(rest) && Math.max(...gaps) > 3 * Math.max(4, ...rest) - 0.1);
   const parents = new Set(all.map(parentOf).filter(Boolean));
   for (const parent of parents) {
-    if (['TR', 'TBODY', 'THEAD', 'TABLE', 'svg'].includes(parent.tagName)) continue;
+    if (['TR', 'TBODY', 'THEAD', 'TABLE', 'svg', 'H1', 'H2', 'H3', 'P'].includes(parent.tagName)) continue;
     const kids = [...parent.children].filter((el) => shown.has(el) && inFlow(el) && css(el).display !== 'inline');
     if (kids.length < 2) continue;
     // Stacked blocks whose left edges nearly meet: a slip, not a choice.
@@ -149,7 +163,7 @@
       if (items.length < 2) continue;
       const sorted = [...items].sort((a, b) => box(a).left - box(b).left);
       const gaps = sorted.slice(1).map((el, i) => r1(box(el).left - box(sorted[i]).right));
-      if (uneven(gaps)) add('fix', 'spacing', `uneven gaps in a row: ${gaps.slice(0, 6).join(', ')}px`, parent);
+      if (uneven(gaps)) add(apart(gaps) ? 'look' : 'fix', 'spacing', `uneven gaps in a row: ${gaps.slice(0, 6).join(', ')}px`, parent);
       const cards = sorted.filter((el) => boxy(el) && el.textContent.trim());
       const heights = cards.map((el) => Math.round(box(el).height));
       if (cards.length > 1 && Math.max(...heights) - Math.min(...heights) > 1)
@@ -180,7 +194,7 @@
   // ---- 4. Balance: the label sits in the middle of its button, a box has the same space left and right
   for (const el of all) {
     const s = css(el);
-    if (!boxy(el) || !el.textContent.trim()) continue;
+    if (!boxy(el) || !el.textContent.trim() || replaced(el)) continue;
     if (el.matches('button,a,[role=button]') && s.display !== 'inline') {
       const pseudo = ['::before', '::after'].some((p) => !['none', 'normal'].includes(getComputedStyle(el, p).content));
       const range = document.createRange();
@@ -188,10 +202,12 @@
       const [b, c] = [box(el), range.getBoundingClientRect()];
       const middle = s.textAlign === 'center' || s.justifyContent === 'center';
       const [left, right, top, bottom] = [c.left - b.left, b.right - c.right, c.top - b.top, b.bottom - c.bottom];
+      // Beside an icon a little less space is often on purpose.
+      const level = el.querySelector('svg,img') ? 'look' : 'fix';
       if (!pseudo && b.height < 80 && middle && Math.abs(left - right) > 3)
-        add('fix', 'balance', `label is not in the middle: ${r1(left)}px left, ${r1(right)}px right`, el);
+        add(level, 'balance', `label is not in the middle: ${r1(left)}px left, ${r1(right)}px right`, el);
       if (!pseudo && b.height < 80 && Math.abs(top - bottom) > 3)
-        add('fix', 'balance', `label is not in the middle: ${r1(top)}px above, ${r1(bottom)}px below`, el);
+        add(level, 'balance', `label is not in the middle: ${r1(top)}px above, ${r1(bottom)}px below`, el);
     } else if (box(el).width > 120 && px(s.paddingLeft) && px(s.paddingRight)) {
       const [l, r] = [px(s.paddingLeft), px(s.paddingRight)];
       if (Math.abs(l - r) > 1 && !el.matches('input,select,textarea'))
@@ -238,13 +254,17 @@
   }
 
   // ---- 5. Theme: spacing, text sizes, colours and corners come from the system
+  const SIDES = ['paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'rowGap', 'columnGap', 'marginTop', 'marginBottom'];
+  // Without a stated scale the page tells: some systems count in fives, most in fours.
+  const steps = o.scale ? [] : all.filter((el) => el.tagName !== 'svg').flatMap((el) => SIDES.map((side) => px(css(el)[side])).filter((v) => v > 2 && v <= 160 && v % 1 === 0));
+  const fives = steps.filter((v) => v % 5 === 0).length > steps.filter((v) => v % 4 === 0).length * 1.25;
   const onScale = (v) =>
-    o.scale ? o.scale.some((s) => Math.abs(s - v) < 0.6) : v <= 2 || (v <= 16 ? Math.abs(v - Math.round(v / 2) * 2) < 0.1 : Math.abs(v - Math.round(v / 4) * 4) < 0.1);
+    o.scale ? o.scale.some((s) => Math.abs(s - v) < 0.6) : fives ? v <= 2 || v % 5 === 0 : v <= 2 || (v <= 16 ? Math.abs(v - Math.round(v / 2) * 2) < 0.1 : Math.abs(v - Math.round(v / 4) * 4) < 0.1);
   const off = new Map();
   for (const el of all) {
     if (el.tagName === 'svg') continue;
     const s = css(el);
-    for (const side of ['paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'rowGap', 'columnGap', 'marginTop', 'marginBottom']) {
+    for (const side of SIDES) {
       const v = r1(px(s[side]));
       if (v <= 0 || v > 160 || onScale(v) || (v > 24 && v % 1)) continue; // 109.3px grows with the screen
       const list = off.get(v) ?? new Set();
@@ -255,13 +275,13 @@
   // One line for each kind of slip, the most frequent values first, each with one place to find it.
   const together = (check, message, rows) =>
     rows.length && found.set(`look|${check}|${message}`, { level: 'look', check, message, count: rows.length, where: rows.slice(0, 6) });
-  together('theme', 'spaces that are not on the scale', rare.map(([v, els]) => `${v}px, ${els.size} times, first at ${name([...els][0])}`));
+  together('theme', `spaces that are not on the scale${fives ? ' (this page counts in fives)' : ''}`, rare.map(([v, els]) => `${v}px, ${els.size} times, first at ${name([...els][0])}`));
 
   const sizes = new Map();
   for (const el of texts) {
     const v = r1(px(css(el).fontSize));
     sizes.set(v, [...(sizes.get(v) ?? []), el]);
-    if (!o.canvas && v < o.minText && !el.closest('sup,sub')) add(el.closest('[aria-hidden=true]') ? 'look' : 'fix', 'text size', `text of ${v}px is too small to read`, el);
+    if (!o.canvas && v < o.minText && !el.closest('sup,sub')) ranked(el.closest('[aria-hidden=true]') ? 'look' : 'fix', 'text size', `text is too small to read (under ${o.minText}px)`, v, `${v}px: ${name(el)}`);
   }
   const list = [...sizes.keys()].sort((a, b) => a - b);
   if (list.length > 9) add('look', 'text size', `${list.length} different text sizes: ${list.join(', ')}px`);
@@ -357,14 +377,19 @@
     const s = css(el);
     return s.backgroundImage !== 'none' || rgba(s.backgroundColor)[3] > 0.3;
   });
+  const areas = new Map(painted.map((p) => [p, box(p)]));
   const behind = (el) => {
     const b = box(el);
     const [x, y] = [(b.left + b.right) / 2, (b.top + b.bottom) / 2];
     return painted.filter((p) => {
-      const q = box(p);
+      const q = areas.get(p);
       return q.left <= x && q.right >= x && q.top <= y && q.bottom >= y && !p.contains(el) && !el.contains(p);
     });
   };
+  // Text on a picture or a gradient has no single ground: pixels.js measures it on a photograph of the page.
+  const overPicture = [];
+  const pale = (level, ratio, need, el, note = '') => ranked(level, 'contrast', `text is hard to read on its ground${note}`, ratio, `${ratio.toFixed(1)}, needs ${need}: ${name(el)}`);
+  const colours = (image) => (image.match(/(?:rgba?|hsla?|oklab|oklch|lab|lch|color)\([^()]*\)|#[0-9a-f]{3,8}\b/gi) ?? []).map(rgba);
   for (const el of texts) {
     if (el.closest('[aria-hidden=true],:disabled,[aria-disabled=true],option')) continue;
     const s = css(el);
@@ -372,60 +397,88 @@
     let alpha = 1;
     let picture = false;
     let floating = false;
+    let letters = null;
+    const large = px(s.fontSize) >= 24 || (px(s.fontSize) >= 18.6 && px(s.fontWeight) >= 700);
+    const need = large ? 3 : 4.5;
+    const later = () => overPicture.length < 80 && overPicture.push({ el, inks: letters?.length ? letters : [rgba(s.color)], alpha, need, name: name(el), moving: s.textShadow !== 'none' || behind(el).some((p) => ['VIDEO', 'CANVAS'].includes(p.tagName)) });
     for (let p = el; p; p = parentOf(p)) {
       const ps = css(p);
-      if (ps.backgroundImage !== 'none' || ps.backgroundClip === 'text') picture = true;
-      if (picture) break;
+      if (ps.backgroundClip === 'text' && ps.backgroundImage !== 'none') {
+        letters ??= colours(ps.backgroundImage);
+        picture = true;
+        alpha *= px(ps.opacity) || 1;
+        continue;
+      }
+      if (ps.backgroundImage !== 'none') picture = true;
       ground = over(ground, rgba(ps.backgroundColor));
-      if (ground[3] > 0.99) break;
       alpha *= px(ps.opacity) || 1;
+      if (ground[3] > 0.99) break;
       if (ps.position === 'absolute' || ps.position === 'fixed') floating = true;
     }
-    if (picture) continue;
+    if (picture) {
+      later();
+      continue;
+    }
     const dark = css(document.documentElement).colorScheme === 'dark';
     const own = ground[3] > 0.99 && ![document.body, document.documentElement].some((p) => css(p).backgroundColor !== 'rgba(0, 0, 0, 0)' && rgba(css(p).backgroundColor).join() === ground.join());
     if (ground[3] <= 0.99) ground = over(ground, dark ? [18, 18, 18, 1] : [255, 255, 255, 1]);
     const ink = rgba(s.color);
     const ratio = contrast(over([ink[0], ink[1], ink[2], ink[3] * alpha], ground), ground);
-    const large = px(s.fontSize) >= 24 || (px(s.fontSize) >= 18.6 && px(s.fontWeight) >= 700);
-    const need = large ? 3 : 4.5;
-    if (ratio >= need - 0.05) continue;
     const layers = own ? [] : behind(el);
+    // Good against the page and yet on a picture that lies behind it.
+    if (layers.some((p) => ['IMG', 'VIDEO', 'CANVAS', 'PICTURE'].includes(p.tagName) || css(p).backgroundImage !== 'none')) {
+      later();
+      continue;
+    }
+    if (ratio >= need - 0.05) continue;
     // The layer painted last lies on top; when it is one solid colour the answer is known after all.
     const top = layers.at(-1);
     if (top && css(top).backgroundImage === 'none' && rgba(css(top).backgroundColor)[3] > 0.99) {
       const solid = rgba(css(top).backgroundColor);
       if (contrast(over([ink[0], ink[1], ink[2], ink[3] * alpha], solid), solid) >= need - 0.05) continue;
     }
-    const message = `text is hard to read: contrast ${ratio.toFixed(1)}, needs ${need}`;
-    if (layers.length) add('look', 'contrast', 'text lies over another layer or picture: read it on the screenshot', el);
-    else if (alpha < 0.99) add('look', 'contrast', `${message} (faded: fine only if it is switched off or still appearing)`, el);
-    else add(floating ? 'look' : 'fix', 'contrast', message, el);
+    if (layers.length) later();
+    else if (!/[\p{L}\p{N}]/u.test(el.textContent)) pale('look', ratio, need, el, ' (signs and arrows: fine when they only decorate)');
+    else if (alpha < 0.99) pale('look', ratio, need, el, ' (faded: fine only when switched off or still appearing)');
+    else pale(floating ? 'look' : 'fix', ratio, need, el);
   }
+
+  window.__uiOver = overPicture;
 
   // ---- 7. Fingers, names and pictures
   const controls = all.filter((el) => el.matches('a[href],button,input:not([type=hidden]),select,textarea,summary,[role=button],[role=tab]'));
   let small = 0;
   const tiny = [];
+  // A small target is still easy when nothing else lies within 24px around its middle (WCAG 2.2, 2.5.8).
+  const middles = vw <= 600 ? controls.map((el) => [el, box(el)]) : [];
+  const crowded = (el, b) => {
+    const [x, y, r] = [(b.left + b.right) / 2, (b.top + b.bottom) / 2, o.minTap / 2];
+    return middles.some(([other, q]) => {
+      if (other === el || other.contains(el) || el.contains(other)) return false;
+      const [dx, dy] = [Math.max(q.left - x, 0, x - q.right), Math.max(q.top - y, 0, y - q.bottom)];
+      const less = Math.min(q.width, q.height) < o.minTap - 0.5;
+      return Math.hypot(dx, dy) < r - 0.5 || (less && Math.hypot((q.left + q.right) / 2 - x, (q.top + q.bottom) / 2 - y) < o.minTap - 0.5);
+    });
+  };
   for (const el of controls) {
     if (vw <= 600) {
       const target = el.matches('[type=checkbox],[type=radio]') ? (el.closest('label') ?? el.labels?.[0] ?? el) : el;
       const inText = css(el).display === 'inline' && ownText(parentOf(el));
       const b = box(target);
       const least = Math.min(b.width, b.height);
-      if (!inText && least < o.minTap - 0.5) tiny.push(`${Math.round(b.width)} x ${Math.round(b.height)}px: ${name(el)}`);
+      if (!inText && least < o.minTap - 0.5 && (least < 12 || crowded(target, b))) tiny.push(`${Math.round(b.width)} x ${Math.round(b.height)}px: ${name(el)}`);
       else if (!inText && least < 40) small += 1;
     }
     const named =
       el.ariaLabel || el.getAttribute('aria-labelledby') || el.title || (el.labels?.length ?? 0) > 0 ||
-      (!el.matches('input,select,textarea') && (el.textContent.trim() || el.querySelector('img[alt]:not([alt=""]),svg[aria-label],svg title,[aria-label]'))) ||
+      (!el.matches('input,select,textarea') && (el.textContent.trim() || el.querySelector('img[alt]:not([alt=""]),svg[aria-label],svg title,[aria-label],[title]'))) ||
       el.matches('input[type=submit],input[type=button],input[type=reset]');
     if (!named) add('fix', 'names', 'a control without a name for screen readers', el);
   }
   if (tiny.length) found.set('tiny', { level: 'fix', check: 'tap size', message: `too small to tap (at least ${o.minTap}px)`, count: tiny.length, where: tiny.slice(0, 6) });
   if (small) add('look', 'tap size', `${small} controls are smaller than 40px (at least ${o.minTap}px, 44px is comfortable)`);
   for (const img of all.filter((el) => el.tagName === 'IMG')) {
-    if (!img.hasAttribute('alt')) add('fix', 'pictures', 'picture without alt text', img);
+    if (!img.hasAttribute('alt') && !img.closest('[aria-hidden=true],[role=presentation],[role=none]')) add('fix', 'pictures', 'picture without alt text', img);
     if (img.complete && !img.naturalWidth) add('fix', 'pictures', 'picture does not load', img);
     else if (img.naturalWidth && !['cover', 'contain', 'scale-down', 'none'].includes(css(img).objectFit)) {
       const [real, drawn] = [img.naturalWidth / img.naturalHeight, img.clientWidth / img.clientHeight];
@@ -478,10 +531,6 @@
           const hit = [0.25, 0.5, 0.75].map((f) => document.elementFromPoint(r.left + (r.right - r.left) * f, (r.top + r.bottom) / 2));
           const lid = hit.find((h) => h && h !== el && !h.contains(el) && !el.contains(h) && (['IMG', 'VIDEO', 'CANVAS'].includes(h.tagName) || rgba(css(h).backgroundColor)[3] > 0.5));
           if (lid) add('fix', 'covered', `${tag}text is covered by ${name(lid)}`, el);
-          for (let p = el; p; p = parentOf(p)) {
-            if (css(p).backgroundImage !== 'none') { add('look', 'contrast', `${tag}text on a picture or gradient: read it on the small preview`, el); break; }
-            if (rgba(css(p).backgroundColor)[3] > 0.99) break;
-          }
         } else if (boxy(el) || ['IMG', 'VIDEO', 'CANVAS'].includes(el.tagName)) ink.push(box(el));
       }
       const free = (list, near, far, start, end) => {
@@ -495,6 +544,40 @@
       if (ends && Math.abs(ends[0] - ends[1]) > 24) add('look', 'symmetry', `${tag}margins differ: ${Math.round(ends[0])}px above, ${Math.round(ends[1])}px below`);
       if (words > 45) add('look', 'words', `${tag}${words} words: a post is read in two seconds`);
     });
+  }
+
+  // ---- 9. The look nobody chose: habits of generated pages. Each can be right; several together say that nobody decided.
+  if (!o.canvas) {
+    const signs = [];
+    const sign = (what, els) => signs.push(`${what}${els.length > 1 ? `, ${els.length} times` : ''}: ${name(els[0])}`);
+    const some = (what, els, least = 1) => els.length >= least && sign(what, els);
+    const tone = ([r, g, b]) => {
+      const [max, min] = [Math.max(r, g, b), Math.min(r, g, b)];
+      if (max - min < 50) return null; // grey has no hue
+      const h = max === r ? ((g - b) / (max - min)) % 6 : max === g ? (b - r) / (max - min) + 2 : (r - g) / (max - min) + 4;
+      return (h * 60 + 360) % 360;
+    };
+    const violet = (el) => {
+      if (!css(el).backgroundImage.includes('gradient')) return false;
+      const tones = colours(css(el).backgroundImage).filter((c) => c[3] > 0.4).map(tone).filter((h) => h !== null && h > 220 && h < 345);
+      return tones.length > 1 && Math.max(...tones) - Math.min(...tones) > 15;
+    };
+    const heads = all.filter((el) => /^H[1-3]$/.test(el.tagName));
+    const EMOJI = /^(?:\p{Extended_Pictographic}|[\u200d\ufe0f\s])+$/u;
+    const bare = (el) => ownText(el) && EMOJI.test(el.textContent.trim()) && !/^[\s©®™↗→←↑↓✓✔]+$/u.test(el.textContent.trim());
+    some('a violet to pink gradient', all.filter((el) => violet(el) && css(el).backgroundClip !== 'text' && box(el).width > 80));
+    some('heading filled with a gradient', heads.filter((el) => [el, ...el.querySelectorAll('*')].some((e) => css(e).backgroundClip === 'text' && css(e).backgroundImage !== 'none')));
+    some('emoji in the place of icons', all.filter((el) => bare(el) && px(css(el).fontSize) >= 18), 2);
+    some('emoji in headings and buttons', all.filter((el) => el.matches('h1,h2,h3,button,a') && /[\u{1F300}-\u{1FAFF}\u2728\u26A1]/u.test(el.textContent) && !bare(el) && el.textContent.trim().length < 80));
+    some('a coloured glow under a button', all.filter((el) => el.matches('a,button,[role=button]') && colours(css(el).boxShadow).some((c) => c[3] > 0.2 && Math.max(...c.slice(0, 3)) - Math.min(...c.slice(0, 3)) > 90) && (css(el).boxShadow.match(/-?[\d.]+px/g) ?? []).some((v) => px(v) >= 20)));
+    some('cards with one thick coloured edge', all.filter((el) => { const s = css(el); return px(s.borderLeftWidth) >= 3 && px(s.borderRightWidth) <= 1 && px(s.borderTopLeftRadius) > 3 && box(el).height > 40 && tone(rgba(s.borderLeftColor)) !== null; }), 2);
+    some('a small label in capitals over every heading', heads.filter((el) => { const p = el.previousElementSibling; return p && shown.has(p) && css(p).textTransform === 'uppercase' && px(css(p).fontSize) <= 14 && p.textContent.trim().length < 40; }), 3);
+    some('a pill over the main heading', heads.filter((el) => { const p = el.tagName === 'H1' && el.previousElementSibling; const pill = p && [p, ...p.children].find((e) => shown.has(e) && boxy(e) && px(css(e).borderTopLeftRadius) >= box(e).height / 2 - 1); return pill && px(css(pill).fontSize) <= 14 && pill.textContent.trim().length < 50; }));
+    some('three equal cards, each an icon, two words and a sentence', [...parents].filter((el) => {
+      const cards = [...el.children].filter((c) => shown.has(c));
+      return cards.length === 3 && cards.every((c) => boxy(c) && c.querySelector('h2,h3,h4') && c.textContent.trim().split(/\s+/).length < 40 && [...c.querySelectorAll('svg,img,span,div,i')].some((e) => box(e).width < 72 && (e.matches('svg,img') || bare(e))));
+    }));
+    if (signs.length > 1) found.set('generated', { level: 'look', check: 'generated look', message: 'habits of pages nobody designed (references/generated-look.md); keep one only if the project chose it', count: signs.length, where: signs });
   }
 
   const screens = document.scrollingElement.scrollHeight / innerHeight;

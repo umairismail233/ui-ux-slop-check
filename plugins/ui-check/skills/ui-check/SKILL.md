@@ -1,6 +1,6 @@
 ---
 name: ui-check
-description: One design skill for everything people look at. (1) Check any screen in a real browser and fix spacing, symmetry, balance, alignment, theme, formatting, readability and phone layout before the user sees it - on your own, without being asked, after every change to a page, component, dashboard, form, email or CSS. (2) Follow the project's theme and write or use its DESIGN.md. (3) Choose colours and easy-to-read fonts that fit the theme. (4) Make social media pictures - post, carousel, story, Reel cover, thumbnail, banner, og:image - with caption. Use for "check the UI", "fix the spacing", "make it symmetrical", "follow the theme", "it does not match", "which colours", "make a palette", "which font", "make a post", "something for LinkedIn or Instagram", "it breaks on the phone", "the page jumps".
+description: One design skill for everything people look at. (1) Check any screen in a real browser and fix spacing, symmetry, balance, alignment, theme, formatting, readability and phone layout before the user sees it - on your own, without being asked, after every change to a page, component, dashboard, form, email or CSS. (2) Follow the project's theme and write or use its DESIGN.md. (3) Choose colours and easy-to-read fonts that fit the theme. (4) Make social media pictures - post, carousel, story, Reel cover, thumbnail, banner, og:image - with caption. Use for "check the UI", "fix the spacing", "make it symmetrical", "follow the theme", "it does not match", "which colours", "make a palette", "which font", "make a post", "something for LinkedIn or Instagram", "it breaks on the phone", "the page jumps", "it feels boring", "it looks cheap", "it looks like AI made it".
 ---
 
 # UI check: one skill for everything people look at
@@ -15,6 +15,8 @@ The project's own rules win over everything in this skill. An approved look is n
 | --- | --- |
 | Something on a screen changed, or "check this" | steps 1 to 5 below |
 | Building something new in a project that has a look; "follow the theme"; writing `DESIGN.md` | [references/follow-theme.md](references/follow-theme.md), then steps 2 to 5 |
+| A new page, a redesign, or a word about how it feels: "boring", "cheap", "no feel", "make it pop", "maza nahi aa raha" | [references/feel.md](references/feel.md): references people love, and what each complaint usually means |
+| You work by following orders, or you set up another agent that does (small or fast models, task runners) | [references/simple-agents.md](references/simple-agents.md): `--strict`, a ready base, a lock |
 | Choosing or changing colours | [references/color-palette.md](references/color-palette.md) |
 | Choosing or changing fonts, or text that is hard to read | [references/fonts.md](references/fonts.md) |
 | A picture for social media, a thumbnail, a banner, an og:image | [references/social-post.md](references/social-post.md) |
@@ -46,10 +48,11 @@ node "${CLAUDE_SKILL_DIR}/scripts/measure.mjs" <url or file.html> [more pages]
 (`${CLAUDE_SKILL_DIR}` is the folder this file is in. An agent that does not fill it in: write the full path of that folder. Needs Node 22 or newer.) It opens each page in a hidden Chrome or Edge at 390 and 1366 px, takes screenshots and prints what is wrong. It installs nothing and changes nothing on the page. It scrolls and presses Tab; it never clicks or types.
 
 - Use the local or test address. A live site counts the visit.
-- Options: `--dark`, `--slow` (slow phone, for things that jump), `--widths 320,1920`, `--shots 12`, `--only fix`, `--out <folder>`, `--json`. About ten seconds a page; give it at most six pages a run.
+- Options: `--feel` (a page that introduces something, next to 20 well-loved ones), `--dark`, `--slow` (slow phone, for things that jump), `--widths 320,1920`, `--shots 12`, `--only fix`, `--out <folder>`, `--json`. About ten seconds a page; give it at most six pages a run.
 - A page behind a sign-in: use the project's own test account or session, passed in the environment variable `UI_CHECK_COOKIE`. Never ask for a password and never type one.
 - **[fix]** is measured and wrong. Fix it, or say why it stays.
 - **[look]** needs your eye on the screenshot. Many are choices. Change one only when the picture shows a fault.
+- Text on a photo or gradient is measured by its pixels, at its weakest place. `generated look` means several habits of machine-made pages at once: [references/generated-look.md](references/generated-look.md).
 - **NOT CHECKED** means that nothing is known about that page. Never report it as fine.
 
 No browser on the machine: read the code against the references and say that nothing was measured.
@@ -66,6 +69,7 @@ Open every screenshot with the Read tool, at both widths, next to the reference 
 - **Fonts:** at most two families, both from the theme. Can the smallest text be read without effort, and are `Il1` and `O0` clearly different?
 - **Formatting:** dates, numbers, money, capitals and full stops written one way; no one word alone on a last line of a heading.
 - **Use:** is it clear what to do next? Does each action show that it worked? Is there a way back? Are fewer fields or fewer words possible?
+- **Feel:** what would I remember of this tomorrow? For a new page or a redesign, compare it with two references ([references/feel.md](references/feel.md)) and repair the weakest point **before** showing. The user should not have to say "something is missing".
 - **States:** hover, focus, disabled, loading, empty, error, success. Open the ones this change touches and look at them too.
 
 ## 4. Break it
@@ -76,7 +80,7 @@ Skip this for a change that shows no data.
 
 ## 5. Fix, then measure again
 
-- **What is not yours stays exactly as it is:** the product's name, the logo, names of people, prices, facts and the words. A redesign keeps all of them. Compare old and new for each before showing.
+- **What is not yours stays exactly as it is:** the product's name, the logo, names of people, prices, facts and the words. A redesign keeps all of them. Compare old and new for each before showing (`ux-check` has a command for it: `walk.mjs --compare <old page> <new page>`).
 - Fix the cause, in the shared component or token, not the one place where it shows.
 - Then run step 2 again on the same pages **and** on one other screen that uses what you changed.
 - Go on until there is no unexplained [fix] and the pictures hold up. After three rounds on the same fault, stop and tell the user what is in the way.

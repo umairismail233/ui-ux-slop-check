@@ -10,6 +10,10 @@
 //     --shots 6            screens to photograph for each page (0: none)
 //     --serve <folder>     show a built site from this folder on this computer; the start page may then be left out
 //   Write paths without the first slash (pricing/): Git Bash on Windows turns /pricing/ into a folder of its own.
+//     --compare <old page>  instead of walking: what the old version says and the new one does not, and the other way round
+//                           (names, numbers, prices, dates, addresses, links, questions)
+//     --strict             for agents that follow orders: three tasks at a time, then PASS or FAIL.
+//                           .ux-check.json in the current folder may hold what the author has confirmed: { "allow": ["12 of 14 teams"] }
 //     --out <folder>       where everything goes (default: a new folder in the temp folder)
 //     --self-test          check this script on its own two small sites
 //   A site behind a sign-in: put its cookie in the environment variable UX_CHECK_COOKIE ("name=value; name2=value").
@@ -33,9 +37,11 @@ const selfTest = args.includes('--self-test') && args.splice(args.indexOf('--sel
 const goal = take('--goal', '').replace(/#.*$/, '').replace(/^(?!\/|$)/, '/');
 const most = Number(take('--pages', '10'));
 const widths = take('--widths', '390').split(',').map(Number);
-const shots = Number(take('--shots', '6'));
+const shots = Number(take('--shots', args.includes('--compare') ? '0' : '6'));
 const serve = take('--serve', '');
+const orders = args.includes('--strict') && args.splice(args.indexOf('--strict'), 1).length > 0;
 const outDir = take('--out', '');
+const compare = take('--compare', '');
 const bad = args.find((a) => a.startsWith('--'));
 if (serve && !args.length) args.push('');
 if (bad || (!selfTest && args.length !== 1) || !(most > 0) || !(shots >= 0) || widths.some((w) => !(w >= 200))) {
@@ -73,11 +79,18 @@ async function visit(browser, { url, name, hashes }, folder) {
   let loaded;
   let status = 200;
   let type = 'text/html';
+  let quietSince = Date.now();
+  const open = new Set();
   const load = new Promise((done) => (loaded = done));
   const stop = browser.on(({ method, params, sessionId: from }) => {
     if (from !== sessionId) return;
+    if (method === 'Network.requestWillBeSent') open.add(params.requestId);
+    if (method === 'Network.loadingFinished' || method === 'Network.loadingFailed') {
+      open.delete(params.requestId);
+      quietSince = Date.now();
+    }
     if (method === 'Page.loadEventFired') loaded();
-    if (method === 'Network.responseReceived' && params.type === 'Document') {
+    if (method === 'Network.responseReceived' && params.type === 'Document' && params.frameId === targetId) {
       status = params.response.status || 200;
       type = params.response.mimeType;
     }
@@ -96,12 +109,17 @@ async function visit(browser, { url, name, hashes }, folder) {
     await Promise.race([load, sleep(12_000)]);
     if (status >= 400) throw new Error(`the page answers ${status}`);
     if (!/html/.test(type)) throw new Error(`not a page (${type})`);
+    // Many pages arrive empty and fill themselves: wait until the network is quiet and nothing says "Loading" any more.
+    for (const end = Date.now() + 3000; Date.now() < end && (open.size || Date.now() - quietSince < 400); ) await sleep(100);
+    const filling = `(() => { const t = document.body?.innerText.trim() ?? ''; return t.length < 40 || /^\\s*(loading|please wait|one moment)\\b[\\s.…]*$/im.test(t); })()`;
+    for (const end = Date.now() + 5000; Date.now() < end && (await run(filling)); ) await sleep(250);
     const settle = `(async () => { await document.fonts.ready; const end = Math.min(document.scrollingElement.scrollHeight, 30000);
       for (let y = 0; y < end; y += innerHeight * 0.8) { scrollTo({ top: y, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 60)); }
       scrollTo({ top: 0, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 300)); })()`;
     await run(settle);
     const page = await run(`(${readPage})()`);
     if (!page.lines.length) throw new Error('the page is empty');
+    page.unfilled = await run(filling);
     const pictures = [];
     for (const width of shots ? widths : []) {
       if (width !== widths[0]) {
@@ -147,22 +165,78 @@ const landing = (page, hash) => {
 /** Questions a page asks: radio buttons of one name are one. */
 const asks = (page) => [...new Map(page.lines.filter((l) => l.ask).map((l) => [l.ask.name, l.ask])).values()];
 
+const STOCK = /\b(unlock(s|ing)?|revolutioni[sz]\w+|seamless(ly)?|cutting[- ]edge|state[- ]of[- ]the[- ]art|empower(s|ing)?|elevate(s)?|supercharge(s|d)?|next[- ]gen(eration)?|all[- ]in[- ]one|peace of mind|blazing(ly)?[- ]fast|game[- ]chang\w+|world[- ]class|best[- ]in[- ]class|harness the power|take your [\w ]{2,30} to the next level|transform (your|the way)|the future of|effortless(ly)?|robust|leverage|synergy)\b/gi;
+const CLAIM = /(\b\d[\d,.]*\s?(k|m|million|billion|thousand)?\+|\b\d+(\.\d+)?x\b(?! ?\d)|#1\b|\bnumber one\b|\b\d{2,3}(\.\d+)?\s?%(?! (off|discount|vat|tax|deposit))|\b(trusted|loved|used) by\b)/i;
+const SOURCE = /\b(source|study|survey|according to|research|measured|report|as of|since (19|20)\d\d|counted)\b/i;
+const PRESSURE = /\b(don['’]?t miss|hurry|last chance|act now|before it['’]?s too late|limited[- ]time|ends (soon|today|tonight)|only \d+ (\w+ )?(left|remaining)|selling fast)\b/i;
+const UNFINISHED = /lorem ipsum|\bTODO\b|\bTBD\b|\[NEED|\[object Object\]|\{\{|\bundefined\b|\bNaN\b|your (text|headline|title) (goes )?here/;
+const VAGUE = /^(learn|read|see|find out|discover|show) more\b.{0,3}$|^(click|tap|press) here$|^(submit|more|here|ok|go|send)$/i;
+/** Signs in the wording that a machine can count, English pages only. All of them are allowed; the reader decides. */
+function wording(p, main) {
+  if (p.unfilled) return [['not finished', `${p.path}: still empty or "Loading" after waiting; what is written here may be missing words`]];
+  const found = [];
+  const quote = (l) => `"${l.text.slice(0, 70)}"`;
+  const several = (kind, lines, why) => lines.length && found.push([kind, `${p.path}: ${why}: ${lines.slice(0, 4).map(quote).join(', ')}${lines.length > 4 ? ` and ${lines.length - 4} more` : ''}`]);
+  several('unfinished', main.filter((l) => UNFINISHED.test(l.text)), 'text that was not meant to be seen');
+  if (p.lang && !/^en/i.test(p.lang)) return found;
+  const stock = main.filter((l) => l.text.match(STOCK));
+  if (stock.length > 1 || stock.some((l) => l.kind === 'h1')) several('fits any company', stock, 'words that every company uses; would it still fit with a competitor\'s name?');
+  several('says who', main.filter((l, i) => CLAIM.test(l.text) && !l.ask && !l.links.length && !SOURCE.test(l.text) && !SOURCE.test(main[i + 1]?.text ?? '')), 'a number or claim without a source beside it');
+  several('pressure', main.filter((l) => PRESSURE.test(l.text)), 'hurries the reader; only when it is true');
+  several('vague button', main.filter((l) => (l.kind === 'button' || l.links.length === 1) && VAGUE.test(l.text)), 'does not say what happens next');
+  const long = main.filter((l) => l.kind !== 'picture').flatMap((l) => l.text.split(/(?<=[.!?])\s+/)).filter((s) => s.split(/\s+/).length > 32);
+  if (long.length) found.push(['long sentence', `${p.path}: ${long.length} of more than 32 words, first "${long[0].slice(0, 70)}…"`]);
+  const all = ` ${main.map((l) => l.text).join(' ')} `;
+  const [we, you] = [/\b(we|our|us|ours)\b/gi, /\b(you|your|yours)\b/gi].map((r) => (all.match(r) ?? []).length);
+  if (we >= 5 && we > you * 1.5) found.push(['about whom', `${p.path}: "we" and "our" ${we} times, "you" and "your" ${you} times`]);
+  return found;
+}
+
+/** The facts of a page: what a new version has no right to change by accident. */
+function facts(page) {
+  const all = [page.title, ...page.lines.map((l) => l.text)].join('\n');
+  const kinds = { 'names and words with a capital': new Map(), 'numbers, prices and dates': new Map(), 'mail addresses': new Map(), 'links to other sites': new Map(), questions: new Map() };
+  const [names, numbers, mails, links, questions] = Object.values(kinds);
+  const put = (map, text) => map.set(text.toLowerCase(), { text, times: (map.get(text.toLowerCase())?.times ?? 0) + 1 });
+  // A capital inside a sentence, or a word that comes back: most likely a name.
+  for (const [, before, name] of all.matchAll(/(^|[^\s]?\s|["“(])(\p{Lu}[\p{L}\d]+(?:[-&]\p{Lu}[\p{L}\d]+)*)/gmu)) if (name.length > 2) put(names, name) || before;
+  for (const [n] of all.matchAll(/[$€£₹]?\s?\d[\d,.:/]*(?<![.,:/])\s?(%|\+|x\b|[$€£₹]|(?:k|m|gb|mb|min|minutes?|hours?|days?|weeks?|months?|years?)\b)?/gi)) put(numbers, n.replace(/\s+/g, ' ').trim());
+  for (const [m] of all.matchAll(/[\w.+-]+@[\w-]+\.[\w.]+\w/g)) put(mails, m);
+  for (const l of page.lines) {
+    for (const k of l.links) if (k.href) put(k.out === 'email' ? mails : links, k.out === 'email' ? k.href.replace(/^mailto:|\?.*$/g, '') : k.href.split(/[?#]/)[0]);
+    if (l.ask) put(questions, l.text);
+  }
+  return { kinds, all: all.toLowerCase(), title: page.title.toLowerCase() };
+}
+function changes(before, after) {
+  const [a, b] = [facts(before), facts(after)];
+  const missing = (from, to) =>
+    Object.entries(from.kinds).flatMap(([kind, map]) => {
+      const isName = kind.startsWith('names');
+      const gone = [...map].filter(([key, { times }]) => !to.kinds[kind].has(key) && (!isName || ((times > 1 || from.title.includes(key)) && !to.all.includes(key))));
+      return gone.length ? [`  ${kind}: ${gone.slice(0, 25).map(([, { text, times }]) => `${text}${times > 1 ? ` (${times}x)` : ''}`).join(', ')}`] : [];
+    });
+  return { gone: missing(a, b), fresh: missing(b, a) };
+}
+
 /** What can be counted. Whether it matters is for the reader of the report to judge. */
 function remarks(pages, routes, goal) {
   const notes = [];
   const byUrl = new Map(pages.map((p) => [p.url, p]));
-  const places = new Map();
   for (const p of pages) {
+    const places = new Map();
     const main = p.lines.filter((l) => l.zone === 'main');
     const actions = main.filter((l) => l.kind === 'button' || l.links.length);
     if (!main.some((l) => l.kind === 'button' || l.links.some((k) => k.out || !k.here)))
       notes.push(['dead end', `${p.path}: nothing in the page leads on`]);
     if (actions.length && !actions.some((l) => l.screen === 1)) notes.push(['first screen', `${p.path}: nothing to press on the first screen`]);
     if (!main.some((l) => l.kind === 'h1')) notes.push(['headline', `${p.path}: no main headline`]);
+    notes.push(...wording(p, main));
     for (const l of main) {
       if (/^h[1-4]$/.test(l.kind) && /^(it|its|this|that|these|those|they|them)\b/i.test(l.text))
         notes.push(['pointing word', `${p.path}: "${l.text}" starts with a word that points back; someone who skims has not read what it points to`]);
       for (const k of l.links) {
+        if (/^skip (to|navigation)/i.test(k.label)) continue;
         const to = k.to && clean(k.to);
         const hash = hashOf(k);
         const next = byUrl.get(to);
@@ -182,8 +256,8 @@ function remarks(pages, routes, goal) {
           notes.push(['promise', `${p.path}: "${k.label}" leads to ${next.path}${hash}, where the first words are "${first[0]?.text.slice(0, 70)}"`]);
       }
     }
+    for (const [label, where] of places) if (where.size > 1 && words(label).length) notes.push(['one name, two places', `${p.path}: "${label}" leads to ${[...where].map((u) => short(u) + decodeURIComponent(new URL(u).hash)).join(' and ')}`]);
   }
-  for (const [label, where] of places) if (where.size > 1 && words(label).length) notes.push(['one name, two places', `"${label}" leads to ${[...where].map((u) => short(u) + decodeURIComponent(new URL(u).hash)).join(' and ')}`]);
   if (goal && !routes.goal) notes.push(['goal', `no way to ${goal} found from the start page`]);
   return [...new Map(notes.map((n) => [n.join(), n])).values()];
 }
@@ -269,6 +343,38 @@ async function walk(browser, start, folder, goal) {
   return { list, failed, left: waiting.length, routes, notes: remarks(list, routes, goal) };
 }
 
+const addressOf = (page) => (/^https?:|^file:/.test(page) ? new URL(page).href.split(/[?#]/)[0] : pathToFileURL(resolve(page)).href);
+const both = (browser, pages) => Promise.all(pages.map((url, i) => visit(browser, { url, name: `version-${i + 1}`, hashes: new Set() }, folder)));
+
+// For --strict: the order of this list is the order of the work.
+const RECIPES = {
+  goal: 'Put a link to the goal on the first screen of the start page.',
+  'not finished': 'Make the page show its text, or a sentence that says what is missing.',
+  unfinished: 'Ask the author for the missing fact. Do not invent it. Until then take the line out.',
+  'missing place': 'Give the section the id that the link asks for.',
+  'dead end': 'End the page with one link or button to the next step.',
+  headline: 'Give the page one h1 that says what the reader gets here.',
+  'first screen': 'Put the main link or button on the first screen.',
+  'says who': 'Put the source beside the claim, or take the claim out. Never write a number that the author did not give you.',
+  pressure: 'Take the hurry out. Keep it only when the author confirms that it is true.',
+  'fits any company': 'Write the line again: what does this product do for this reader on an ordinary day? Use facts from the project only.',
+  'vague button': 'Name on the button what happens next, such as "See the prices".',
+  promise: 'Make the words of the link and the first line of the page it leads to agree.',
+};
+function strict(notes, failed, allow) {
+  const left = notes.filter(([kind, text]) => RECIPES[kind] && !allow.some((a) => text.includes(a)));
+  const kinds = Object.keys(RECIPES).filter((k) => left.some(([kind]) => kind === k));
+  for (const f of failed) console.log(`NOT READ ${f.url}: ${f.error}`);
+  if (allow.length) console.log(`Allowed by .ux-check.json: ${allow.join(', ')}. Tell the author.`);
+  if (kinds.length) {
+    console.log(`RESULT: FAIL. ${kinds.length} kinds of fault left. Do ${kinds.length > 3 ? 'these 3 now' : 'these now'}, in this order.\n`);
+    kinds.slice(0, 3).forEach((k, i) => console.log(`TASK ${i + 1}: ${k}\n  Where: ${left.filter(([kind]) => kind === k).slice(0, 5).map(([, text]) => text).join('\n         ')}\n  Do:    ${RECIPES[k]}\n`));
+    console.log('Keep the name of the product, prices, dates, addresses and links exactly as they are. Do not write to .ux-check.json yourself.\nThen run the same command again. The work is not done before it prints RESULT: PASS. Do not tell the author that it is done.');
+  } else if (failed.length) console.log('RESULT: FAIL. A page could not be read. Repair the address, then run the same command again.');
+  else console.log('RESULT: PASS. Now read the page once from the first line as a tired visitor, and tell the author which line you would leave at. A PASS means no counted faults. It does not mean that the text moves anyone.');
+  return !kinds.length && !failed.length;
+}
+
 const folder = outDir ? resolve(outDir) : mkdtempSync(join(tmpdir(), 'ux-check-walk-'));
 mkdirSync(folder, { recursive: true });
 let browser;
@@ -287,36 +393,45 @@ try {
     const local = await walk(browser, pathToFileURL(join(HERE, 'fixtures/local/index.html')).href, join(folder, 'local'), '');
     const strays = local.list.length !== 2 || local.failed.length > 0;
     console.log(`local files: ${strays ? `opened ${[...local.list.map((p) => p.path), ...local.failed.map((f) => f.url)].join(', ')}` : 'stayed in their folder'}`);
-    const wanted = ['dead end', 'first screen', 'headline', 'pointing word', 'promise', 'missing place', 'one name, two places'];
+    const wanted = ['dead end', 'first screen', 'headline', 'pointing word', 'promise', 'missing place', 'one name, two places', 'unfinished', 'fits any company', 'says who', 'pressure', 'vague button', 'long sentence', 'about whom'];
     const got = new Set(poor.notes.map(([kind]) => kind));
     const missed = wanted.filter((w) => !got.has(w));
     const all = fine.list.flatMap((p) => p.lines.map((l) => l.text)).join('\n');
-    const lost = ['Save an hour a day.', 'Start today', 'Your email (needed)', 'One row in the drawing', 'You can stop at any time.'].filter((t) => !all.includes(t));
-    console.log(`planted faults found: ${wanted.length + 2 - missed.length} of ${wanted.length + 2}${missed.length ? `, missed: ${missed.join(', ')}` : ''}`);
+    const lost = ['Save an hour a day.', 'Start today', 'Your email (needed)', 'One row in the drawing', 'You can stop at any time.', 'Made from the hours of last week.'].filter((t) => !all.includes(t));
     console.log(`false alarms on the good site: ${fine.notes.length}${fine.notes.map((n) => `\n  ${n.join(': ')}`).join('')}`);
     console.log(`words lost on the good site: ${lost.length}${lost.map((t) => `\n  ${t}`).join('')}`);
     // A button to a place inside a page is kept or broken by the words there, not by the top of that page.
     if (!poor.notes.some(([kind, text]) => kind === 'promise' && text.includes('b.html#form, where the first words are "Tell us about you"'))) missed.push('promise at a place');
     if (!fine.routes.cost?.startsWith('1 click, then 2 questions (1 needed, 1 to type)')) missed.push(`cost of the way (${fine.routes.cost})`);
+    const { gone, fresh } = changes(...(await both(browser, ['old', 'new'].map((n) => pathToFileURL(join(HERE, `fixtures/versions/${n}.html`)).href))));
+    const told = [gone, fresh].map((l) => l.join('\n'));
+    if (!['Tideline', '$12', 'hello@tideline.example', 'Phone number'].every((t) => told[0].includes(t)) || !told[1].includes('Shoreline') || /Kitchen|Monday/.test(told.join())) missed.push(`changes between two versions (${told.join(' / ')})`);
+    console.log(`planted faults found: ${wanted.length + 3 - missed.length} of ${wanted.length + 3}${missed.length ? `, missed: ${missed.join(', ')}` : ''}`);
     const hidden = all.includes('hidden sentence');
     if (hidden) console.log('read a sentence nobody can see');
     console.log(`pages: ${poor.list.length} and ${fine.list.length}, could not read ${poor.failed.length + fine.failed.length}`);
     process.exitCode = missed.length || strays || fine.notes.length || lost.length || hidden || fine.list.length !== 2 || poor.failed.length + fine.failed.length ? 1 : 0;
+  } else if (compare) {
+    const { gone, fresh } = changes(...(await both(browser, [compare, args[0]].map(addressOf))));
+    console.log(`GONE from the old version\n${gone.join('\n') || '  nothing'}\n\nNEW, not in the old version\n${fresh.join('\n') || '  nothing'}\n\nEach line needs a reason. A name, price or fact nobody asked to change goes back to what it was.`);
   } else {
     if (serve) host = await serveFolder(serve);
-    const start = host ? `${host.base}/${args[0].replace(/^\//, '')}` : /^https?:|^file:/.test(args[0]) ? new URL(args[0]).href.split(/[?#]/)[0] : pathToFileURL(resolve(args[0])).href;
+    const start = host ? `${host.base}/${args[0].replace(/^\//, '')}` : addressOf(args[0]);
     const { list, failed, left, routes, notes } = await walk(browser, start, folder, goal);
-    console.log(`Everything is in ${folder}\n\nPAGES (clicks from the start)`);
-    for (const p of list) {
+    if (orders) {
+      const file = resolve('.ux-check.json');
+      if (!strict(notes, failed, existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')).allow ?? []) : [])) process.exitCode = 1;
+    } else console.log(`Everything is in ${folder}\n\nPAGES (clicks from the start)`);
+    for (const p of orders ? [] : list) {
       writeFileSync(join(folder, `${p.name}.txt`), asText(p));
       const main = p.lines.filter((l) => l.zone === 'main');
       console.log(`  ${p.clicks}  ${p.path}  ${p.screens} screens, ${main.length} lines, ${asks(p).length} questions  ${p.name}.txt  "${main.find((l) => l.kind === 'h1')?.text ?? p.title}"`);
       if (shots && p.screens > shots) console.log(`       (${p.screens - shots} screens without a picture; --shots ${p.screens} takes them all)`);
     }
-    if (left) console.log(`  ${left} more pages found and not opened; --pages takes more`);
-    if (routes.goal) console.log(`\nSHORTEST WAY TO THE GOAL\n  ${routes.goal.join('  ')}\n  It costs: ${routes.cost}\n  Links to it are called: ${routes.names}`);
-    if (notes.length) console.log(`\nTO JUDGE\n${notes.map(([kind, text]) => `  [${kind}] ${text}`).join('\n')}`);
-    for (const f of failed) console.log(`\nNOT READ ${f.url}: ${f.error}`);
+    if (left && !orders) console.log(`  ${left} more pages found and not opened; --pages takes more`);
+    if (routes.goal && !orders) console.log(`\nSHORTEST WAY TO THE GOAL\n  ${routes.goal.join('  ')}\n  It costs: ${routes.cost}\n  Links to it are called: ${routes.names}`);
+    if (notes.length && !orders) console.log(`\nTO JUDGE\n${notes.map(([kind, text]) => `  [${kind}] ${text}`).join('\n')}`);
+    for (const f of orders ? [] : failed) console.log(`\nNOT READ ${f.url}: ${f.error}`);
     if (failed.length || !list.length) process.exitCode = 2;
   }
 } catch (error) {

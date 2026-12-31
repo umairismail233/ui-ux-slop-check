@@ -31,6 +31,7 @@ Write the three down before opening the thing. After that, you can no longer rea
 | a post, email, ad, message or any text | line by line | [references/lines.md](references/lines.md) |
 | the way to one action: a form, sign-up, checkout, a task in an app | four questions at every action, its cost, what happens when it goes wrong | [references/path.md](references/path.md) |
 | nothing yet: a page, post, email, message, ad or script to write | facts, skeleton, three beginnings, line by line | [references/write.md](references/write.md) |
+| "I don't feel anything", "flat", "no feel", "maza nahi aa raha" about a text or page | find the cause, two directions | [references/loved-lines.md](references/loved-lines.md) |
 | a picture, banner or thumbnail | first look, path of the eye, words | the last part of [references/lines.md](references/lines.md) |
 
 For pages use the script. It opens the site in a hidden browser, follows its links and writes a numbered wireframe and a picture of every screen, the shortest way to the goal and what it costs, and the place where each link really lands. It never clicks, types or sends a form.
@@ -41,6 +42,10 @@ node "${CLAUDE_SKILL_DIR}/scripts/walk.mjs" --serve <folder of the built site> -
 ```
 
 `${CLAUDE_SKILL_DIR}` is the folder this file is in. An agent that does not fill it in: write the full path of that folder. Needs Node 22 or newer and Chrome or Edge.
+
+`TO JUDGE` lists what the script can count: buttons that break their promise, claims without a source, words any company uses, pressure, unfinished text, dead ends. It is a list of places to look at, not of faults: well-loved pages have some of them.
+
+An agent that follows orders better than advice adds `--strict`: three tasks at a time, each with what to do, until it prints `RESULT: PASS`.
 
 Use the local or test address; a live site counts the visit. Open the pictures and the `.txt` files with the Read tool. What you did not open, you did not check.
 
@@ -75,12 +80,13 @@ Rank them: **stops** (they cannot go on, or go on with a wrong belief), **slows*
 
 ## 5. Change it
 
-- **What is not yours stays exactly as it is:** the name of the product, company and people, the logo, the web address, prices, dates and every fact. A better line never needs a new name. When the name itself is the trouble, tell the author; do not change it. Before showing, compare old and new for each of these.
+- **What is not yours stays exactly as it is:** the name of the product, company and people, the logo, the web address, prices, dates and every fact. A better line never needs a new name. When the name itself is the trouble, tell the author; do not change it. Before showing, compare old and new for each of these; for a page the script does it: `walk.mjs --compare <old page> <new page>` lists every name, number, price, address, link and question that is gone or new.
 - Repair in this order: the wrong promise, the missing answer, the broken link between lines, then the wording. New words on a page that answers the wrong question change nothing.
 - Take away before adding. Most trances break on something that was put in.
 - Use only facts the project can back. A missing proof is a task for the author: `[NEED: …]`, never something to write.
 - Give the rewritten line itself, not advice about it. Keep the author's voice and the approved look. Show changed words on a published page before they go live.
 - Read the whole thing again from the first line as all three readers. A repaired line often breaks the next one, and a changed heading breaks the buttons that lead to it: look at every link to that place.
+- For a headline or a first screen, hear it next to [references/loved-lines.md](references/loved-lines.md). When you would not press yourself, repair it before the author has to say that something is missing.
 - For a form or a flow, give the cost before and after (clicks, questions, typing).
 - After a change to a page, `ui-check:ui-check` checks how it looks, when it is installed.
 

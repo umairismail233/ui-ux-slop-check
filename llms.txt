@@ -4,6 +4,7 @@
 
 - Install in Claude Code: `/plugin marketplace add umairismail233/ui-ux-slop-check`, then `/plugin install ui-check@ui-ux-slop-check` and `/plugin install ux-check@ui-ux-slop-check`
 - Install in other agents: `npx skills add umairismail233/ui-ux-slop-check`
+- Without installing, for any agent: `npx -y github:umairismail233/ui-ux-slop-check ui --strict <page>` and `... ux --strict <page>`; prints tasks until RESULT: PASS
 - Needs: Node 22 or newer, Chrome or Edge. The scripts install nothing and have no server.
 
 ## Read
@@ -12,6 +13,8 @@
 - [ui-check](https://github.com/umairismail233/ui-ux-slop-check/blob/main/plugins/ui-check/skills/ui-check/SKILL.md): the skill for layout, contrast, symmetry, theme, colours, fonts and social pictures
 - [ux-check](https://github.com/umairismail233/ui-ux-slop-check/blob/main/plugins/ux-check/skills/ux-check/SKILL.md): the skill for user journey, clarity, trust and copywriting
 - [Evidence](https://github.com/umairismail233/ui-ux-slop-check/blob/main/plugins/ux-check/skills/ux-check/references/evidence.md): the research behind ux-check, and popular claims that did not hold up
+- [Research](https://github.com/umairismail233/ui-ux-slop-check/blob/main/research/README.md): 20 well-loved home pages measured; the middle one has 48 words and 5 text sizes on its first screen
+- [Agents that follow orders](https://github.com/umairismail233/ui-ux-slop-check/blob/main/plugins/ui-check/skills/ui-check/references/simple-agents.md): a gate, a ready CSS base and ten lines for AGENTS.md
 - [Examples](https://github.com/umairismail233/ui-ux-slop-check/blob/main/examples/README.md): one brief, a slop page and the repaired page
 
 ## From the same maker

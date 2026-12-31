@@ -1,6 +1,6 @@
 <h1 align="center">ui-ux-slop-check: teach your AI agent to avoid AI slop</h1>
 
-<p align="center"><img src="assets/ai-slop-before-after.png" width="100%" alt="The same café rota page twice. Left: a purple gradient AI slop landing page with 18 things to fix. Right: the page after ui-check and ux-check with 0 to fix."></p>
+<p align="center"><img src="assets/ai-slop-before-after.png" width="100%" alt="The same café rota page twice. Left: a purple gradient AI slop landing page with 15 things to fix. Right: the page after ui-check and ux-check with 0 to fix."></p>
 
 <p align="center">
 <a href="https://github.com/umairismail233/ui-ux-slop-check/actions/workflows/test.yml"><img src="https://github.com/umairismail233/ui-ux-slop-check/actions/workflows/test.yml/badge.svg" alt="Tests on Windows, macOS and Linux"></a>
@@ -58,21 +58,21 @@ On a web page you know it when you see it:
 
 ## See it work
 
-We made a page with the usual faults for an invented product. Then we followed the two skills, with the same brief and the same name. On a phone and a laptop together, the first page has 18 things to fix and the second has none. [Open both pages](examples) and run the check yourself.
+We made a page with the usual faults for an invented product. Then we followed the two skills, with the same brief and the same name. On a phone and a laptop together, the first page has 15 things to fix and the second has none. [Open both pages](examples) and run the check yourself.
 
-<img src="assets/ai-slop-on-a-phone.png" width="100%" alt="The two pages on a phone. Before: 11 to fix, the page scrolls sideways by 330 pixels. After: 0 to fix, same name and same product.">
+<img src="assets/ai-slop-on-a-phone.png" width="100%" alt="The two pages on a phone. Before: 9 to fix, the page scrolls sideways by 330 pixels. After: 0 to fix, same name and same product.">
 
 This is what `ui-check` tells the agent about the first page (shortened):
 
 ```text
-examples/slop/index.html at 390px: 11 to fix, 5 to look at
+examples/slop/index.html at 390px: 9 to fix, 8 to look at
   [fix] edge: the page scrolls sideways by 330px
   [fix] even rows: boxes in one row have different heights: 306, 486, 249px
   [fix] balance: label is not in the middle: 11px above, 16px below   "Learn More"
-  [fix] text size: text of 10px is too small to read
-  [fix] contrast: text is hard to read: contrast 3.5, needs 4.5       "Get Started Free"
-  [fix] tap size: too small to tap (at least 24px) (3 times)
+  [fix] text size: text is too small to read (3 times)                10px, 11px, 11px
+  [fix] contrast: text is hard to read on its ground (15 times)       1.6, needs 4.5: footer
   [fix] names: a control without a name for screen readers
+  [look] generated look: habits of pages nobody designed (7 times)
 
 examples/fixed/index.html at 390px: 0 to fix, 0 to look at
 ```
@@ -81,11 +81,30 @@ And this is the report `ux-check` makes: what to change first, and where the rea
 
 <img src="assets/ux-check-report.png" width="100%" alt="A ux-check report: the goal, the reader, three lines to change first with old and new words, and a curve of how the reader feels at each step.">
 
+## We measured 20 home pages people love
+
+"I don't love it" is hard to tell an agent. So we opened 20 home pages that won a design award, a public vote or a hand rating, or that designers name often, and measured what they share.
+
+<img src="assets/what-loved-pages-share.png" width="100%" alt="Three dot charts of 20 well-loved home pages on a laptop. Words on the first screen: the middle page has 48, our slop example 105. Text sizes on the first screen: middle 5, slop example 9. Strong colour on the first screen: middle 3 percent, slop example 42 percent.">
+
+| On the first screen, laptop | 20 loved pages, the middle one | Our slop example |
+| --- | --- | --- |
+| Words, menu included | **48** | 105 |
+| Text sizes | **5** | 9 |
+| Strong colour | **3%** | 42% |
+| Words in the headline | **5** | 7 |
+
+On 11 of the 20, you see the real product at once: a true screen or a true object, not a drawing of an idea.
+
+`ui-check --feel` puts your page next to these numbers. When you say "it's boring" or "it looks cheap", the skill has a list of what that usually means and what to change. It is a hint, not a law: a page can fit every number and still be dull. [How we measured, all pages, all values](research).
+
 ## The two skills
 
 ### ui-check gives the agent eyes
 
-- **Measures in a real browser**, at 390 and 1366 px: contrast, text size, line height, tap size, equal cards, symmetry, centred labels, sideways scrolling, missing names, things that jump while loading.
+- **Measures in a real browser**, at 390 and 1366 px: contrast, text size, line height, tap size, equal cards, symmetry, centred labels, sideways scrolling, missing names, things that jump while loading. Text on a photo or a gradient is measured by its pixels.
+- **Knows the generated look:** purple gradients, emoji as icons, three equal cards. One can be a choice; several together get reported.
+- **Compares the feel** with pages people love, before you have to say that something is missing.
 - **Learns your theme** before it changes anything, and can write a `DESIGN.md` when you have none.
 - **Colours and fonts:** 1,200 palettes in one offline page, every text pair at 4.5 contrast or better, and font pairs chosen by feeling and easy reading.
 - **Social pictures** for LinkedIn, Instagram, X, YouTube, Pinterest and link previews, at the right size.
@@ -96,14 +115,42 @@ And this is the report `ux-check` makes: what to change first, and where the rea
 - **Names the feeling at every step**, with its cause on the page and the smallest change that helps.
 - **Writes copy from an empty page:** facts first, then the reader's questions, then three beginnings that go in different directions.
 - **Never invents proof.** A missing fact is written as `[NEED: price after the pilot]` and comes back to you.
+- **Counts the weak lines:** claims without a source, words that fit any company, false hurry, buttons that say nothing.
+- **Notices what got lost:** `--compare` lists every name, price, number and link that a new version dropped or changed.
 - **Shows its sources.** What research supports, and what it does not, is in [evidence.md](plugins/ux-check/skills/ux-check/references/evidence.md).
 
 Both keep what is yours: your name, logo, prices and facts stay as they are.
 
+## Strong agents judge. Others need a gate.
+
+Some agents plan, look and decide. Others, often smaller or faster models, work through a task and say "done" when the file is saved. More advice does not help those. A gate does.
+
+```bash
+npx -y github:umairismail233/ui-ux-slop-check ui --strict page.html
+npx -y github:umairismail233/ui-ux-slop-check ux --strict page.html
+```
+
+```text
+RESULT: FAIL. 8 kinds of fault left. Do these 3 now, in this order.
+
+TASK 1: edge (at 390px)
+  Wrong: the page scrolls sideways by 330px
+  Where: div.card "Smart Insights"
+  Do:    Find the element named here that is wider than the screen. Give it max-width: 100% ...
+
+The work is not done before it prints RESULT: PASS.
+```
+
+- **Three tasks at a time**, each with the place and what to do. Nothing to judge.
+- **A ready base:** one [CSS file and one page](plugins/ui-check/skills/ui-check/assets/starter) with sizes, spaces, buttons and fields already decided.
+- **A lock:** the command ends with an error until it passes, so a commit or a build can refuse the page.
+
+Works with any agent that can run a command, without installing the skill. Ten lines to paste into `AGENTS.md`: [simple-agents.md](plugins/ui-check/skills/ui-check/references/simple-agents.md).
+
 ## What they do not do
 
 - They do not know your users. `ux-check` predicts; it ends with a short test you can do with five real people.
-- They do not replace taste. The script finds a gap that is 5 px off, not a boring idea.
+- They do not replace taste. The script finds a gap that is 5 px off and a page that is too loud. It does not have the idea for you.
 - They do not click, type or send forms on your page.
 - A page the script could not open is reported as "not checked", never as fine.
 
@@ -123,7 +170,7 @@ After every change to something people look at, run ui-check and fix what it fin
 
 ### Do the skills work with Cursor, Codex and other agents?
 
-They are plain `SKILL.md` folders with Node scripts, so any agent that reads Agent Skills and can run a command can use them. We built and tested them in Claude Code. If something does not work in your agent, [tell us](https://github.com/umairismail233/ui-ux-slop-check/issues).
+They are plain `SKILL.md` folders with Node scripts, so any agent that reads Agent Skills and can run a command can use them. An agent without skills can still run the two `--strict` commands above. We built and tested them in Claude Code, not yet with every model. If something does not work in your agent, [tell us](https://github.com/umairismail233/ui-ux-slop-check/issues).
 
 ### Does my page leave my computer?
 

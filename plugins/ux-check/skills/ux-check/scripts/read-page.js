@@ -31,7 +31,7 @@
   const own = (href) => {
     try {
       const u = new URL(href, location.href);
-      if (u.protocol !== location.protocol || u.host !== location.host) return { out: u.protocol === 'mailto:' ? 'email' : u.host || u.protocol };
+      if (u.protocol !== location.protocol || u.host !== location.host) return { out: u.protocol === 'mailto:' ? 'email' : u.host || u.protocol, href: u.href };
       return { to: u.origin === 'null' ? `file://${u.pathname}` : u.origin + u.pathname, here: u.pathname === location.pathname, hash: u.hash };
     } catch {
       return { out: '?' };
@@ -77,6 +77,7 @@
     places,
     ids: [...document.querySelectorAll('[id]')].map((e) => e.id),
     title: document.title,
+    lang: document.documentElement.lang,
     lines,
     screens: Math.ceil(document.scrollingElement.scrollHeight / innerHeight),
     closed: document.querySelectorAll('details:not([open])').length,

@@ -1,0 +1,15 @@
+{
+  "name": "ui-ux-slop-check",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Teach your AI agent to avoid AI slop: ui-check measures the page, ux-check reads it.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "ui-ux-slop-check": "cli.mjs"
+  },
+  "repository": "github:umairismail233/ui-ux-slop-check"
+}

@@ -1,0 +1,111 @@
+{
+ "about": "Home pages of products that won a design award, a public vote or a hand rating, or that designers name often. Each value: low end, middle, high end (10%, 50%, 90% of the pages). Which pages and why: feel.md.",
+ "measured": "2026-12-31",
+ "says": {
+  "titleWords": "words in the main heading",
+  "titleTimes": "times the size of the running text, for the main heading",
+  "body": "px running text",
+  "wordsFirst": "words on the first screen",
+  "sizesFirst": "text sizes on the first screen",
+  "lineHeight": "line height of running text",
+  "lineLetters": "letters in a line of running text",
+  "vivid": "% of the first screen in strong colour",
+  "wordsScreen": "words for each screen, over the whole page"
+ },
+ "390": {
+  "pages": 16,
+  "titleWords": [
+   2,
+   6,
+   10
+  ],
+  "titleTimes": [
+   1.6,
+   2.2,
+   4.3
+  ],
+  "body": [
+   14,
+   16,
+   18
+  ],
+  "wordsFirst": [
+   17,
+   52,
+   138
+  ],
+  "sizesFirst": [
+   2,
+   5,
+   7
+  ],
+  "lineHeight": [
+   1.32,
+   1.5,
+   1.56
+  ],
+  "lineLetters": [
+   31,
+   36,
+   45
+  ],
+  "vivid": [
+   0,
+   9,
+   20
+  ],
+  "wordsScreen": [
+   35,
+   53,
+   91
+  ]
+ },
+ "1366": {
+  "pages": 20,
+  "titleWords": [
+   2,
+   5,
+   22
+  ],
+  "titleTimes": [
+   1.9,
+   3.4,
+   5.7
+  ],
+  "body": [
+   14,
+   16,
+   19
+  ],
+  "wordsFirst": [
+   30,
+   48,
+   97
+  ],
+  "sizesFirst": [
+   2,
+   5,
+   8
+  ],
+  "lineHeight": [
+   1.33,
+   1.5,
+   1.63
+  ],
+  "lineLetters": [
+   40,
+   46,
+   67
+  ],
+  "vivid": [
+   0,
+   3,
+   22
+  ],
+  "wordsScreen": [
+   38,
+   55,
+   99
+  ]
+ }
+}

@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 // Opens pages in a hidden Chrome or Edge at a phone and a laptop width, measures them (in-page.js), presses Tab,
-// records what jumps while loading, and saves screenshots. Needs Node 22+ and a browser; installs nothing.
+// measures text on pictures and gradients by its pixels (pixels.js), records what jumps while loading, and saves screenshots. Needs Node 22+ and a browser; installs nothing.
 //
 //   node measure.mjs <url or .html file> [more pages] [options]
 //     --widths 390,1366    widths to open (add 320 for the narrowest phone, 1920 for a wide screen)
 //     --dark               dark mode
 //     --slow               slow connection and phone processor, to see what jumps while loading
+//     --feel               compare the first screen with home pages people love (references/feel.md); for pages that introduce something
+//     --strict             for agents that follow orders: three tasks at a time, then PASS or FAIL (references/simple-agents.md)
 //     --only fix           leave out the "look" lines
 //     --shots 4            screens to photograph for each page and width (0: none)
 //     --out <folder>       where the pictures go (default: a new folder in the temp folder)
@@ -23,6 +25,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { RECIPES, strict } from './recipes.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const DEADLINE = 100_000;
@@ -41,6 +44,8 @@ const has = (flag) => {
 };
 const selfTest = has('--self-test');
 const [asJson, dark, slow] = [has('--json'), has('--dark'), has('--slow')];
+const feel = has('--feel') || selfTest;
+const orders = has('--strict');
 const only = take('--only', '');
 const shots = Number(take('--shots', selfTest ? '0' : '4'));
 const widths = take('--widths', '390,1366').split(',').map(Number);
@@ -68,7 +73,11 @@ if (unknown || !pages.length || widths.some((w) => !(w >= 200)) || !(shots >= 0)
 const urls = pages.map((p) => (/^https?:|^file:/.test(p) ? p : pathToFileURL(resolve(p)).href));
 const configFile = resolve('.ui-check.json');
 const config = !selfTest && existsSync(configFile) ? JSON.parse(readFileSync(configFile, 'utf8')) : {};
-const inPage = readFileSync(join(HERE, 'in-page.js'), 'utf8').replace(/^(?:\/\/.*\r?\n)+/, '').trim();
+const source = (file) => readFileSync(join(HERE, file), 'utf8').replace(/^(?:\/\/.*\r?\n)+/, '').trim();
+const inPage = source('in-page.js');
+const inPixels = source('pixels.js');
+const inFeel = source('feel.js');
+const loved = JSON.parse(readFileSync(join(HERE, '../references/loved.json'), 'utf8'));
 
 function findBrowser() {
   const e = process.env;
@@ -172,6 +181,7 @@ new PerformanceObserver((list) => {
       return n ? n.tagName.toLowerCase() + (n.id ? '#' + n.id : '') + (n.classList[0] ? '.' + n.classList[0] : '') : '?'; }) });
 }).observe({ type: 'layout-shift', buffered: true });`;
 
+const HARD = 'text is hard to read on its ground'; // as in in-page.js
 /** What an element looks like, to see whether keyboard focus changes anything on it or right around it. */
 const LOOK = `((el) => [el, el.parentElement].filter(Boolean).map((e) => { const s = getComputedStyle(e);
   return [s.outlineStyle === 'none' ? '' : s.outlineStyle + s.outlineWidth + s.outlineColor, s.boxShadow, s.borderColor, s.backgroundColor, s.textDecorationLine].join() }).join('|'))`;
@@ -209,7 +219,7 @@ async function check(browser, { url, width, canvas }) {
       busy = Math.max(0, busy - 1);
       quietSince = Date.now();
     }
-    if (method === 'Network.responseReceived' && params.type === 'Document' && params.response.url.split('#')[0] === url.split('#')[0])
+    if (method === 'Network.responseReceived' && params.type === 'Document' && params.frameId === targetId)
       status = params.response.status || 200;
     if (method === 'Runtime.exceptionThrown')
       errors.add((params.exceptionDetails.exception?.description ?? params.exceptionDetails.text).split('\n')[0].slice(0, 140));
@@ -255,6 +265,18 @@ async function check(browser, { url, width, canvas }) {
     }
     const { findings, seen } = await run(`(${inPage})(${JSON.stringify({ ...config, canvas })})`);
     if (seen < 2) throw new Error('the page is empty');
+
+    if (feel && !canvas) {
+      const { data } = await cdp('Page.captureScreenshot', { format: 'png' });
+      const now = await run(`(${inFeel})(${JSON.stringify(data)})`);
+      const group = loved[phone ? 390 : 1366];
+      const far = Object.entries(loved.says).filter(([k]) => now[k] !== null && (now[k] < group[k][0] || now[k] > group[k][2]));
+      if (far.length)
+        findings.push({
+          level: 'look', check: 'feel', message: `not like the ${group.pages} well-loved home pages in references/feel.md`, count: far.length,
+          where: far.map(([k, says]) => `${now[k]} ${says}; theirs: ${group[k][0]} to ${group[k][2]}, the middle one ${group[k][1]}`),
+        });
+    }
 
     const shifts = await run('window.__uiShifts');
     const total = shifts.reduce((sum, s) => sum + s.v, 0);
@@ -319,6 +341,38 @@ async function check(browser, { url, width, canvas }) {
       if (lost.size)
         findings.push({ level: 'fix', check: 'keyboard', message: 'keyboard focus cannot be seen', count: lost.size, where: [...lost].slice(0, 4) });
     }
+    // Last, because it makes the letters invisible: what lies behind text on a picture or a gradient?
+    const texts = await run('window.__uiOver.length');
+    if (texts) {
+      await run(`(() => { document.activeElement?.blur(); const sheet = new CSSStyleSheet();
+        sheet.replaceSync('*,*::before,*::after{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;transition:none!important}');
+        document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
+        for (const { el } of window.__uiOver) for (let e = el; e; e = e.parentElement) if (getComputedStyle(e).backgroundClip === 'text') e.style.setProperty('background-image', 'none', 'important'); })()`);
+      let unread = texts;
+      for (let i = 0; i < 12 && unread; i += 1) {
+        // The next screen that still holds such a text.
+        const moved = await run(`(async () => { const next = window.__uiOver.find((t) => !t.seen); if (!next) return false; next.seen = true;
+          next.el.scrollIntoView({ block: 'center', behavior: 'instant' }); await new Promise((r) => setTimeout(r, 120));
+          const open = [...document.images].filter((m) => { const b = m.getBoundingClientRect(); return !m.complete && b.bottom > 0 && b.top < innerHeight; });
+          await Promise.race([Promise.allSettled(open.map((m) => m.decode())), new Promise((r) => setTimeout(r, 1500))]); return true; })()`);
+        if (!moved) break;
+        const { data } = await cdp('Page.captureScreenshot', { format: 'png' });
+        for (const t of await run(`(${inPixels})(${JSON.stringify(data)})`)) {
+          if (t.weakest >= t.need - 0.05) continue;
+          const level = t.moving || t.weakest > t.need - 0.4 ? 'look' : 'fix';
+          let item = findings.find((f) => f.level === level && f.message === HARD);
+          if (!item) findings.push((item = { level, check: 'contrast', message: HARD, count: 0, where: [], rows: [] }));
+          item.count += 1;
+          item.rows.push([t.weakest, `${t.weakest.toFixed(1)}, needs ${t.need}: ${t.name} (picture or gradient, at its weakest place)`]);
+          item.where = item.rows.sort((a, b) => a[0] - b[0]).slice(0, 6).map(([, row]) => row);
+        }
+        unread = await run('window.__uiOver.length');
+      }
+      if (unread) findings.push({ level: 'look', check: 'contrast', message: 'texts on a picture or gradient that could not be measured: read them on the screenshot', count: unread, where: await run('window.__uiOver.slice(0, 4).map((t) => t.name)') });
+    }
+    for (const f of findings) delete f.rows;
+    const order = { fix: 0, look: 1 };
+    findings.sort((a, b) => order[a.level] - order[b.level]);
     return { url, width, findings, pictures };
   } finally {
     stop();
@@ -365,9 +419,9 @@ const at = (r) => jobs.findIndex((j) => j.url === r.url && j.width === r.width);
 results.sort((a, b) => at(a) - at(b));
 
 if (selfTest && browser) {
-  const expected = ['edge', 'cut text', 'spacing', 'even rows', 'alignment', 'balance', 'symmetry', 'theme', 'text size', 'fonts', 'contrast', 'tap size', 'names', 'pictures', 'raw values', 'keyboard'];
+  const expected = ['edge', 'cut text', 'spacing', 'even rows', 'alignment', 'balance', 'symmetry', 'theme', 'text size', 'fonts', 'contrast', 'tap size', 'names', 'pictures', 'raw values', 'keyboard', 'generated look', 'picture contrast', 'feel'];
   const of = (file) => results.filter((r) => r.url.endsWith(`/${file}`)).flatMap((r) => r.findings);
-  const caught = new Set(of('bad.html').map((f) => f.check));
+  const caught = new Set(of('bad.html').flatMap((f) => [f.check, ...(f.where.some((w) => w.includes('picture or gradient')) ? ['picture contrast'] : [])]));
   const missed = expected.filter((c) => !caught.has(c));
   const wrong = [...of('good.html'), ...of('post-good.html')];
   for (const c of ['size', 'safe zone', 'text size', 'covered', 'symmetry', 'words']) {
@@ -375,6 +429,8 @@ if (selfTest && browser) {
     if (!of('post-bad.html').some((f) => f.check === c)) missed.push(`post: ${c}`);
   }
   const broken = results.filter((r) => r.error);
+  // Every kind of fault that can be reported needs its order for --strict.
+  for (const c of new Set(results.flatMap((r) => r.findings).filter((f) => f.level === 'fix').map((f) => f.check))) if (!RECIPES[c]) missed.push(`an order for "${c}"`);
   console.log(`planted faults found: ${expected.length - missed.length} of ${expected.length}${missed.length ? `, missed: ${missed.join(', ')}` : ''}`);
   console.log(`false alarms on the clean page: ${wrong.length}`);
   for (const f of wrong) console.log(`  ${f.check}: ${f.message}  ${f.where.join(' | ')}`);
@@ -382,7 +438,8 @@ if (selfTest && browser) {
   process.exitCode = missed.length || wrong.length || broken.length ? 1 : 0;
 } else if (browser) {
   for (const r of results) if (only) r.findings = r.findings.filter((f) => f.level === only);
-  if (asJson) console.log(JSON.stringify(results, null, 2));
+  if (orders) strict(results, config.ignore);
+  else if (asJson) console.log(JSON.stringify(results, null, 2));
   else
     for (const r of results) {
       const count = (level) => r.findings.filter((f) => f.level === level).length;
@@ -392,5 +449,5 @@ if (selfTest && browser) {
       if (r.pictures.length) console.log(`  pictures:\n         ${r.pictures.join('\n         ')}`);
     }
   if (results.some((r) => r.error)) process.exitCode = 2;
-  else if (results.some((r) => r.findings.some((f) => f.level === 'fix'))) process.exitCode = 1;
+  else if (results.some((r) => r.findings.some((f) => f.level === 'fix' || (orders && f.check === 'generated look')))) process.exitCode = 1;
 }
