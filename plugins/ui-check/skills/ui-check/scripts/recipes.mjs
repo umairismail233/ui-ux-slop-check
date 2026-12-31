@@ -11,8 +11,12 @@ export const RECIPES = {
   names: 'Give the button or field a visible text or a <label for>. For an icon alone: aria-label with the action, such as "Close".',
   keyboard: 'Add :focus-visible { outline: 3px solid; outline-offset: 2px } and remove outline: none.',
   'tap size': 'Give the control min-height: 44px and min-width: 44px.',
+  'out of sight': 'On screens under 600px show every row of the table as its own block, one under the other: table, tbody, tr, td { display: block }, and in each cell also the name of its column. Nothing important may lie to the side.',
+  'table columns': 'Take the long note out of the cell and put it under the table, word for word. Then set table-layout: fixed on the table, so that the columns are equal.',
   'text size': 'Set the text to 14px or more; running text to 16px.',
-  fonts: 'Use one font family that is really loaded, line-height 1.5 and max-width: 65ch for running text.',
+  'text sizes': 'Choose a few sizes for the whole page, for example 14, 16, 18, 24, 32, 48px, and change every other size to the nearest one of them.',
+  'last line': 'Add text-wrap: balance to headings and to centred text.',
+  fonts: 'Use one font family that is really loaded; for button, input, select, textarea set font: inherit; line-height 1.5 and max-width: 65ch for running text.',
   pictures: 'Add width, height and alt. Keep the shape with object-fit: cover. Use alt="" only when the picture says nothing.',
   'raw values': 'Something was not filled in (undefined, NaN, {{…}}). Repair the data or show a sentence for "nothing yet".',
   'safe zone': 'Move the text inside the safe zone named here.',
@@ -26,6 +30,8 @@ export const RECIPES = {
   jumps: 'Give pictures, adverts and late parts their final width and height before they load.',
   'generated look': 'Take out the habits named here: flat brand colour instead of the gradient, plain letters, no emoji as icons, no glow. Put a real picture of the product there.',
 };
+/** "look" findings that an agent without an eye must also settle: each has one clear repair. */
+export const GATE = new Set(['generated look', 'out of sight', 'text sizes', 'last line']);
 const KEEP = 'Change only this. Keep every word, name, price, link and picture. Do not hide, shrink or delete the element, and do not add it to "ignore".';
 
 /** The next three tasks over all pages and widths, or PASS. Returns true when the work is done. */
@@ -33,7 +39,7 @@ export function strict(results, ignored) {
   const tasks = new Map();
   for (const r of results)
     for (const f of r.findings) {
-      if (f.level !== 'fix' && f.check !== 'generated look') continue;
+      if (f.level !== 'fix' && !GATE.has(f.check)) continue;
       const task = tasks.get(f.check) ?? { check: f.check, says: new Set(), where: new Set(), widths: new Set() };
       task.says.add(f.message);
       for (const w of f.where) task.where.add(w);

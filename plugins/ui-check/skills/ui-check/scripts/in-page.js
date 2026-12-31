@@ -253,6 +253,31 @@
       add('look', 'symmetry', `more space on one end: ${r1(t)}px above, ${r1(b)}px below`, el);
   }
 
+  // ---- 4c. Tables: one long cell must not push its column wide, and a phone must not hide half of the columns
+  for (const table of all.filter((el) => el.tagName === 'TABLE')) {
+    const rows = [...table.rows].filter((row) => shown.has(row) && [...row.cells].every((cell) => cell.colSpan === 1));
+    const most = Math.max(0, ...rows.map((row) => row.cells.length));
+    const full = rows.filter((row) => row.cells.length === most);
+    if (most < 4 || full.length < 3 || css(full[0]).display !== 'table-row') continue;
+    const mid = (numbers) => [...numbers].sort((a, b) => a - b)[Math.floor(numbers.length / 2)];
+    const letters = (cell) => cell.textContent.trim().replace(/\s+/g, ' ').length;
+    const columns = [...full[0].cells].map((cell, i) => ({ width: box(cell).width, cells: full.map((row) => row.cells[i]) }));
+    columns.forEach((column, i) => {
+      // The first column holds names and a column of long texts may be wide; here only one cell is long.
+      const usual = mid(columns.filter((_, k) => k && k !== i).map((c) => c.width));
+      const longest = [...column.cells].sort((a, b) => letters(b) - letters(a));
+      if (i && column.width > usual * 2.2 && column.width - usual > 80 && letters(longest[0]) > 24 && letters(longest[1]) < letters(longest[0]) / 3)
+        add('fix', 'table columns', `one long cell makes its column ${Math.round(column.width)}px wide, the others are about ${Math.round(usual)}px`, longest[0]);
+    });
+    let frame = table;
+    while (frame && !(['auto', 'scroll'].includes(css(frame).overflowX) && frame.scrollWidth > frame.clientWidth + 40)) frame = parentOf(frame);
+    if (vw > 600 || !frame || frame === document.body || frame === document.documentElement) continue;
+    const away = columns.filter((c) => box(c.cells[0]).left > box(frame).right - 12);
+    if (away.length / most < 0.3) continue;
+    const words = away.flatMap((c) => c.cells).sort((a, b) => letters(b) - letters(a))[0];
+    ranked('look', 'out of sight', 'columns of a table that a phone does not show', 0, `${away.length} of ${most} columns, among them ${name(words)}`);
+  }
+
   // ---- 5. Theme: spacing, text sizes, colours and corners come from the system
   const SIDES = ['paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'rowGap', 'columnGap', 'marginTop', 'marginBottom'];
   // Without a stated scale the page tells: some systems count in fives, most in fours.
@@ -291,7 +316,7 @@
       const fewer = sizes.get(list[i]).length < sizes.get(list[i - 1]).length ? list[i] : list[i - 1];
       twins.push(`${list[i - 1]}px and ${list[i]}px, the rarer one at ${name(sizes.get(fewer)[0])}`);
     }
-  together('text size', 'text sizes that are nearly the same', twins);
+  together('text sizes', 'text sizes that are nearly the same', twins);
 
   // ---- 5b. Fonts: they load, there are few of them, and running text is easy to read
   const GENERIC = /^(serif|sans-serif|monospace|cursive|fantasy|math|emoji|system-ui|ui-[a-z-]+|-apple-system|blinkmacsystemfont)$/i;
@@ -327,6 +352,31 @@
     const long = words.length / lines;
     if (lines > 2 && long > 90) add('look', 'fonts', `lines of about ${Math.round(long)} letters: the eye loses its place, 50 to 75 is easy`, el);
     if (s.textAlign === 'justify') add('look', 'fonts', 'text stretched to both edges leaves holes between words', el);
+  }
+  // Browsers give fields and buttons a letter of their own, one name without a second choice, until "font: inherit" is set.
+  for (const el of all) {
+    if (!el.matches('button,select,textarea,input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file],[type=image])')) continue;
+    if (!(el.textContent.trim() || el.value || el.placeholder) || replaced(el) || el.closest('[aria-hidden=true]')) continue;
+    const [own, page] = [css(el).fontFamily, css(document.body).fontFamily];
+    if (own !== page && !own.includes(',') && /^"?(arial|system-ui|-apple-system|blinkmacsystemfont|monospace)"?$/i.test(own)) add('fix', 'fonts', `a field or button has the browser's own font (${own.replace(/"/g, '')}), not the font of the page`, el);
+  }
+  // One word left alone under a heading or a centred text.
+  for (const el of o.canvas ? [] : all) {
+    const s = css(el);
+    if (!(/^H[1-3]$/.test(el.tagName) || (s.textAlign === 'center' && ['P', 'LI'].includes(el.tagName))) || el.textContent.length > 240 || /balance|pretty/.test(s.textWrapStyle ?? s.textWrap)) continue;
+    const lines = new Map();
+    const nodes = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = nodes.nextNode(); n; n = nodes.nextNode())
+      for (const word of n.data.matchAll(/\S+/g)) {
+        const range = document.createRange();
+        range.setStart(n, word.index);
+        range.setEnd(n, word.index + word[0].length);
+        const b = range.getBoundingClientRect();
+        if (b.height) lines.set(Math.round(b.bottom / 6), [...(lines.get(Math.round(b.bottom / 6)) ?? []), word[0]]);
+      }
+    const rows = [...lines].sort((a, b) => a[0] - b[0]).map(([, words]) => words);
+    if (rows.length > 1 && rows.at(-1).length === 1 && rows.slice(0, -1).every((words) => words.length > 2))
+      ranked('look', 'last line', 'one word alone on the last line', /^H/.test(el.tagName) ? 0 : 1, `"${rows.at(-1)[0]}" under ${name(el)}`);
   }
   if (families.size > 2) add('look', 'fonts', `${families.size} fonts on one page: ${[...families.keys()].join(', ')}`);
 
@@ -441,6 +491,21 @@
     else if (!/[\p{L}\p{N}]/u.test(el.textContent)) pale('look', ratio, need, el, ' (signs and arrows: fine when they only decorate)');
     else if (alpha < 0.99) pale('look', ratio, need, el, ' (faded: fine only when switched off or still appearing)');
     else pale(floating ? 'look' : 'fix', ratio, need, el);
+  }
+
+  // The sample words in an empty field are text too.
+  for (const el of all.filter((e) => e.matches('input,textarea') && e.placeholder && !e.value && !e.disabled)) {
+    let ground = [0, 0, 0, 0];
+    let clear = true;
+    for (let p = el; p && ground[3] <= 0.99; p = parentOf(p)) {
+      if (css(p).backgroundImage !== 'none' || px(css(p).opacity) < 1) clear = false;
+      ground = over(ground, rgba(css(p).backgroundColor));
+    }
+    if (!clear || ground[3] <= 0.99) continue;
+    const s = getComputedStyle(el, '::placeholder');
+    const ink = rgba(s.color);
+    const ratio = contrast(over([ink[0], ink[1], ink[2], ink[3] * (px(s.opacity) || 1)], ground), ground);
+    if (ratio < 4.45) pale('fix', ratio, 4.5, el, ' (the sample text in a field)');
   }
 
   window.__uiOver = overPicture;

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0 (2027-01-01)
+
+After a test with an agent that follows orders: its page passed the gate and still had faults a person sees at once.
+
+- **ui-check 1.6.0**
+  - New faults: a button or field in the browser's own font, pale sample text in a field, one long cell that makes its column far wider than the others.
+  - New to look at, and tasks in `--strict`: table columns that a phone does not show, one word alone on the last line. Text sizes that are nearly the same are now a task in `--strict` too.
+  - Agents that follow orders get one task in each message, ready to copy. The gate is a task of its own and no longer a rule at the end.
+
 ## 1.1.0 (2026-12-31)
 
 - **ui-check 1.5.0**

@@ -4,7 +4,7 @@ Some agents plan, look and judge by themselves. Give them `SKILL.md`. Others wor
 
 | | An agent that judges | An agent that follows orders |
 | --- | --- | --- |
-| Instructions | the whole `SKILL.md`, references when needed | the ten lines below |
+| Instructions | the whole `SKILL.md`, references when needed | one task in each message, below |
 | Look | learns the project's theme | uses the project's parts; when there are none, `assets/starter/` |
 | Check | reads the findings and decides | `--strict`: three tasks at a time, each with what to do |
 | End | says what it changed and left | only after `RESULT: PASS` |
@@ -12,25 +12,55 @@ Some agents plan, look and judge by themselves. Give them `SKILL.md`. Others wor
 
 Not sure which one you have? Use the gate. It harms neither.
 
-## 1. The ten lines
+## 1. One task in each message
 
-Put them into the file the agent always reads (`AGENTS.md`, `CLAUDE.md`, `.cursor/rules`, or the system prompt), with the right command for the project:
+Long rules get skipped. A task gets done. So the check is not a rule at the end of the task: **it is the task**, in a message of its own. Send the next message when the one before is finished.
+
+**Message 1, the page.** The base goes in here; a gate at the end repairs a page and does not redesign it.
 
 ```text
-RULES FOR EVERY PAGE PEOPLE LOOK AT
-1. Use the project's own CSS classes, colours and components. If there are none, copy starter.css and page.html and use only their classes.
-2. Do not write a new colour, font size or space.
-3. Keep every product name, price, number, address and link exactly as it is. Never invent a fact, a customer or a number. Write [NEED: ...] and ask.
-4. When the page is written, run:   <the ui command> --strict <page>
-5. Do the tasks it prints. Change nothing else. Run it again.
-6. Then run:   <the ux command> --strict <page>   and do the same.
-7. Repeat until both print RESULT: PASS.
-8. Never hide or delete something to make a task go away.
-9. After six rounds without a PASS, stop and show the last output.
-10. Do not say "done" without the line RESULT: PASS in your answer.
+Copy starter.css and page.html, and build this page from their classes: [what the page is for].
+Facts: [the facts, one on each line]
+Goal: [the one thing the visitor does]
 ```
 
+**Message 2, the look.**
+
+```text
+Your task: make this command print RESULT: PASS.
+<the ui command> --strict <page>
+Run it now. It prints up to 3 tasks. Do them, then run it again.
+Your answer must be the last output of the command, copied in full.
+```
+
+**Message 3, the words.** The same message with `<the ux command> --strict <page>`.
+
+**Message 4, the claims.** No script knows your facts, so no script finds this.
+
+```text
+Go through every sentence on the page. List each one that says something my facts do not say.
+Take those sentences out, or write [NEED: ...] in their place.
+Your answer must be the list.
+```
+
+**Message 5.** Message 2 once more, because words changed.
+
+It says "done" and shows no output? Answer: `Not done. Run the command and paste its output.`
+
 The commands, when the skills are installed: `node "<skill folder>/scripts/measure.mjs"` and `node "<ux-check folder>/scripts/walk.mjs"`. Without installing anything (Node 22 and Git): `npx -y github:umairismail233/ui-ux-slop-check ui` and `… ux`.
+
+For the file the agent always reads (`AGENTS.md`, `CLAUDE.md`, the system prompt) four lines are enough:
+
+```text
+A page is finished when <the ui command> --strict <page> and <the ux command> --strict <page> both print RESULT: PASS.
+Paste that output in your answer. Without it the page is not finished.
+Keep every name, price, number and link as it is. Never invent a fact; write [NEED: ...].
+Never hide or delete something to make a task go away.
+```
+
+### What one test showed
+
+One such agent built a page, then was asked to build it again with both skills until both gates pass. It ran the commands and both passed. It changed 4 of 365 lines: three colours too pale to read, and a headline that promised more than the product does. It did not build the page again. Looking at the pictures still showed a table whose main point was out of sight on a phone, a column more than five times as wide as the others and a button in another font. The gate now stops at these. It is one test with one page; take from it that **an agent does what the gate asks and nothing more**.
 
 ## 2. The base
 

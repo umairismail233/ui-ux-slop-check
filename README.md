@@ -1,6 +1,6 @@
 <h1 align="center">ui-ux-slop-check: teach your AI agent to avoid AI slop</h1>
 
-<p align="center"><img src="assets/ai-slop-before-after.png" width="100%" alt="The same café rota page twice. Left: a purple gradient AI slop landing page with 15 things to fix. Right: the page after ui-check and ux-check with 0 to fix."></p>
+<p align="center"><img src="assets/ai-slop-before-after.png" width="100%" alt="The same café rota page twice. Left: a purple gradient AI slop landing page with 17 things to fix. Right: the page after ui-check and ux-check with 0 to fix."></p>
 
 <p align="center">
 <a href="https://github.com/umairismail233/ui-ux-slop-check/actions/workflows/test.yml"><img src="https://github.com/umairismail233/ui-ux-slop-check/actions/workflows/test.yml/badge.svg" alt="Tests on Windows, macOS and Linux"></a>
@@ -59,19 +59,20 @@ On a web page you know it when you see it:
 
 ## See it work
 
-We made a page with the usual faults for an invented product. Then we followed the two skills, with the same brief and the same name. On a phone and a laptop together, the first page has 15 things to fix and the second has none. [Open both pages](examples) and run the check yourself.
+We made a page with the usual faults for an invented product. Then we followed the two skills, with the same brief and the same name. On a phone and a laptop together, the first page has 17 things to fix and the second has none. [Open both pages](examples) and run the check yourself.
 
-<img src="assets/ai-slop-on-a-phone.png" width="100%" alt="The two pages on a phone. Before: 9 to fix, the page scrolls sideways by 330 pixels. After: 0 to fix, same name and same product.">
+<img src="assets/ai-slop-on-a-phone.png" width="100%" alt="The two pages on a phone. Before: 10 to fix, the page scrolls sideways by 330 pixels. After: 0 to fix, same name and same product.">
 
 This is what `ui-check` tells the agent about the first page (shortened):
 
 ```text
-examples/slop/index.html at 390px: 9 to fix, 8 to look at
+examples/slop/index.html at 390px: 10 to fix, 8 to look at
   [fix] edge: the page scrolls sideways by 330px
   [fix] even rows: boxes in one row have different heights: 306, 486, 249px
   [fix] balance: label is not in the middle: 11px above, 16px below   "Learn More"
   [fix] text size: text is too small to read (3 times)                10px, 11px, 11px
   [fix] contrast: text is hard to read on its ground (15 times)       1.6, needs 4.5: footer
+  [fix] fonts: a field or button has the browser's own font (2 times)
   [fix] names: a control without a name for screen readers
   [look] generated look: habits of pages nobody designed (7 times)
 
@@ -134,7 +135,7 @@ npx -y github:umairismail233/ui-ux-slop-check ux --strict page.html
 ```
 
 ```text
-RESULT: FAIL. 8 kinds of fault left. Do these 3 now, in this order.
+RESULT: FAIL. 9 kinds of fault left. Do these 3 now, in this order.
 
 TASK 1: edge (at 390px)
   Wrong: the page scrolls sideways by 330px
@@ -145,7 +146,9 @@ The work is not done before it prints RESULT: PASS.
 ```
 
 - **Three tasks at a time**, each with the place and what to do. Nothing to judge.
+- **It sees what a quick look misses:** the half of a table that a phone hides, a button in another font, one word left alone under a heading.
 - **A ready base:** one [CSS file and one page](plugins/ui-check/skills/ui-check/assets/starter) with sizes, spaces, buttons and fields already decided.
+- **One task in each message:** [ready messages](plugins/ui-check/skills/ui-check/references/simple-agents.md) to copy. In our first test the agent changed 4 of 365 lines, exactly what the gate asked and nothing more. So the base goes first and the gate last.
 - **A lock:** the command ends with an error until it passes, so a commit or a build can refuse the page.
 
 Works with any agent that can run a command, without installing the skill. Ten lines to paste into `AGENTS.md`: [simple-agents.md](plugins/ui-check/skills/ui-check/references/simple-agents.md).
