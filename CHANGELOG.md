@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.10.0 (2027-01-02)
+
+A repair stays the same post. In 1.9.0 our pictures showed new posts with new headlines, and that is not what somebody wants who brings a flyer with the AI look. Every check had passed. So we asked what the checks are worth, and held them against the votes of designers.
+
+- **ui-check 1.19.0**
+  - `--before <old picture>`: how much of the old colours and of the detail is left. `another post` and `emptied` are faults, also in `--strict`.
+  - [picture-slop.md](plugins/ui-check/skills/ui-check/references/picture-slop.md): every part is marked STAYS or CHANGES first; old and new are compared one question at a time, in three rounds at most. The headline may get better words, the post stays.
+  - Our advice "calm is good" is gone. Designers preferred the emptier picture in only 41 of 100 clear cases. Now: rich in the picture, calm under the words.
+  - New fault: two texts that run into each other. A false alarm is gone: two lines set to the same width may differ a little in size.
+- **ux-check 2.9.1:** in a repair the old headline is the first candidate.
+- [research/posts.md](research/posts.md): all sources, what each one changed, our count on 643 AI-made pictures, and a script to do it again.
+- [Three repaired flyers](examples/repair) for invented shops.
+
 ## 1.9.0 (2027-01-01)
 
 Social posts. Our posts were tidy and could have been anyone's. So we read the designer and copywriter skills of others, made the same posts their way and our way, and kept only what came out better. We judged the designs ourselves; no outside jury did.

@@ -26,7 +26,11 @@ node cli.mjs ui --brand examples/brand/before.html
 node cli.mjs brand examples/brand/brief.json
 ```
 
-## Five social posts
+## Three flyers, repaired
+
+[repair/](repair) holds three flyers with the habits of image tools, and the same three without them: same headline, photo, colours and facts.
+
+## Five new social posts
 
 [posts/](posts) holds five posts for five invented shops. Each has one idea, and passes the check for posts.
 

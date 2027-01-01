@@ -19,6 +19,7 @@
 //     --each <selector>    with --post: every match is one page of a carousel
 //     --sharp 2            with --post: draw it this many times larger
 //     --grid               with --post: one more picture with the 12 columns, halves and thirds drawn over it, and the sums of sizes and edges
+//     --before <picture>   a repair: the post as it was. Says whether it is still the same post (colours) and whether it was emptied (detail)
 //     --self-test          check this script on its own two test pages
 //   A finished picture (.png, .jpg, .webp) in place of a page: how full and how loud it is, and what it looks like on a phone.
 //   The words in it cannot be measured: read them, then follow references/picture-slop.md
@@ -64,6 +65,7 @@ const post = take('--post', '');
 const each = take('--each', '');
 const sharp = Number(take('--sharp', '1'));
 const grid = has('--grid');
+const before = take('--before', selfTest ? join(HERE, 'fixtures/repair-before.jpg') : '');
 const formats = JSON.parse(readFileSync(join(HERE, 'formats.json'), 'utf8'));
 const asCanvas = (name, selector) => {
   const own = /^(\d+)x(\d+)$/.exec(name);
@@ -75,6 +77,10 @@ const asCanvas = (name, selector) => {
   return { size: format.size, safe: format.safe, each: selector };
 };
 const canvas = post ? asCanvas(post, each) : null;
+if (before && !existsSync(before)) {
+  console.error(`--before: there is no picture ${before}`);
+  process.exit(2);
+}
 const unknown = args.find((a) => a.startsWith('--'));
 const pages = selfTest ? ['bad.html', 'good.html'].map((f) => join(HERE, 'fixtures', f)) : args;
 if (unknown || !pages.length || widths.some((w) => !(w >= 200)) || !(shots >= 0)) {
@@ -278,7 +284,20 @@ async function trial(browser, { url }) {
 /** A finished picture, a flyer or a card: only what its pixels say. Who or what made it, no pixel says. */
 const PHOTO = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' };
 const FULL = 0.25; // 24 of 24 machine-made flyers and cards have no more calm than this; so have some good posters and every full photo
-const isFull = (seen) => ({ level: 'look', check: 'full', message: `hardly a place where the eye can rest: ${Math.round(seen.calm * 100)}% of the picture is calm`, count: 1, where: ['all right for one photo that fills the picture; not for words, boxes and drawings up to every edge'] });
+const isFull = (seen) => ({ level: 'look', check: 'full', message: `hardly a place where the eye can rest: ${Math.round(seen.calm * 100)}% of the picture is calm`, count: 1, where: ['all right for one photo that fills the picture. With words and boxes up to every edge, designers found the order harder to see'] });
+// Still the same post? Set on 13 repairs of four real flyers: the four that were kept in the end have 74 to 97% of the old colours and 72 to 91% of the detail;
+// the nine that were thrown away ("so plain", "that is another post") each miss one of the two limits. Few cases: a hint with reasons, no law.
+const KEPT = { colours: 0.6, detail: 0.7 };
+const percent = (v) => `${Math.round(v * 100)}%`;
+function same(old, now) {
+  const kept = { colours: old.paint.reduce((sum, v, i) => sum + Math.min(v, now.paint[i]), 0), detail: now.detail / old.detail };
+  const findings = [];
+  if (kept.colours < KEPT.colours) findings.push({ level: 'fix', check: 'another post', message: `only ${percent(kept.colours)} of the old colours are left: this is a new post, not a repair`, count: 1, where: ['bring back its ground, its photo and its two or three colours. The headline may get better words, the post stays'] });
+  if (kept.detail < KEPT.detail) findings.push({ level: 'fix', check: 'emptied', message: `only ${percent(kept.detail)} of what there was to see is left`, count: 1, where: ['make the photo larger, bring back a second photo or the ornament that belongs to the day. Do not fill it with icons or boxes'] });
+  return { kept, findings };
+}
+let old; // read once
+const oldPicture = (run) => (old ??= run(`(${inPicture})(${JSON.stringify(readFileSync(before).toString('base64'))}, '${PHOTO[extname(before).toLowerCase()] ?? 'image/png'}')`));
 async function picture(browser, { url, type, canvas }) {
   const { targetId } = await browser.send('Target.createTarget', { url: 'about:blank' });
   const { sessionId } = await browser.send('Target.attachToTarget', { targetId, flatten: true });
@@ -286,8 +305,14 @@ async function picture(browser, { url, type, canvas }) {
     const file = fileURLToPath(url);
     const { result, exceptionDetails } = await browser.send('Runtime.evaluate', { expression: `(${inPicture})(${JSON.stringify(readFileSync(file).toString('base64'))}, '${type}')`, awaitPromise: true, returnByValue: true }, sessionId);
     if (exceptionDetails) throw new Error('this file is not a picture the browser can open');
-    const { phone, ...seen } = result.value;
+    const { phone, paint, ...seen } = result.value;
     const findings = [];
+    if (before) {
+      const first = await oldPicture(async (expression) => (await browser.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }, sessionId)).result.value);
+      const { kept, findings: lost } = same(first, { ...seen, paint });
+      seen.kept = kept;
+      findings.push(...lost);
+    }
     if (canvas && Math.abs(seen.width / seen.height / (canvas.size[0] / canvas.size[1]) - 1) > 0.01) findings.push({ level: 'fix', check: 'size', message: `${seen.width} x ${seen.height}px has another shape than ${canvas.size.join(' x ')}px: the app cuts it`, count: 1, where: [] });
     if (seen.calm <= FULL) findings.push(isFull(seen));
     if (seen.hues.length > 3) findings.push({ level: 'look', check: 'many colours', message: `${seen.hues.length} strong colours`, count: 1, where: [seen.hues.map((h) => `${h.name} ${Math.round(h.share * 100)}%`).join(', ')] });
@@ -460,11 +485,17 @@ async function check(browser, { url, width, canvas, device }) {
       if (steps > shots) pictures.push(`(${steps - shots} more screens below; --shots ${steps} takes them all)`);
     }
 
+    let kept;
     if (canvas) {
       // Is there a place where the eye can rest? Only pixels know.
       for (const [i, [x, y]] of (canvas.each ? await run(`[...document.querySelectorAll(${JSON.stringify(canvas.each)})].map((e) => { const b = e.getBoundingClientRect(); return [b.left + scrollX, b.top + scrollY]; })`) : [[0, 0]]).entries()) {
         const { data } = await cdp('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x, y, width: canvas.size[0], height: canvas.size[1], scale: 390 / canvas.size[0] / sharp } });
         const seen = await run(`(${inPicture})(${JSON.stringify(data)}, 'image/png')`);
+        if (before && i === 0 && !selfTest) {
+          const now = same(await oldPicture(run), seen);
+          kept = now.kept;
+          findings.push(...now.findings);
+        }
         if (seen.calm <= FULL) {
           const full = isFull(seen);
           findings.push(canvas.each ? { ...full, message: `page ${i + 1}: ${full.message}` } : full);
@@ -531,7 +562,7 @@ async function check(browser, { url, width, canvas, device }) {
     for (const f of findings) delete f.rows;
     const order = { fix: 0, look: 1 };
     findings.sort((a, b) => order[a.level] - order[b.level]);
-    return { url, width, findings, pictures, signs, ...(grid && sums && { sums }), ...(canvas && { high: await run("Math.ceil(document.body.getBoundingClientRect().height)") }) };
+    return { url, width, findings, pictures, signs, ...(kept && { kept }), ...(grid && sums && { sums }), ...(canvas && { high: await run("Math.ceil(document.body.getBoundingClientRect().height)") }) };
   } finally {
     stop();
     await browser.send('Target.disposeBrowserContext', { browserContextId }).catch(() => {});
@@ -562,6 +593,7 @@ if (selfTest)
 if (selfTest)
   for (const file of ['post-one.html', 'post-one-bad.html'])
     jobs.push({ url: pathToFileURL(join(HERE, 'fixtures', file)).href, width: 1080, canvas: asCanvas('portrait') });
+if (selfTest) for (const file of ['repair-good.jpg', 'repair-another.jpg', 'repair-empty.jpg']) jobs.push({ url: pathToFileURL(join(HERE, 'fixtures', file)).href, width: 0, place: 'the size of a phone', type: 'image/jpeg', picture: true });
 if (selfTest) for (const file of ['brand.html', 'brand-look.html']) jobs.push({ url: pathToFileURL(join(HERE, 'fixtures', file)).href, width: 1366 });
 const queue = [...jobs];
 const until = Date.now() + DEADLINE;
@@ -601,6 +633,14 @@ if (selfTest && browser) {
   const wrong = [...of('good.html'), ...of('post-good.html'), ...of('post-one.html')];
   expected.push('post: words over the edge');
   if (!of('post-one-bad.html').some((f) => f.check === 'edge')) missed.push('post: words over the edge');
+  expected.push('post: texts touch');
+  if (!of('post-one-bad.html').some((f) => f.check === 'texts touch')) missed.push('post: texts touch');
+  // A repair beside the old post: a good one, a new post, and one with hardly anything left.
+  wrong.push(...of('repair-good.jpg').filter((f) => f.level === 'fix'));
+  for (const [file, check] of [['repair-another.jpg', 'another post'], ['repair-empty.jpg', 'emptied']]) {
+    expected.push(`repair: ${check}`);
+    if (!of(file).some((f) => f.check === check)) missed.push(`repair: ${check}`);
+  }
   for (const c of ['size', 'safe zone', 'text size', 'covered', 'symmetry', 'words']) {
     expected.push(`post: ${c}`);
     if (!of('post-bad.html').some((f) => f.check === c)) missed.push(`post: ${c}`);
@@ -675,6 +715,8 @@ if (selfTest && browser) {
       for (const f of r.findings)
         console.log(`  [${f.level}] ${f.check}: ${f.message}${f.count > 1 ? ` (${f.count} times)` : ''}${f.where.length ? `\n         ${f.where.join('\n         ')}` : ''}`);
       for (const [i, sum] of (r.sums ?? []).entries()) console.log(`  sums${r.sums.length > 1 ? `, page ${i + 1}` : ''}: sizes ${sum.sizes.map((v, n) => (n ? `${v} (: ${(sum.sizes[n - 1] / v).toFixed(2)})` : v)).join('  ')} · left edges ${sum.edges.join(', ') || 'none (centred)'}`);
+      const kept = r.kept ?? r.seen?.kept;
+      if (kept) console.log(`  kept of the old post: colours ${percent(kept.colours)} (${percent(KEPT.colours)} or more), detail ${percent(kept.detail)} (${percent(KEPT.detail)} or more). Whether the photo, the logo and every fact are still there, only your eyes can say`);
       if (r.pictures.length) console.log(`  pictures:\n         ${r.pictures.join('\n         ')}`);
     }
   if (results.some((r) => r.error)) process.exitCode = 2;

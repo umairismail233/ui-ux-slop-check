@@ -22,7 +22,7 @@ The project's own rules win over everything in this skill. An approved look is n
 | Choosing or changing colours, after the brand gate | [references/color-palette.md](references/color-palette.md) |
 | Choosing or changing fonts, or text that is hard to read | [references/fonts.md](references/fonts.md) |
 | A picture for social media, a thumbnail, a banner, an og:image | [references/social-post.md](references/social-post.md). First the idea: [references/post-idea.md](references/post-idea.md), or a plan from [references/loved-posts.md](references/loved-posts.md) (22 good real posts). Then the sums of [references/layout-math.md](references/layout-math.md): unit, columns, sizes |
-| A flyer, invitation, notice, infographic, menu, brochure or card; or a finished picture that looks machine-made | [references/picture-slop.md](references/picture-slop.md), then social-post.md from step 4 |
+| A flyer, invitation, notice, infographic, menu, brochure or card; or a finished picture that looks machine-made | [references/picture-slop.md](references/picture-slop.md): repair it, it stays the same post; measure with `--before <old picture>` |
 
 Read the file before starting. `<skill folder>` in those files is `${CLAUDE_SKILL_DIR}`. A job that needs two of them (a post for a project without colours) goes theme or colours first.
 

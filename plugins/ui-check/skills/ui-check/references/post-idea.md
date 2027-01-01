@@ -1,5 +1,7 @@
 # The idea of a post
 
+**For a new post only.** A post that exists is repaired, and stays the same post: [picture-slop.md](picture-slop.md). You may offer an idea from here as a second version, next to the repair and never in its place.
+
 Do this **before** the plan, the grid and the colours. A post with right sums and no idea is tidy and forgotten: the rival down the road could post it tomorrow.
 
 An idea is one place where **what you sell and what the reader already knows touch each other**. The picture says one half, the words say the other, and the reader puts them together. That small "ah" is what people stop for, remember and send on.

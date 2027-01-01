@@ -1,5 +1,7 @@
 # What 20 well-loved home pages share
 
+About posts, flyers and the votes of designers: [posts.md](posts.md).
+
 Measured on 31 December 2026, with the same script that `ui-check --feel` runs on your page.
 
 **All values:** [loved-pages.csv](loved-pages.csv). **The pages and why each is on the list, with sources:** [feel.md](../plugins/ui-check/skills/ui-check/references/feel.md).

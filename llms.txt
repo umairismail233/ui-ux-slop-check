@@ -13,11 +13,12 @@
 - [ui-check](https://github.com/umairismail233/ui-ux-slop-check/blob/main/plugins/ui-check/skills/ui-check/SKILL.md): the skill for layout, contrast, symmetry, theme, colours, fonts and social pictures
 - [ux-check](https://github.com/umairismail233/ui-ux-slop-check/blob/main/plugins/ux-check/skills/ux-check/SKILL.md): the skill for user journey, clarity, trust and copywriting
 - [Evidence](https://github.com/umairismail233/ui-ux-slop-check/blob/main/plugins/ux-check/skills/ux-check/references/evidence.md): the research behind ux-check, and popular claims that did not hold up
+- [Research on posts](https://github.com/umairismail233/ui-ux-slop-check/blob/main/research/posts.md): our numbers against the votes of ten designers on 643 AI-made pictures, and twelve sources with what each one changed
 - [Research](https://github.com/umairismail233/ui-ux-slop-check/blob/main/research/README.md): 20 well-loved home pages measured; the middle one has 48 words and 5 text sizes on its first screen
 - [Agents that follow orders](https://github.com/umairismail233/ui-ux-slop-check/blob/main/plugins/ui-check/skills/ui-check/references/simple-agents.md): a gate, a ready CSS base and one task in each message
 - [The brand gate](https://github.com/umairismail233/ui-ux-slop-check/blob/main/plugins/ui-check/skills/ui-check/references/brand.md): keeps an existing brand; for a page without one, draws a sample picture with three directions and lets the user choose
 - [Premium](https://github.com/umairismail233/ui-ux-slop-check/blob/main/plugins/ui-check/skills/ui-check/references/premium.md): one idea first, five scenes without a library, a list of libraries with licence, size and when not to use them
-- [Examples](https://github.com/umairismail233/ui-ux-slop-check/blob/main/examples/README.md): one brief, a slop page and the repaired page; five social posts with an idea each
+- [Examples](https://github.com/umairismail233/ui-ux-slop-check/blob/main/examples/README.md): one brief, a slop page and the repaired page; three flyers before and after; five new social posts
 
 ## From the same maker
 

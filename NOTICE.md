@@ -25,6 +25,8 @@ The starter base and the brand example contain the fonts Bricolage Grotesque, Fr
 
 The example page uses the font [Figtree](https://github.com/erikdkennedy/figtree) under the [SIL Open Font License](examples/fixed/FIGTREE-OFL.txt).
 
-The photos in the [example posts](examples/posts/README.md#photos) and in their before picture are CC0. The padlock in the before picture is Flickr photo 33973286434, also CC0.
+The photos in the [example posts](examples/posts/README.md#photos) and the [repaired flyers](examples/repair/README.md#photos) are CC0. The repaired flyers use the font [Barlow Condensed](https://github.com/jpt/barlow) under the [SIL Open Font License](examples/repair/fonts/BARLOW-OFL.txt).
+
+[designer-votes.csv](research/designer-votes.csv) holds our measurements of the pictures in [TASTE](https://huggingface.co/datasets/purvanshi/TASTE) (MIT licence). The pictures and votes themselves are not in this project.
 
 These projects did not take part in this one and do not endorse it.

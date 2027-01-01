@@ -686,6 +686,7 @@
       const inside = page ? all.filter((el) => page.contains(el) && el !== page) : all.filter((el) => el !== document.body);
       const ink = [];
       const [steps, edges] = [new Map(), []];
+      const alone = []; // texts that stand for themselves, to see whether two of them run into each other
       let words = 0;
       for (const el of inside) {
         if (texts.includes(el)) {
@@ -707,6 +708,7 @@
             steps.set(size, steps.get(size) ?? el);
             if (['left', 'start', 'justify'].includes(css(el).textAlign) && css(el).display !== 'inline') edges.push([t.left - at.left, el]);
           }
+          if (!css(el).display.startsWith('inline') && !el.closest('[aria-hidden=true]')) alone.push([t, px(css(el).fontSize), el]);
           const block = css(el).display !== 'inline' && own.left > at.left + 2 && own.right < at.right - 2;
           ink.push(boxy(el) ? own : block ? { ...t, left: own.left, right: own.right } : t);
           if (el.closest('[aria-hidden=true]')) continue;
@@ -725,6 +727,12 @@
           if (lid) add('fix', 'covered', `${tag}text is covered by ${name(lid)}`, el);
         } else if (boxy(el) || ['IMG', 'VIDEO', 'CANVAS'].includes(el.tagName)) ink.push(box(el));
       }
+      alone.forEach(([a, sizeA, one], i) => {
+        for (const [b, sizeB, two] of alone.slice(i + 1)) {
+          const beside = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > Math.min(a.bottom - a.top, b.bottom - b.top) / 2;
+          if (beside && !one.contains(two) && !two.contains(one) && Math.max(a.left, b.left) - Math.min(a.right, b.right) < Math.max(sizeA, sizeB) * 0.3) add('fix', 'texts touch', `${tag}two texts run into each other`, two);
+        }
+      });
       const free = (list, near, far, start, end) => {
         const own = list.filter((b) => b[near] > start + 2 && b[far] < end - 2);
         return own.length ? [Math.min(...own.map((b) => b[near])) - start, end - Math.max(...own.map((b) => b[far]))] : null;
@@ -736,8 +744,15 @@
       if (ends && Math.abs(ends[0] - ends[1]) > 24) add('look', 'symmetry', `${tag}margins differ: ${Math.round(ends[0])}px above, ${Math.round(ends[1])}px below`);
       // The sums of a layout: each size is clearly another size, and edges either meet or are clearly apart.
       const ladder = [...steps.keys()].sort((a, b) => b - a);
+      // Two lines set to the same width have to differ in size: that is a sum as well.
+      const long = (el) => {
+        const r = document.createRange();
+        r.selectNodeContents(el);
+        return r.getBoundingClientRect().width;
+      };
+      const fitted = (a, b) => Math.abs(long(a) - long(b)) < (at.right - at.left) * 0.02;
       for (let i = 1; i < ladder.length; i += 1)
-        if (ladder[i - 1] / ladder[i] < 1.2) add('look', 'size steps', `${tag}${ladder[i - 1]}px and ${ladder[i]}px are nearly the same size: make them one, or a clear step apart (x 1.25 to x 1.6)`, steps.get(ladder[i]));
+        if (ladder[i - 1] / ladder[i] < 1.2 && !fitted(steps.get(ladder[i - 1]), steps.get(ladder[i]))) add('look', 'size steps', `${tag}${ladder[i - 1]}px and ${ladder[i]}px are nearly the same size: make them one, or a clear step apart (x 1.25 to x 1.6)`, steps.get(ladder[i]));
       if (ladder.length > 1 && ladder[0] / ladder.at(-1) < 2) add('look', 'size steps', `${tag}nothing is clearly the largest: ${ladder[0]}px against ${ladder.at(-1)}px`, steps.get(ladder[0]));
       const sorted = edges.sort((a, b) => a[0] - b[0]);
       for (let i = 1; i < sorted.length; i += 1) {

@@ -34,6 +34,8 @@ Read it aloud to the end. Where you hear an advertiser, a person stops reading.
 
 ## 3. Write the headline three ways
 
+**Is it a repair?** Then the old headline is the first candidate, and often the best: "Locked out?" needs no new idea. Change it only when yours says the same thing more strongly, and show the user both.
+
 One of each, then choose by where the reader is:
 
 | Kind | Example, a locksmith | Take it when |

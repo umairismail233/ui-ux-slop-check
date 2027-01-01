@@ -1,0 +1,8 @@
+/* A picture 1080 wide, margin 75. The large lines are set to the same width, 930. */
+@font-face{font-family:N;src:url(fonts/barlowc-600.woff2);font-display:block;font-weight:600}
+@font-face{font-family:N;src:url(fonts/barlowc-800.woff2);font-display:block;font-weight:800}
+*{box-sizing:border-box;margin:0;padding:0}
+body{position:relative;overflow:hidden;width:1080px}
+svg,img{display:block}
+h1,h2,p{text-box:trim-both cap alphabetic}
+.a{position:absolute}

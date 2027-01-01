@@ -124,20 +124,22 @@ On about half of those 20 pages we found no animation library in the code. What 
 
 [The page](examples/brand) uses no library. The skill brings six open-licence fonts, five ready scenes, and a list of 12 libraries with licence, size, and when not to use them: [premium.md](plugins/ui-check/skills/ui-check/references/premium.md).
 
-## Social posts: the idea first, then the sums
+## Take the AI look out of a post
 
-A tidy post is still nobody's post. So before it draws, `ui-check` names the picture everybody in the trade uses, and leaves it. Then it looks for one picture that carries the offer. Only after that come the grid, the sizes and the check.
+Three letter colours, a ribbon, a star, an icon before every line: that is what image tools make. `ui-check` takes it out and keeps your post: the same headline, photo, colours and facts.
 
-<img src="assets/posts-before-after.jpg" width="100%" alt="Three invented shops, two posts each. Above, tidy posts: a croissant on yellow, a bicycle under Flat tyre, a padlock under Locked out. Below, the same facts with an idea: a croissant as the moon over Still up? So are we, the word Psssssss getting smaller like a flat tyre, and a keyhole that shows the key lying inside on the table.">
+<img src="assets/post-repair-before-after.jpg" width="100%" alt="Three flyers for invented shops, before and after. Before: outlined letters in several colours, ribbons, starbursts, icons and sparkles. After: the same headlines Breakfast from 4 am, Flat tyre? and Locked out?, the same croissant, bicycle and padlock, the same colours, without the clutter.">
 
-[Five posts to open and measure](examples/posts), all for invented shops.
+We made the three old flyers ourselves, with the habits we counted on 24 real ones. [Open and measure them](examples/repair). Starting from nothing? Then the skill looks for an idea first: [five new posts](examples/posts).
 
 ```bash
-npx -y github:umairismail233/ui-ux-slop-check ui --post portrait --strict post.html
+npx -y github:umairismail233/ui-ux-slop-check ui --post portrait --before old-flyer.png new-flyer.html
 npx -y github:umairismail233/ui-ux-slop-check words post.txt
 ```
 
-The check finds crowding, small letters and uneven edges. It cannot tell whether an idea is good: that stays with you.
+`--before` says no when the repair became another post, or an empty one.
+
+**Tested against designers.** We held our numbers against the votes of ten designers on 643 AI-made pictures. They preferred the picture with more to see, and the emptier one in only 41 of 100 clear cases. Our old advice was wrong, so we changed it. No number reached more than 62%: the check finds faults, and whether a post is good stays with you. [All sources, what each one changed, and how to count it again](research/posts.md).
 
 ## The two skills
 

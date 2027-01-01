@@ -1,5 +1,7 @@
 # Social post
 
+For a **new** picture. One that exists and looks machine-made is repaired: [picture-slop.md](picture-slop.md).
+
 One picture, one idea, understood in two seconds on a phone. It is drawn as HTML, measured, and saved as PNG, so the words are always spelled right and the brand is exact. No API key is needed.
 
 The project's rules win: its look, its words, its list of things never to say.
@@ -49,7 +51,7 @@ For a series, make each kind once and keep it as the template.
 3. **Nothing by eye.** One unit, 12 columns, one ladder of sizes, photos as a simple share of the picture: [layout-math.md](layout-math.md), with CSS to start from. One thing is clearly the largest.
 4. One background, one accent colour, used on the thing to remember.
 5. On a 1080 px wide picture: heading 102 or 144 px, or each line fitted to the same width; text 36 or 51 px; nothing people must read under 32 px. At most 8 words in the heading and about 30 in all. Set a large heading tight, but no two letters may touch.
-6. One strong picture, a photo before a drawing, and one plain area for the words: in good posts a third to 60% of the picture is calm, and something worth looking at stands in it. Take small things out and make the large ones larger; do not leave holes. A post of words only needs a sentence people will repeat.
+6. One strong picture, a photo before a drawing, and one plain area for the words: in the good posts we measured a third to 60% of the picture is calm. That is the ground under the words, not a goal: between two posts designers mostly preferred the one with more to see. Take small things out and make the large ones larger; do not leave holes. A post of words only needs a sentence people will repeat.
 7. Never the habits of image tools ([picture-slop.md](picture-slop.md)): a headline in several colours, ribbons and badges around words, an icon before every line, "Great people • Great food".
 8. Never: a stock gradient with floating shapes, emoji as icons, fake likes or comments, a rival's logo, text over a busy photo without a calm ground under it, a face or photo you have no right to.
 
