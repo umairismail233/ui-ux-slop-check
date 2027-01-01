@@ -4,7 +4,8 @@
 
 A fourth product by the same agent. None of the five faults of 1.7.0 came back. What was left is a check now.
 
-- **ui-check 1.13.0**
+- **ui-check 1.13.1**
+  - A false alarm is gone: on a slow computer, text over a picture or gradient was sometimes measured in the middle of a change and called unreadable. A weak result is now confirmed on a second photograph.
   - New faults, also in `--strict`: a list of steps with one step, and a row of the table that is solved while "Nobody" still stands in it.
   - The ground and the button of a look of our starter base are still that look when only the font is another one.
   - `brand-board.mjs` refuses a name under a filled drawing when the headline says that this name has none. A drawing without its word stands in the middle of its box.

@@ -73,6 +73,9 @@
       <p>Coat <b data-then="Marked|Texted">Seven days</b></p>
       <table style="width:100%"><tr><td>Leo</td><td>Saturday</td><td data-then="Emailed|Yes">No</td></tr></table>
       <h2 style="text-wrap:balance;max-width:15em;font-size:32px"><span style="display:inline-block">The rail is full.</span> <span style="display:inline-block">The blue dress has waited seven days.</span></h2>
+      <!-- must stay quiet: a picture that changes a moment after the scroll, as on a slow computer -->
+      <div style="background: #14202b; border-radius: 12px"><p class="late" style="background: linear-gradient(#ffffff, #f3f5f7); padding: 16px; border-radius: 12px">Dark words on a light ground, a moment later</p></div>
+      <script>{ const late = document.querySelector('.late'); let wait; addEventListener('scroll', () => { late.style.opacity = 0; clearTimeout(wait); wait = setTimeout(() => (late.style.opacity = 1), 250); }, { passive: true }); }</script>
     </main>
   <p style="width:150px;overflow-wrap:anywhere">Write to a.very.long.address@example-company.example or read example.org/a/long/way</p></body>
 </html>

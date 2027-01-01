@@ -451,9 +451,18 @@ async function check(browser, { url, width, canvas, device }) {
           const open = [...document.images].filter((m) => { const b = m.getBoundingClientRect(); return !m.complete && b.bottom > 0 && b.top < innerHeight; });
           await Promise.race([Promise.allSettled(open.map((m) => m.decode())), new Promise((r) => setTimeout(r, 1500))]); return true; })()`);
         if (!moved) break;
-        const { data } = await cdp('Page.captureScreenshot', { format: 'png' });
-        for (const t of await run(`(${inPixels})(${JSON.stringify(data)})`)) {
-          if (t.weakest >= t.need - 0.05) continue;
+        const weak = (t) => t.weakest < t.need - 0.05;
+        const read = async () => run(`(${inPixels})(${JSON.stringify((await cdp('Page.captureScreenshot', { format: 'png' })).data)})`);
+        await run('void (window.__uiBefore = [...window.__uiOver])');
+        let seen = await read();
+        // A page may answer the scroll late, on a slow computer above all. A fault is still there on a second photograph; a passing moment is not.
+        if (seen.some(weak)) {
+          await sleep(600);
+          await run('void (window.__uiOver = window.__uiBefore)');
+          seen = await read();
+        }
+        for (const t of seen) {
+          if (!weak(t)) continue;
           const level = t.moving || t.weakest > t.need - 0.4 ? 'look' : 'fix';
           let item = findings.find((f) => f.level === level && f.message === HARD);
           if (!item) findings.push((item = { level, check: 'contrast', message: HARD, count: 0, where: [], rows: [] }));
