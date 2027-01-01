@@ -19,6 +19,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { borrowed } from './brand.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -68,6 +69,8 @@ for (const [i, d] of list.entries()) {
   for (const k of ['ground', 'ink', 'brand', 'on', 'second']) if (d[k] && !/^#[0-9a-f]{6}$/i.test(d[k])) wrong.push(`${who}: "${k}" has to look like #1a2b3c.`);
   if (!FONTS[d.font]) wrong.push(`${who}: the font has to be one of ${Object.keys(FONTS).join(', ')}.`);
   for (const k of ['mark', 'unit', 'empty']) if (/<(script|image|foreignObject)|\bon\w+=|href=|url\((?!#)/i.test(d[k] ?? '')) wrong.push(`${who}: "${k}" may hold only shapes and text.`);
+  const worn = borrowed(d.ground?.toLowerCase(), [d.brand?.toLowerCase()], d.font);
+  if (worn) wrong.push(`${who}: this is the look "${worn}" of our starter base (its ground, or its button with its headline font). Many pages have it. Choose colours that come from the idea.`);
   if (wrong.length) continue;
   for (const [a, b, say] of [['ink', 'ground', 'the words on the ground'], ['on', 'brand', 'the words on the button']]) {
     const c = contrast(d[a], d[b]);

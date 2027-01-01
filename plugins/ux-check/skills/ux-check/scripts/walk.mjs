@@ -164,7 +164,8 @@ const EMPTY = new Set('a an and are at be for from get go here how in is it its 
 const words = (text) => (text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).filter((w) => !EMPTY.has(w)).map((w) => w.slice(0, 5));
 const short = (url) => decodeURIComponent(new URL(url).pathname);
 // A server shows a folder's index.html; a browser opening the folder itself would show a list of the files on the disk.
-const clean = (url) => (url.startsWith('file:') ? url.replace(/\/$/, '/index.html') : url.replace(/\/index\.html$/, '/'));
+// The browser writes a Windows drive as D:, a terminal often as d:. Without one spelling every link looks like another disk.
+const clean = (url) => (url.startsWith('file:') ? url.replace(/\/$/, '/index.html').replace(/^file:\/\/\/[a-z]:/, (drive) => `file:///${drive.at(-2).toUpperCase()}:`) : url.replace(/\/index\.html$/, '/'));
 const hashOf = (link) => (link.hash?.length > 1 ? decodeURIComponent(link.hash) : '');
 /** The first lines a visitor reads after pressing the link: at its #place, or at the top of the page. */
 const landing = (page, hash) => {
@@ -215,6 +216,9 @@ function wording(p, main) {
   });
   const twice = [...new Set([...again, ...echo])];
   if (twice.length > 1) several('said twice', twice, 'the same thing as a line or heading above, in other words');
+  // A short heading promises something below it; a whole sentence says it by itself. One such line may be a style; two are a page whose text was taken out.
+  const bare = main.filter((l, i) => /^h[2-4]$/.test(l.kind) && l.alone && l.text.split(' ').length < 8 && (!main[i + 1] || (/^h[1-6]$/.test(main[i + 1].kind) && main[i + 1].kind <= l.kind)));
+  if (bare.length > 1) several('bare heading', bare, 'nothing stands under it');
   several('vague button', main.filter((l) => (l.kind === 'button' || l.links.length === 1) && VAGUE.test(l.text)), 'does not say what happens next');
   const long = main.filter((l) => l.kind !== 'picture').flatMap((l) => l.text.split(/(?<=[.!?])\s+/)).filter((s) => s.split(/\s+/).length > 32);
   if (long.length) found.push(['long sentence', `${p.path}: ${long.length} of more than 32 words, first "${long[0].slice(0, 70)}…"`]);
@@ -439,7 +443,8 @@ const RECIPES = {
   'typed by hand': 'Give the field the autocomplete that stands beside it.',
   'says who': 'Put the source beside the claim, or take the claim out. Never write a number that the author did not give you.',
   'talks itself down': 'Take this line out. It was a note for you, not for the reader. Claim nothing in its place.',
-  'said twice': 'Take the line out, or put a new fact from the author in its place. When a section is then empty, take out the section.',
+  'said twice': 'Take the line out, or put a new fact from the author in its place. A heading that has nothing under it then goes out too, and so does an empty section.',
+  'bare heading': 'Put one true sentence from the facts of the author under it, one that the heading does not say yet. No such fact? Then take the heading out. Two bare headings that tell one story become one sentence.',
   pressure: 'Take the hurry out. Keep it only when the author confirms that it is true.',
   'fits any company': 'Write the line again: what does this product do for this reader on an ordinary day? Use facts from the project only.',
   'vague button': 'Name on the button what happens next, such as "See the prices".',
@@ -479,10 +484,12 @@ try {
     }));
     // Links to a folder, to the folder above and to the disk itself: only the two pages of this site may be opened.
     mkdirSync(join(folder, 'local'), { recursive: true });
-    const local = await walk(browser, pathToFileURL(join(HERE, 'fixtures/local/index.html')).href, join(folder, 'local'), '');
+    // On Windows with a small drive letter, as many terminals give it.
+    const address = pathToFileURL(join(HERE, 'fixtures/local/index.html')).href.replace(/^file:\/\/\/[A-Z]:/, (drive) => drive.toLowerCase());
+    const local = await walk(browser, address, join(folder, 'local'), '');
     const strays = local.list.length !== 2 || local.failed.length > 0;
     console.log(`local files: ${strays ? `opened ${[...local.list.map((p) => p.path), ...local.failed.map((f) => f.url)].join(', ')}` : 'stayed in their folder'}`);
-    const wanted = ['dead end', 'first screen', 'headline', 'pointing word', 'promise', 'missing place', 'one name, two places', 'unfinished', 'fits any company', 'says who', 'pressure', 'vague button', 'long sentence', 'about whom', 'letters', 'many choices', 'one place, many names', 'wall of text', 'talks itself down', 'said twice', 'small phone', 'wrong keyboard', 'typed by hand'];
+    const wanted = ['dead end', 'first screen', 'headline', 'pointing word', 'promise', 'missing place', 'one name, two places', 'unfinished', 'fits any company', 'says who', 'pressure', 'vague button', 'long sentence', 'about whom', 'letters', 'many choices', 'one place, many names', 'wall of text', 'talks itself down', 'said twice', 'bare heading', 'small phone', 'wrong keyboard', 'typed by hand'];
     const got = new Set(poor.notes.map(([kind]) => kind));
     const missed = wanted.filter((w) => !got.has(w));
     const all = fine.list.flatMap((p) => p.lines.map((l) => l.text)).join('\n');

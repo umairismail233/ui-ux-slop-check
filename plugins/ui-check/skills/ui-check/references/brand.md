@@ -42,7 +42,8 @@ From each idea come four things that belong together:
 | **typeface** | a headline face whose voice fits | the name set in it does not look like the default |
 | **colour** | one ground that is owned, one ink, one loud colour, one quiet helper | about 6 parts ground, 2 ink, 1 loud, the rest almost nothing |
 
-- A look of the starter base is a start, not a brand: its large plane has to change to the ground of the direction. A small mark on the old colours is not a brand, and the gate says so.
+- A look of the starter base is a start, not a brand: its large plane has to change to the ground of the direction. A small mark on the old colours is not a brand, and the gate says so. The same goes for its button colour together with its headline font, and for its colours under a new name. The sample picture refuses them.
+- Mark and unit are **one** shape. Put them side by side: a pedal in the header and a wheel on the page are two ideas.
 - One ground colour used boldly is remembered. Five equal colours are not.
 - Look at the closest competitors first. If they are all blue, blue is not yours.
 - The first idea is everybody's idea: a bulb for ideas, a rocket for speed, a spark for AI, a globe, a speech bubble, a letter in a circle. Leave it.
@@ -74,6 +75,7 @@ The script prints the message: what is missing, what A, B and C are in one line 
 ## 5. Put it everywhere, the same day
 
 1. The mark in the header (linked to the start, with the name beside it), as `icon.svg` in the tab, 180 px for the phone's home screen, and in the picture for sharing (1200 x 630, [social-post.md](social-post.md); give its full address with https in `og:image`).
-2. The colours by job and the typeface as variables ([follow-theme.md](follow-theme.md)). The unit where the page tells its story: one place, large.
+2. The colours by job and the typeface as variables ([follow-theme.md](follow-theme.md)). The unit beside the words it belongs to, never alone in a section of its own: a poster between two sections says nothing. On the starter base it stands in the steps, empty over the problem and filled over the answer: `<li><svg class="unit" viewBox="0 0 200 140" width="200" height="140" aria-hidden="true">…</svg><h3>…</h3></li>`.
 3. `## Brand` in `DESIGN.md`: the idea in one sentence, the mark and the space around it, the unit, the four colours with their shares, the typeface, and what never to do.
-4. Run the gate again. It has to say YES. Then the usual check, `--strict` or `--devices`.
+4. Pictures for the user come from the check (`measure.mjs <page>`), not from a screenshot of your own: that one often catches a page in the middle of its movement, half faded, with a word that has changed and a colour that has not.
+5. Run the gate again. It has to say YES. Then the usual check, `--strict` or `--devices`.

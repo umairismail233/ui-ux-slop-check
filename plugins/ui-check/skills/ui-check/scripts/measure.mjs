@@ -23,7 +23,7 @@
 //   .ui-check.json in the current folder sets the project's own rules:
 //     { "scale": [4, 8, 12, 16, 24], "minText": 12, "minTap": 24, "ignore": [".chart"] }
 // Exit code: 0 nothing to fix, 1 something to fix, 2 a page could not be checked.
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -488,7 +488,7 @@ for (const job of jobs) job.place ??= `${job.width}px`;
 if (selfTest)
   for (const file of ['post-bad.html', 'post-good.html'])
     jobs.push({ url: pathToFileURL(join(HERE, 'fixtures', file)).href, width: 1080, canvas: asCanvas('portrait', '.page') });
-if (selfTest) jobs.push({ url: pathToFileURL(join(HERE, 'fixtures/brand.html')).href, width: 1366 });
+if (selfTest) for (const file of ['brand.html', 'brand-look.html']) jobs.push({ url: pathToFileURL(join(HERE, 'fixtures', file)).href, width: 1366 });
 const queue = [...jobs];
 const until = Date.now() + DEADLINE;
 try {
@@ -537,7 +537,17 @@ if (selfTest && browser) {
   // The same good signs on a look of our own base, unchanged: not a brand yet.
   const worn = results.find((r) => r.url.endsWith('/brand.html') && r.signs)?.signs;
   expected.push('brand: our own look');
-  if (!worn || judge({ ...worn, base: { look: 'sky', stage: '#b9dcff' } }).answer !== 'PARTLY') missed.push('brand: our own look');
+  if (!worn || judge({ ...worn, base: { stage: '#b9dcff' } }).answer !== 'PARTLY') missed.push('brand: our own look');
+  // The mark stands beside the name, without a link and without a class.
+  expected.push('brand: a mark beside the name');
+  if (!results.find((r) => r.url.endsWith('/brand-look.html') && r.signs)?.signs.mark) missed.push('brand: a mark beside the name');
+  // The same look under another name, read from a real page.
+  expected.push('brand: our own look, renamed');
+  const renamed = results.find((r) => r.url.endsWith('/brand-look.html') && r.signs)?.signs;
+  if (!renamed || judge(renamed).answer !== 'PARTLY') missed.push('brand: our own look, renamed');
+  expected.push('brand board: our own look');
+  const board = spawnSync(process.execPath, [join(HERE, 'brand-board.mjs'), join(HERE, 'fixtures/brief-look.json')], { encoding: 'utf8' });
+  if (board.status !== 1 || !board.stderr.includes('direction A: this is the look "sky"') || !board.stderr.includes('direction B: this is the look "leaf"') || board.stderr.includes('direction C')) missed.push('brand board: our own look');
   const broken = results.filter((r) => r.error);
   // Every kind of fault that can be reported needs its order for --strict.
   for (const c of new Set(results.flatMap((r) => r.findings).filter((f) => f.level === 'fix' || GATE.has(f.check)).map((f) => f.check))) if (!RECIPES[c]) missed.push(`an order for "${c}"`);

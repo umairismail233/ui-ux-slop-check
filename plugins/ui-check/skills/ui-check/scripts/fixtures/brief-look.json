@@ -1,0 +1,50 @@
+{
+  "page": "brand.html",
+  "name": "x",
+  "headline": "x",
+  "button": "x",
+  "directions": [
+    {
+      "title": "a",
+      "why": "x",
+      "ground": "#b9dcff",
+      "ink": "#0b2545",
+      "brand": "#0b2545",
+      "on": "#b9dcff",
+      "second": "#808080",
+      "font": "Gabarito",
+      "mark": "<svg/>",
+      "unit": "<svg><circle r='1'/></svg>",
+      "empty": "<svg/>",
+      "post": "x"
+    },
+    {
+      "title": "b",
+      "why": "x",
+      "ground": "#123524",
+      "ink": "#f4fff8",
+      "brand": "#d6f58a",
+      "on": "#12301f",
+      "second": "#808080",
+      "font": "Fraunces",
+      "mark": "<svg/>",
+      "unit": "<svg><circle r='2'/></svg>",
+      "empty": "<svg/>",
+      "post": "x"
+    },
+    {
+      "title": "c",
+      "why": "x",
+      "ground": "#fff3d6",
+      "ink": "#2b1a05",
+      "brand": "#2b1a05",
+      "on": "#fff3d6",
+      "second": "#808080",
+      "font": "Figtree",
+      "mark": "<svg/>",
+      "unit": "<svg><circle r='3'/></svg>",
+      "empty": "<svg/>",
+      "post": "x"
+    }
+  ]
+}

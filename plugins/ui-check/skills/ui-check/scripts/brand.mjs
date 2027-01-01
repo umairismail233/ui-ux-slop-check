@@ -9,6 +9,10 @@ const STOCK_ICONS = /(^|\/)(vite|react|next|vercel|astro|svelte|nuxt)\.svg$|^dat
 
 // The large plane of each look in assets/starter/starter.css. A page that still has it wears our clothes, not its own.
 const LOOKS = { sun: '#ffcf33', leaf: '#0f4a35', sky: '#b9dcff', coral: '#ff9a7b', night: '#15171e' };
+// The button and the headline face of each look. Together on another ground they are still our clothes. (sun: black and a grotesque, which anyone may have)
+const PAIRS = { leaf: ['#d6f58a', 'Fraunces'], sky: ['#0b2545', 'Schibsted Grotesk'], coral: ['#2b0f08', 'Gabarito'], night: ['#ffd54a', 'Funnel Display'] };
+/** Which look of the starter base these colours and this font come from, or ''. By the values: a new name does not make them new. */
+export const borrowed = (ground, colours, font) => Object.keys(LOOKS).find((k) => LOOKS[k] === ground || (PAIRS[k] && colours.includes(PAIRS[k][0]) && font === PAIRS[k][1])) ?? '';
 
 /** What the project itself says: a person has already answered. */
 export function said(config) {
@@ -22,13 +26,13 @@ export function judge(s) {
   const used = s.colours.filter((c) => c.colour !== '#0000ee'); // the browser's own link colour is nobody's choice
   const own = used[0] && !STOCK_COLOURS.has(used[0].colour) ? used[0] : null;
   const stock = s.colours.find((c) => STOCK_COLOURS.has(c.colour));
-  const look = s.base && LOOKS[s.base.look] === s.base.stage ? s.base.look : '';
+  const look = s.base ? borrowed(s.base.stage, s.colours.map((c) => c.colour), s.font) : '';
   const font = s.fontLoaded && !STOCK_FONTS.test(s.font);
   const icon = !!s.icon && !STOCK_ICONS.test(s.icon);
   const signs = [
     ['logo', !!s.mark, s.mark ? 'there is a drawn one' : s.name ? `none found; "${s.name}" stands there as plain text` : 'none found'],
     ['typeface', !!font, font ? s.font : `${s.font || 'none'}: ${STOCK_FONTS.test(s.font) ? 'the default of most pages' : 'named, but it did not load'}`],
-    ['colour', !!own && !look, look ? `the look "${look}" of the starter base, unchanged` : own ? `${own.colour} in ${own.jobs} place${own.jobs === 1 ? '' : 's'}` : stock ? `${stock.colour}: the colour a toolkit starts with` : 'black, white and grey only'],
+    ['colour', !!own && !look, look ? `the look "${look}" of the starter base` : own ? `${own.colour} in ${own.jobs} place${own.jobs === 1 ? '' : 's'}` : stock ? `${stock.colour}: the colour a toolkit starts with` : 'black, white and grey only'],
     ['icon in the tab', icon, icon ? 'yes' : s.icon ? 'the one of the toolkit' : 'none'],
     ['picture when shared', !!s.share, s.share ? 'yes' : 'none'],
   ];

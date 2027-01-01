@@ -2,18 +2,23 @@
    Every scene can be read without its script, stands still for people who ask for less movement, and moves only
    transform, opacity and clip-path. */
 
-/* 1. arrive: the first screen comes in once, line after line. No script. Put it on .stack */
+/* 1. arrive: the first screen comes in once, line after line. No script. Put it on .stack
+      It moves and does not fade: a screenshot taken too early still shows every word. */
 @media (prefers-reduced-motion: no-preference) {
   .arrive > * { animation: arrive 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
   .arrive > :nth-child(2) { animation-delay: 0.08s; }
   .arrive > :nth-child(3) { animation-delay: 0.16s; }
   .arrive > :nth-child(n + 4) { animation-delay: 0.24s; }
-  @keyframes arrive { from { opacity: 0.2; transform: translateY(24px); } }
+  @keyframes arrive { from { transform: translateY(24px); } }
 }
 
 /* 2. moment: the marked place in the picture is solved while you watch, once.
-      <td class="mark" data-then="Asking|Priya">Empty</td>   the last word is the end state */
-.board td { transition: background-color 0.5s, border-color 0.5s, color 0.5s, box-shadow 0.5s; }
+      <td class="mark" data-then="Asking|Priya">Empty</td>   the last word is the end state.
+      Word and colour change together, never a solved word in the colour of the fault. */
+@media (prefers-reduced-motion: no-preference) {
+  .board td.lit { animation: lit 0.4s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  @keyframes lit { from { transform: scale(0.92); } }
+}
 
 /* 3. story: words pass on the left, one picture stays on the right and changes with them. On a phone, each picture stands under its words.
       <ol class="story" style="--beats: 3"> <li><div class="say"><h2>..</h2></div><div class="shot"><div class="near">picture</div></div></li> .. </ol>
@@ -53,4 +58,4 @@
 .compare input { width: 100%; min-height: 44px; margin-top: var(--s1); accent-color: var(--brand); }
 html:not(.js) .compare input { display: none; }
 
-@media (prefers-reduced-motion: reduce) { .story .shot, .story .near, .board td { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .story .shot, .story .near { transition: none !important; } }

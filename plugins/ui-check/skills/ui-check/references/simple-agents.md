@@ -72,6 +72,7 @@ One agent of this kind, one invented product, four pages.
 | "Build it again with the skills until both gates pass" | Both passed. 4 of 365 lines were different. | More faults stop the gate; the base goes into the first message |
 | "Build it from zero, from the starter base, only with these facts" | A new page, clean, nothing invented, and dull. "No customers yet" from the brief stood on the page. | The base has five looks and a picture; the gate stops lines that talk the product down or say a thing twice; "know, but do not say" |
 | Message 1 as it stands above, with look, headline and picture given | Both passed. True words, a page with character, nothing to repair. | nothing |
+| Three brands for that page, one page each | Both passed on all three pages (rebuilt from their pictures). Two of the three wore colours of our own base, the brand shape stood alone like a poster, and headings had lost the text under them. | The gate knows our looks by their values; a heading with nothing under it is a fault; a message that says where each part of the brand goes |
 
 **An agent of this kind does what the gate asks and shows what the base shows, and nothing more.** So the look has to be in the base.
 
@@ -81,6 +82,18 @@ One agent of this kind, one invented product, four pages.
 Run <the ui command> --brand <page>. If it says YES, answer "brand: yes" and stop.
 Otherwise read references/brand.md, write brief.json with three directions and your pick, and run scripts/brand-board.mjs brief.json.
 Your answer must be the picture and the message the script prints between the two lines of ---. Change nothing on the page.
+```
+
+The user has chosen? Then this, with the letter put in:
+
+```text
+Put direction [A, B or C] from brief.json on <page>.
+1. ground is --stage, ink is --stage-ink, brand is --call and --brand, on is --on-call and --on-brand, second is --tint, font is --voice.
+2. mark: in the header beside the name, 32 px, and the same drawing as icon.svg.
+3. The drawings go into the list .steps, one over each heading, class "unit": "empty" first, "unit" last. Not in a section of their own.
+4. Every heading keeps a sentence or a drawing. No new facts.
+Then run <the ui command> --brand <page>, <the ui command> --strict <page> and <the ux command> --strict <page>.
+Your answer must be the three outputs, copied in full, and the pictures of <the ui command> <page>. Take no screenshot yourself.
 ```
 
 ## 2. The base

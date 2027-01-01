@@ -30,11 +30,16 @@ async () => {
     }
   };
   const near = (el) => isLogo(el) || (el.parentElement && isLogo(el.parentElement)) || (el.closest('a') && isLogo(el.closest('a')));
+  // A drawing in one piece with the name that also stands in the title.
+  const besideName = (el) => {
+    const beside = el.parentElement?.textContent.trim().toLowerCase() ?? '';
+    return beside.length > 1 && beside.length < 30 && document.title.toLowerCase().split(/\s*[:|,–—·-]\s+/).includes(beside);
+  };
   const drawn = head.filter((el) => {
     const b = box(el);
     if (b.width < 12 || b.height < 12 || b.width > 420) return false;
     const art = el.matches('svg,img,picture,canvas') || /url\(/.test(css(el).backgroundImage) || /url\(/.test(css(el).maskImage ?? '');
-    return art && !el.closest('button') && (near(el) || home(el));
+    return art && !el.closest('button') && (near(el) || home(el) || besideName(el));
   });
   const name = head.find((el) => !el.children.length && el.textContent.trim().length > 1 && el.textContent.trim().length < 30 && box(el).left < innerWidth * 0.5);
 
@@ -72,7 +77,7 @@ async () => {
   // Drawings and pictures of the page's own, larger than an icon.
   const pictures = all.filter((el) => el.matches('img,video,svg,canvas') && box(el).width > 160 && box(el).height > 100).length;
   // The large plane of our own starter base, as it comes out of the box: many pages have it.
-  const base = [...document.querySelectorAll('[data-look]')].map((el) => ({ look: el.dataset.look, stage: css(el).getPropertyValue('--stage').trim().toLowerCase() }))[0] ?? null;
+  const base = [...document.querySelectorAll('[data-look],.stage')].map((el) => css(el).getPropertyValue('--stage').trim()).filter(Boolean).map((stage) => ({ stage: hex(rgb(stage)) }))[0] ?? null;
   return {
     base,
     title: document.title,

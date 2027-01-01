@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.5.0 (2027-01-01)
+
+An agent made three brands for one page. We rebuilt the pages from its pictures, and all three passed our checks, with faults a person sees at once.
+
+- **ui-check 1.10.0**
+  - The brand gate knows the looks of the starter base by their colours and fonts, also under another name. `brand-board.mjs` refuses them as a new direction.
+  - It finds a mark that stands beside the name without a link.
+  - The starter base: every moment of its movement can be read, so an early screenshot is not half faded any more. The steps stand in the middle, under a line that shows on white, with a place for the shape of the brand.
+  - A ready message for putting the chosen direction on the page.
+- **ux-check 2.6.0**
+  - New fault, also in `--strict`: headings with nothing under them.
+  - On Windows, a local site opened with a small drive letter (`d:`) was read only up to its first page. Now all pages are read.
+
 ## 1.4.2 (2027-01-01)
 
 An agent put a small logo on our starter base, left the rest as it was, and both checks passed.

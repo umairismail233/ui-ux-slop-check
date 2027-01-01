@@ -37,6 +37,19 @@
       return { out: '?' };
     }
   };
+  /** What stands with a heading: the largest box that holds no other heading, or else what lies between it and the next heading, and the one thing above it. */
+  const SHOWN = 'img,svg,video,canvas,iframe,table,form,input';
+  const HEADS = 'h1,h2,h3,h4,h5,h6';
+  const besides = (el) => {
+    let own = el;
+    while (own.parentElement && own.parentElement !== document.body && own.parentElement.querySelectorAll(HEADS).length === 1) own = own.parentElement;
+    if (own !== el) return [own];
+    const list = [el];
+    for (let e = el.nextElementSibling; e && !e.matches(HEADS) && !e.querySelector(HEADS); e = e.nextElementSibling) list.push(e);
+    const above = el.previousElementSibling;
+    if (above && !above.matches(HEADS) && !above.querySelector(HEADS)) list.push(above);
+    return list;
+  };
   const blocks = new Map();
   const add = (el, kind, text, link) => {
     let b = blocks.get(el);
@@ -71,6 +84,9 @@
     const text = line(parts.join(' '));
     if (!text) continue;
     for (let e = el; e; e = e.parentElement) if (e.id && !(e.id in places)) places[e.id] = lines.length;
+    // A heading that opens something, stands with a picture, or is the label right above a larger heading, says enough by itself.
+    const next = el.nextElementSibling;
+    if (/^h[1-6]$/.test(b.kind)) b.alone = !el.querySelector('a,button,[aria-expanded]') && !el.closest('a,button,summary,[aria-expanded]') && !(next?.matches(HEADS) && next.tagName < el.tagName) && !besides(el).some((e) => e.matches(SHOWN) || e.querySelector(SHOWN));
     lines.push({ ...b, text, screen: Math.floor(b.y / innerHeight) + 1 });
   }
   return {
