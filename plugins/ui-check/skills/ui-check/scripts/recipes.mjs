@@ -22,6 +22,7 @@ export const RECIPES = {
   'table columns': 'Take the long note out of the cell and put it under the table, word for word. Then set table-layout: fixed on the table, so that the columns are equal.',
   'text size': 'Set the text to 14px or more; running text to 16px.',
   'text sizes': 'Choose a few sizes for the whole page, for example 14, 16, 18, 24, 32, 48px, and change every other size to the nearest one of them.',
+  'drawing and words': 'Change the places of the two drawings: the empty one over the heading that says something is missing, the filled one over the heading that says it is solved.',
   'last line': 'Add text-wrap: balance to headings and to centred text.',
   fonts: 'Use one font family that is really loaded; for button, input, select, textarea set font: inherit; line-height 1.5 and max-width: 65ch for running text.',
   pictures: 'Add width, height and alt. Keep the shape with object-fit: cover. Use alt="" only when the picture says nothing.',

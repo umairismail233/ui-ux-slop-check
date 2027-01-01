@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.6.0 (2027-01-01)
+
+An agent got only the facts of an invented product and made the page and the brand alone. Every check passed, and still an empty pot stood over "A neighbour takes a day" and a full one over "A day is left empty". Our own message had told it to.
+
+- **ui-check 1.11.0**
+  - New fault, also in `--strict`: a drawing that says the opposite of its heading.
+  - `brand-board.mjs` makes a folder for each direction with everything ready for the page: colours, icon, logo and both drawings. Nobody has to carry colours over by hand.
+  - It measures the drawings. An "empty" of another shape and a word that touches the drawing are refused, and a logo that fills only a part of its box is cut to size.
+  - Colours close to a look of the starter base, with the same headline font, are no longer a brand.
+
 ## 1.5.1 (2027-01-01)
 
 - **ui-check 1.10.1:** `--strict` looked for the logo after it had scrolled down for the pictures, did not find it, and said "BRAND: PARTLY" for a page that `--brand` called YES. Now both give the same answer.

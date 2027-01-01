@@ -15,7 +15,7 @@
 //       "pick": "A", "because": "one reason about their customers" }     what you would take; goes into the message to the user
 //     In the drawings: var(--ground) var(--ink) var(--brand) var(--on) var(--second).
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -49,7 +49,7 @@ const colour = (hex) => {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
   const [max, min] = [Math.max(r, g, b), Math.min(r, g, b)];
   const l = (max + min) / 510;
-  if (max - min < 24 || max < 40) return l < 0.2 ? 'black' : l > 0.88 ? 'white' : 'grey';
+  if (max - min < (l > 0.8 ? 14 : 24) || max < 40) return l < 0.2 ? 'black' : l > 0.88 ? 'white' : 'grey';
   const h = (60 * (max === r ? (g - b) / (max - min) : max === g ? 2 + (b - r) / (max - min) : 4 + (r - g) / (max - min)) + 360) % 360;
   if ((h < 15 || h >= 320) && l > 0.7) return 'pink';
   const name = [[15, 'red'], [40, 'orange'], [68, 'yellow'], [165, 'green'], [195, 'turquoise'], [255, 'blue'], [290, 'purple'], [345, 'pink'], [361, 'red']].find(([end]) => h < end)[1];
@@ -70,7 +70,7 @@ for (const [i, d] of list.entries()) {
   if (!FONTS[d.font]) wrong.push(`${who}: the font has to be one of ${Object.keys(FONTS).join(', ')}.`);
   for (const k of ['mark', 'unit', 'empty']) if (/<(script|image|foreignObject)|\bon\w+=|href=|url\((?!#)/i.test(d[k] ?? '')) wrong.push(`${who}: "${k}" may hold only shapes and text.`);
   const worn = borrowed(d.ground?.toLowerCase(), [d.brand?.toLowerCase()], d.font);
-  if (worn) wrong.push(`${who}: this is the look "${worn}" of our starter base (its ground, or its button with its headline font). Many pages have it. Choose colours that come from the idea.`);
+  if (worn) wrong.push(`${who}: this is the look "${worn}" of our starter base (its ground, or a ground or button like it with the same headline font). Many pages have it. Choose colours that come from the idea.`);
   if (wrong.length) continue;
   for (const [a, b, say] of [['ink', 'ground', 'the words on the ground'], ['on', 'brand', 'the words on the button']]) {
     const c = contrast(d[a], d[b]);
@@ -100,6 +100,56 @@ if (today.signs.mark && new Set(list.map((d) => d.mark.replace(/\s/g, ''))).size
 const same = (t) => t.toLowerCase().replace(/\s+/g, ' ').trim();
 const whole = same(`${today.signs.title} ${today.signs.text}`);
 for (const k of ['name', 'headline', 'button']) if (!whole.includes(same(brief[k]))) stop([`"${brief[k]}" does not stand on the page. Take the ${k} from the page, word for word.`]);
+
+/** How large each drawing really is. A browser measures it: the numbers in a path do not say it. */
+function sizes() {
+  const file = join(out, 'sizes.html');
+  const item = (svg, i, k) => `<div data-k="${i} ${k}" style="width:640px;${['ground', 'ink', 'brand', 'on', 'second'].map((c) => `--${c}:${list[i][c]}`).join(';')}">${svg.replaceAll('{word}', 'Maya')}</div>`;
+  writeFileSync(file, `<!doctype html><html lang="en"><meta charset="utf-8"><title>sizes</title><style>svg{display:block;width:640px;height:auto;overflow:visible}</style><body style="font-family:Arial">${list.map((d, i) => ['mark', 'unit', 'empty'].map((k) => item(d[k], i, k)).join('')).join('')}<pre></pre><script>
+const seen = (e) => { const s = getComputedStyle(e); return e.getBBox && !e.closest('defs,clipPath,mask,symbol') && (s.fill !== 'none' || s.stroke !== 'none'); };
+document.querySelector('pre').textContent = JSON.stringify([...document.querySelectorAll('[data-k]')].map((box) => {
+  const svg = box.querySelector('svg'); const o = svg.getBoundingClientRect(); const v = svg.viewBox.baseVal; const f = v.width / o.width;
+  const at = (e) => { const b = e.getBoundingClientRect(); return [(b.left - o.left) * f + v.x, (b.top - o.top) * f + v.y, (b.right - o.left) * f + v.x, (b.bottom - o.top) * f + v.y]; };
+  const shapes = [...svg.querySelectorAll('path,rect,circle,ellipse,polygon,polyline,line')].filter(seen).map(at);
+  const texts = [...svg.querySelectorAll('text')].map(at).map(([l, t, r, b]) => [l, t + (b - t) * 0.22, r, b - (b - t) * 0.2]);
+  return { k: box.dataset.k, view: [v.x, v.y, v.width, v.height], shapes, texts };
+}));
+</script></body></html>`);
+  const [{ signs }] = measure('--brand', '--shots', '0', file);
+  rmSync(file, { force: true });
+  return Object.fromEntries(JSON.parse(signs.text.trim().slice(signs.text.trim().indexOf('[{'))).map((s) => [s.k, s]));
+}
+const around = (boxes) => [Math.min(...boxes.map((b) => b[0])), Math.min(...boxes.map((b) => b[1])), Math.max(...boxes.map((b) => b[2])), Math.max(...boxes.map((b) => b[3]))];
+const drawnAs = sizes();
+for (const [i, d] of list.entries()) {
+  const who = `direction ${'ABC'[i]}`;
+  const [mark, unit, empty] = ['mark', 'unit', 'empty'].map((k) => drawnAs[`${i} ${k}`]);
+  // A mark that fills half of its box comes out half as large in the header. Cut the empty rim away.
+  const all = [...mark.shapes, ...mark.texts];
+  if (all.length) {
+    const [l, t, r, b] = around(all);
+    const side = Math.max(r - l, b - t) * 1.06;
+    if (Math.max(r - l, b - t) < mark.view[2] * 0.85 || Math.abs((l + r) / 2 - mark.view[0] - mark.view[2] / 2) > mark.view[2] * 0.04)
+      d.mark = d.mark.replace(/viewBox=(['"]).*?\1/, `viewBox='${[(l + r - side) / 2, (t + b - side) / 2, side, side].map((n) => +n.toFixed(2)).join(' ')}'`);
+  }
+  // On the page both drawings stand in the middle of their box, at the same height.
+  if (unit.shapes.length) {
+    const [l, t, r, b] = around([...unit.shapes, ...(d.words?.[0] ? unit.texts : [])]);
+    const [, , w, h] = unit.view;
+    d.middle = [(l + r - w) / 2, (t + b - h) / 2, w, h].map((n) => +n.toFixed(2)).join(' ');
+  }
+  if (unit.shapes.length && empty.shapes.length) {
+    const [u, e] = [unit, empty].map((x) => around(x.shapes)).map(([l, t, r, b]) => [r - l, b - t]);
+    if (u.some((n, j) => Math.abs(n - e[j]) > n * 0.2)) wrong.push(`${who}: "empty" is another shape than "unit" (${e.map(Math.round).join(' x ')} and ${u.map(Math.round).join(' x ')}). Draw every part of "unit" again in "empty", as an outline: nobody sees that something is missing when the shape is another one.`);
+  }
+  for (const t of unit.texts)
+    for (const s of unit.shapes) {
+      const inside = t[0] >= s[0] && t[2] <= s[2] && t[1] >= s[1] && t[3] <= s[3];
+      const apart = Math.max(s[0] - t[2], t[0] - s[2], s[1] - t[3], t[1] - s[3]);
+      if (!inside && apart < 4) { wrong.push(`${who}: the word in "unit" touches the drawing. Move it at least 4 units away, or put it inside a shape.`); break; }
+    }
+}
+if (wrong.length) stop(wrong);
 
 const font = (f) => `data:font/woff2;base64,${readFileSync(join(HERE, `../assets/starter/fonts/${FONTS[f][0]}.woff2`)).toString('base64')}`;
 const row = (d, i) => {
@@ -145,6 +195,41 @@ const probe = measure('--shots', '0', '--post', '1800x1800', file); // opens it 
 const bad = (probe[0].findings ?? []).filter((f) => ['files', 'script error', 'broken word', 'cut text', 'contrast'].includes(f.check) && f.level === 'fix');
 const high = probe[0].high ?? 0;
 const [drawn] = measure('--post', `1800x${high}`, file);
+// Each direction ready to put on a page of the starter base. Every colour is written out: in the brief var(--ink) is the ink
+// of the direction, on the page it is the ink of the page, and a drawing that is pasted in would take the wrong one.
+const mix = (hex, part) => `#${[1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - part) + 255 * part).toString(16).padStart(2, '0')).join('')}`;
+const near = { 'Bricolage Grotesque': 'Bricolage near', Fraunces: 'Fraunces near", "Fraunces near 2', 'Schibsted Grotesk': 'Schibsted near', Gabarito: 'Gabarito near', 'Funnel Display': 'Funnel near', Figtree: 'Figtree near' };
+for (const [i, d] of list.entries()) {
+  const to = join(out, 'ABC'[i]);
+  mkdirSync(to, { recursive: true });
+  const [, weight, tight] = FONTS[d.font];
+  const flat = (svg, word = '') => ['ground', 'ink', 'brand', 'on', 'second'].reduce((s, k) => s.replaceAll(`var(--${k})`, d[k]), svg).replaceAll('var(--voice)', `${d.font}, sans-serif`).replaceAll('{word}', esc(word)).replace(/<text[^>]*><\/text>/g, '');
+  const sized = (svg, w, h, kind = '', middle = '') => svg.replace(/<svg\b[^>]*?viewBox=(['"])(.*?)\1[^>]*>/, (_, q, box) => `<svg ${kind}width="${w}" height="${h}" viewBox="${middle || box}" aria-hidden="true">`);
+  // On white: the button in the first of the direction's own colours that stands out there, and a light tint under dark words.
+  const [button, label] = [[d.brand, d.on], [d.ground, d.ink], [d.ink, d.ground]].find(([c]) => contrast(c, '#ffffff') >= 3) ?? [d.brand, d.on];
+  let tint = d.second;
+  for (let part = 0.1; light(tint) < 0.72 && part < 1; part += 0.05) tint = mix(d.second, part);
+  const [x, y, w, h] = d.mark.match(/viewBox=(['"])(.*?)\1/)[2].split(/[\s,]+/).map(Number);
+  const rim = [x - w * 0.2, y - h * 0.2, w * 1.4, h * 1.4].map((n) => +n.toFixed(2));
+  writeFileSync(join(to, 'icon.svg'), flat(d.mark).replace(/<svg\b[^>]*>/, `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${rim.join(' ')}"><rect x="${rim[0]}" y="${rim[1]}" width="${rim[2]}" height="${rim[3]}" fill="${d.ground}"/>`));
+  writeFileSync(join(to, 'brand.css'), `/* ${d.title}. Load it after starter.css and scenes.css. */
+body[data-look] { --stage: ${d.ground}; --stage-ink: ${d.ink}; --call: ${d.brand}; --on-call: ${d.on}; --brand: ${button}; --on-brand: ${label}; --tint: ${tint}; --voice: "${d.font}", "${near[d.font]}", var(--plain); --loud: ${weight}; --tight: ${tight}em; }
+.bar strong { display: flex; align-items: center; gap: 10px; font: var(--loud) 22px/1 var(--voice); letter-spacing: var(--tight); }
+`);
+  writeFileSync(join(to, 'parts.html'), `<!-- 1. In the head, after scenes.css. Copy brand.css and icon.svg next to the page. -->
+<link rel="stylesheet" href="brand.css">
+<link rel="icon" href="icon.svg">
+
+<!-- 2. In the header, inside <strong>, before the name -->
+${sized(flat(d.mark), 32, 32)}
+
+<!-- 3. EMPTY: inside the li whose heading says that something is missing, above that heading -->
+${sized(flat(d.empty), 200, 140, 'class="unit" ', d.middle)}
+
+<!-- 4. FILLED: inside the li whose heading says that it is solved, above that heading -->
+${sized(flat(d.unit, d.words?.[0]), 200, 140, 'class="unit" ', d.middle)}
+`);
+}
 const parts = today.brand.missing.map((m) => ({ typeface: 'typeface of its own', colour: 'colour of its own', 'icon in the tab': 'icon in the browser tab', 'picture when shared': 'picture when somebody shares the link' })[m] ?? m);
 const message = `---
 Your page has no ${parts.join(', no ')}. So people may not recognise it next time.
@@ -157,7 +242,8 @@ Answer "keep" and nothing changes. You can also mix: "A with the colours of C".
 ---`;
 console.log(`RESULT: ${bad.length ? 'LOOK' : 'OK'}${bad.map((f) => `\n  ${f.check}: ${f.message}: ${f.where.slice(0, 4).join(' | ')}`).join('')}
 picture: ${drawn.pictures[0]}
-Open it and look before the user sees it. Would each mark still be known at the size of a coin? Do the three differ in idea, not only in colour?
+ready to put on the page: ${join(out, brief.pick ?? 'A')} (brand.css, icon.svg, parts.html; the same for each letter)
+Open the picture and look before the user sees it. Would each mark still be known at the size of a coin? Do the three differ in idea, not only in colour?
 Does a mark look like a logo you know? Then draw it again.
 Then send the user the picture and this message, in their language. If you can ask with buttons, make the four answers buttons.
 ${message}`);

@@ -1,0 +1,50 @@
+{
+  "page": "no-brand.html",
+  "name": "Halden",
+  "headline": "The last ferry waits for you",
+  "button": "Buy a ticket",
+  "directions": [
+    {
+      "title": "x",
+      "why": "x",
+      "on": "#ffffff",
+      "second": "#808080",
+      "mark": "<svg viewBox='0 0 64 64'><rect x='4' y='4' width='56' height='56' fill='var(--brand)'/></svg>",
+      "post": "x",
+      "ground": "#f3d9c8",
+      "ink": "#33200f",
+      "brand": "#2f6b3a",
+      "font": "Bricolage Grotesque",
+      "unit": "<svg viewBox='0 0 200 140'><path d='M55 58h90l-12 62H67z' fill='var(--brand)'/><path d='M100 58L66 20h68z' fill='var(--ink)'/></svg>",
+      "empty": "<svg viewBox='0 0 200 140'><path d='M55 58h90l-12 62H67z' fill='none' stroke='var(--ink)' stroke-width='6' stroke-dasharray='10 8'/></svg>"
+    },
+    {
+      "title": "x",
+      "why": "x",
+      "on": "#ffffff",
+      "second": "#808080",
+      "mark": "<svg viewBox='0 0 64 64'><rect x='4' y='4' width='56' height='56' fill='var(--brand)'/></svg>",
+      "post": "x",
+      "ground": "#1d3b6e",
+      "ink": "#f2f6ff",
+      "brand": "#9c3d10",
+      "font": "Gabarito",
+      "unit": "<svg viewBox='0 0 200 140'><rect x='50' y='30' width='100' height='90' fill='var(--brand)'/><text x='100' y='136' text-anchor='middle' font-size='22' fill='var(--ink)'>{word}</text></svg>",
+      "empty": "<svg viewBox='0 0 200 140'><rect x='50' y='30' width='100' height='90' fill='none' stroke='var(--ink)' stroke-width='6' stroke-dasharray='10 8'/></svg>"
+    },
+    {
+      "title": "x",
+      "why": "x",
+      "on": "#ffffff",
+      "second": "#808080",
+      "mark": "<svg viewBox='0 0 64 64'><rect x='4' y='4' width='56' height='56' fill='var(--brand)'/></svg>",
+      "post": "x",
+      "ground": "#3a1230",
+      "ink": "#fff1e6",
+      "brand": "#9c3d10",
+      "font": "Figtree",
+      "unit": "<svg viewBox='0 0 200 140'><rect x='50' y='20' width='100' height='80' fill='var(--brand)'/><text x='100' y='132' text-anchor='middle' font-size='22' fill='var(--ink)'>{word}</text></svg>",
+      "empty": "<svg viewBox='0 0 200 140'><rect x='50' y='20' width='100' height='80' fill='none' stroke='var(--ink)' stroke-width='6' stroke-dasharray='10 8'/></svg>"
+    }
+  ]
+}

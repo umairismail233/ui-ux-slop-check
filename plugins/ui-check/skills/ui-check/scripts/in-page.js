@@ -362,6 +362,12 @@
     const [own, page] = [css(el).fontFamily, css(document.body).fontFamily];
     if (own !== page && !own.includes(',') && /^"?(arial|system-ui|-apple-system|blinkmacsystemfont|monospace)"?$/i.test(own)) add('fix', 'fonts', `a field or button has the browser's own font (${own.replace(/"/g, '')}), not the font of the page`, el);
   }
+  // The empty drawing over the words of the solution, and the filled one over the words of the problem.
+  const units = all.filter((el) => el.matches('svg.unit') && el.parentElement.querySelector('h2,h3'));
+  const gap = (el) => /\b(empty|nobody|no ?one|missing|unfilled|untaken|uncovered|still open|left open|is open|not (yet )?(told|taken|covered|filled|done))\b/i.test(el.parentElement.querySelector('h2,h3').textContent);
+  const dashed = (el) => !!el.querySelector('[stroke-dasharray]');
+  const swapped = units.find((el) => !dashed(el) && gap(el));
+  if (swapped && units.some((el) => dashed(el) && !gap(el))) add('fix', 'drawing and words', `the filled drawing stands over "${swapped.parentElement.querySelector('h2,h3').textContent.trim().slice(0, 40)}", the empty one over the other heading`, swapped);
   // One word left alone under a heading or a centred text.
   for (const el of o.canvas ? [] : all) {
     const s = css(el);

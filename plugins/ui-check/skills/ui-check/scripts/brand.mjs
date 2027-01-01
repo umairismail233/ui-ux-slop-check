@@ -10,9 +10,16 @@ const STOCK_ICONS = /(^|\/)(vite|react|next|vercel|astro|svelte|nuxt)\.svg$|^dat
 // The large plane of each look in assets/starter/starter.css. A page that still has it wears our clothes, not its own.
 const LOOKS = { sun: '#ffcf33', leaf: '#0f4a35', sky: '#b9dcff', coral: '#ff9a7b', night: '#15171e' };
 // The button and the headline face of each look. Together on another ground they are still our clothes. (sun: black and a grotesque, which anyone may have)
-const PAIRS = { leaf: ['#d6f58a', 'Fraunces'], sky: ['#0b2545', 'Schibsted Grotesk'], coral: ['#2b0f08', 'Gabarito'], night: ['#ffd54a', 'Funnel Display'] };
+const PAIRS = { sun: ['', 'Bricolage Grotesque'], leaf: ['#d6f58a', 'Fraunces'], sky: ['#0b2545', 'Schibsted Grotesk'], coral: ['#2b0f08', 'Gabarito'], night: ['#ffd54a', 'Funnel Display'] };
+// The colour as the eye sees it (OKLab); below about 0.075 two planes look like the same one.
+const eye = (hex) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  const [l, m, s] = [0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b, 0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b, 0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b].map(Math.cbrt);
+  return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
+};
+const alike = (a, b) => /^#[0-9a-f]{6}$/.test(a ?? '') && Math.hypot(...eye(a).map((v, i) => v - eye(b)[i])) < 0.075;
 /** Which look of the starter base these colours and this font come from, or ''. By the values: a new name does not make them new. */
-export const borrowed = (ground, colours, font) => Object.keys(LOOKS).find((k) => LOOKS[k] === ground || (PAIRS[k] && colours.includes(PAIRS[k][0]) && font === PAIRS[k][1])) ?? '';
+export const borrowed = (ground, colours, font) => Object.keys(LOOKS).find((k) => LOOKS[k] === ground || (font === PAIRS[k][1] && (alike(ground, LOOKS[k]) || colours.includes(PAIRS[k][0])))) ?? '';
 
 /** What the project itself says: a person has already answered. */
 export function said(config) {

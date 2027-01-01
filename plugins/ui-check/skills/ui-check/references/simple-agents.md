@@ -73,6 +73,7 @@ One agent of this kind, one invented product, four pages.
 | "Build it from zero, from the starter base, only with these facts" | A new page, clean, nothing invented, and dull. "No customers yet" from the brief stood on the page. | The base has five looks and a picture; the gate stops lines that talk the product down or say a thing twice; "know, but do not say" |
 | Message 1 as it stands above, with look, headline and picture given | Both passed. True words, a page with character, nothing to repair. | nothing |
 | Three brands for that page, one page each | Both passed on all three pages (rebuilt from their pictures). Two of the three wore colours of our own base, the brand shape stood alone like a poster, and headings had lost the text under them. | The gate knows our looks by their values; a heading with nothing under it is a fault; a message that says where each part of the brand goes |
+| A second product, invented by us: only facts, and the agent had to find look, headline, picture and brand itself | All gates passed, a good headline, three different ideas, nothing invented. But the empty pot stood over "A neighbour takes a day" and the full one over "A day is left empty", because our message said "empty first". The colours were nearly those of our base. | The drawings and colours come as ready files; the gate compares a drawing with its heading; the sample picture refuses colours close to our base and an "empty" of another shape |
 
 **An agent of this kind does what the gate asks and shows what the base shows, and nothing more.** So the look has to be in the base.
 
@@ -88,9 +89,10 @@ The user has chosen? Then this, with the letter put in:
 
 ```text
 Put direction [A, B or C] from brief.json on <page>.
-1. ground is --stage, ink is --stage-ink, brand is --call and --brand, on is --on-call and --on-brand, second is --tint, font is --voice.
-2. mark: in the header beside the name, 32 px, and the same drawing as icon.svg.
-3. The drawings go into the list .steps, one over each heading, class "unit": "empty" first, "unit" last. Not in a section of their own.
+brand-board.mjs has made a folder with that letter: brand.css, icon.svg and parts.html.
+1. Copy brand.css and icon.svg next to the page. Write no colours yourself.
+2. Put the four parts of parts.html where the line above each part says. Change nothing in them.
+3. A drawing says what its heading says: EMPTY over the heading where something is missing, FILLED over the heading where it is solved. The order on the page does not matter.
 4. Every heading keeps a sentence or a drawing. No new facts.
 Then run <the ui command> --brand <page>, <the ui command> --strict <page> and <the ux command> --strict <page>.
 Your answer must be the three outputs, copied in full, and the pictures of <the ui command> <page>. Take no screenshot yourself.

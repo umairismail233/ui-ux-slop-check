@@ -521,7 +521,7 @@ const at = (r) => jobs.findIndex((j) => j.url === r.url && j.width === r.width);
 results.sort((a, b) => at(a) - at(b));
 
 if (selfTest && browser) {
-  const expected = ['edge', 'cut text', 'spacing', 'even rows', 'alignment', 'balance', 'symmetry', 'theme', 'text size', 'text sizes', 'last line', 'table columns', 'out of sight', 'fonts', 'own font', 'contrast', 'field contrast', 'tap size', 'hover only', 'broken word', 'field zoom', 'bars', 'without script', 'movement', 'costly movement', 'names', 'pictures', 'raw values', 'keyboard', 'generated look', 'picture contrast', 'feel'];
+  const expected = ['edge', 'cut text', 'spacing', 'even rows', 'alignment', 'balance', 'symmetry', 'theme', 'text size', 'text sizes', 'last line', 'drawing and words', 'table columns', 'out of sight', 'fonts', 'own font', 'contrast', 'field contrast', 'tap size', 'hover only', 'broken word', 'field zoom', 'bars', 'without script', 'movement', 'costly movement', 'names', 'pictures', 'raw values', 'keyboard', 'generated look', 'picture contrast', 'feel'];
   const of = (file) => results.filter((r) => r.url.endsWith(`/${file}`)).flatMap((r) => r.findings);
   const caught = new Set(of('bad.html').flatMap((f) => [f.check, ...(f.where.some((w) => w.includes('picture or gradient')) ? ['picture contrast'] : []), ...(f.message.includes("browser's own font") ? ['own font'] : []), ...(f.message.includes('sample text') ? ['field contrast'] : [])]));
   const missed = expected.filter((c) => !caught.has(c));
@@ -549,6 +549,12 @@ if (selfTest && browser) {
   expected.push('brand board: our own look');
   const board = spawnSync(process.execPath, [join(HERE, 'brand-board.mjs'), join(HERE, 'fixtures/brief-look.json')], { encoding: 'utf8' });
   if (board.status !== 1 || !board.stderr.includes('direction A: this is the look "sky"') || !board.stderr.includes('direction B: this is the look "leaf"') || board.stderr.includes('direction C')) missed.push('brand board: our own look');
+  // Drawings that do not do their work: an empty shape that is another shape, and a word that touches the drawing.
+  const draws = spawnSync(process.execPath, [join(HERE, 'brand-board.mjs'), join(HERE, 'fixtures/brief-drawings.json')], { encoding: 'utf8', cwd: join(HERE, 'fixtures') });
+  for (const [what, sign] of [['another empty shape', 'direction A: "empty" is another shape'], ['a word on the drawing', 'direction B: the word in "unit" touches'], ['the look of our base, a little changed', null]]) {
+    expected.push(`brand board: ${what}`);
+    if (sign ? !draws.stderr.includes(sign) || draws.stderr.includes('direction C') : judge({ ...worn, font: 'Fraunces', fontLoaded: true, base: { stage: '#123c3a' } }).answer !== 'PARTLY') missed.push(`brand board: ${what}`);
+  }
   const broken = results.filter((r) => r.error);
   // Every kind of fault that can be reported needs its order for --strict.
   for (const c of new Set(results.flatMap((r) => r.findings).filter((f) => f.level === 'fix' || GATE.has(f.check)).map((f) => f.check))) if (!RECIPES[c]) missed.push(`an order for "${c}"`);
