@@ -28,11 +28,12 @@ Write the three down before opening the thing. After that, you can no longer rea
 | It is | Do | Read |
 | --- | --- | --- |
 | a website, landing page, app or funnel | wireframe, journey, lines | [references/site.md](references/site.md) |
-| a post, email, ad, message or any text | line by line | [references/lines.md](references/lines.md) |
+| a post with a picture, an ad, a caption, a headline | the script `words.mjs`, ten questions, three kinds of headline | [references/post-words.md](references/post-words.md) |
+| an email, message, long post or any text | line by line | [references/lines.md](references/lines.md) |
 | the way to one action: a form, sign-up, checkout, a task in an app | four questions at every action, its cost, what happens when it goes wrong | [references/path.md](references/path.md) |
 | nothing yet: a page, post, email, message, ad or script to write | facts, skeleton, three beginnings, line by line | [references/write.md](references/write.md) |
 | "I don't feel anything", "flat", "no feel", "maza nahi aa raha" about a text or page | find the cause, two directions | [references/loved-lines.md](references/loved-lines.md) |
-| a picture, banner or thumbnail | first look, path of the eye, words | the last part of [references/lines.md](references/lines.md) |
+| how the eye goes through a picture, banner or thumbnail | first look, path, feeling | the last part of [references/lines.md](references/lines.md) |
 
 For pages use the script. It opens the site in a hidden browser, follows its links and writes a numbered wireframe and a picture of every screen, the shortest way to the goal and what it costs, and the place where each link really lands. It never clicks, types or sends a form.
 

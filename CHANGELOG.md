@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.9.0 (2027-01-01)
+
+Social posts. Our posts were tidy and could have been anyone's. So we read the designer and copywriter skills of others, made the same posts their way and our way, and kept only what came out better. We judged the designs ourselves; no outside jury did.
+
+- **ui-check 1.18.0**
+  - [post-idea.md](plugins/ui-check/skills/ui-check/references/post-idea.md): the idea before the layout. Name the usual picture and leave it, five questions, five tests, one way of making.
+  - [layout-math.md](plugins/ui-check/skills/ui-check/references/layout-math.md): the sums of a post: unit, margin, columns, size steps. `--grid` draws them over your post.
+  - [picture-slop.md](plugins/ui-check/skills/ui-check/references/picture-slop.md): how machine-made flyers give themselves away, and ten steps to repair one without losing the name, logo or photos.
+  - [loved-posts.md](plugins/ui-check/skills/ui-check/references/loved-posts.md): 22 good posts and the 12 plans behind them.
+  - `--post` finds more: too full, no picture, too many sizes, uneven edges, small letters, a row of icons, the same thing said twice, text under the buttons of the app. A photo cut by the edge is a choice, not a fault.
+- **ux-check 2.9.0**
+  - `words.mjs`, also as `ui-ux-slop-check words`: reads a post, caption or ad without a browser and lists the lines that fit any company. It found 35 of 56 weak examples from other people's collections and accused none of 75 good texts. In long texts it misses a lot.
+  - [post-words.md](plugins/ux-check/skills/ux-check/references/post-words.md): ten questions for the words of a post, and three kinds of headline.
+- Five [example posts](examples/posts) for invented shops, with the sources of the photos.
+
 ## 1.8.0 (2027-01-01)
 
 A fourth product by the same agent. None of the five faults of 1.7.0 came back. What was left is a check now.

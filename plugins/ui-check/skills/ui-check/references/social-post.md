@@ -38,42 +38,48 @@ Checked 2026-12-31 against public size guides. Platforms change them, and source
 | news | announcement | what, when, where; the date is readable |
 | a person's story | person | the face large, looking towards the words |
 
+**Then find the idea: [post-idea.md](post-idea.md).** The usual picture is named and left, five questions, five tests. It decides whether anybody stops; everything after it only decides whether it is tidy. No idea passes the tests: take one of the twelve plain plans in [loved-posts.md](loved-posts.md), which also says when several pages are better than one.
+
 For a series, make each kind once and keep it as the template.
 
 ## 3. Design
 
 1. Take colours, font, corners and logo from the project ([follow-theme.md](follow-theme.md)). No brand yet: [color-palette.md](color-palette.md) first. Never bring in "platform colours" such as blue for LinkedIn.
 2. **Symmetry first.** The same margin left and right; the same margin above and below, or everything centred. Halves are exactly equal. Pages of a carousel keep logo, heading and page mark in the same places. Uneven only when the user asks for it.
-3. One thing is clearly the largest. Then one step smaller. Then the small print. Three text sizes, two weights.
+3. **Nothing by eye.** One unit, 12 columns, one ladder of sizes, photos as a simple share of the picture: [layout-math.md](layout-math.md), with CSS to start from. One thing is clearly the largest.
 4. One background, one accent colour, used on the thing to remember.
-5. On a 1080 px wide picture: heading 88 to 140 px, text 36 to 48 px, nothing people must read under 32 px. At most 8 words in the heading and about 30 in all.
-6. Leave a quarter of the picture empty. Remove one more thing than feels right.
-7. Never: a stock gradient with floating shapes, emoji as icons, fake likes or comments, a rival's logo, text over a busy photo without a calm ground under it, a face or photo you have no right to.
+5. On a 1080 px wide picture: heading 102 or 144 px, or each line fitted to the same width; text 36 or 51 px; nothing people must read under 32 px. At most 8 words in the heading and about 30 in all. Set a large heading tight, but no two letters may touch.
+6. One strong picture, a photo before a drawing, and one plain area for the words: in good posts a third to 60% of the picture is calm, and something worth looking at stands in it. Take small things out and make the large ones larger; do not leave holes. A post of words only needs a sentence people will repeat.
+7. Never the habits of image tools ([picture-slop.md](picture-slop.md)): a headline in several colours, ribbons and badges around words, an icon before every line, "Great people • Great food".
+8. Never: a stock gradient with floating shapes, emoji as icons, fake likes or comments, a rival's logo, text over a busy photo without a calm ground under it, a face or photo you have no right to.
 
-Decide what makes this one worth stopping for: an unexpected crop, the real object very large, a drawn metaphor, a number in its true proportion. If it could belong to any brand after changing the logo, start again.
+If it could belong to any brand after changing the logo, start again at the idea.
 
 **Carousel:** page 1 makes a promise in at most 8 words and shows there is more. Then one idea a page, 5 to 8 pages, each page making sense alone. The last page gives the summary and one thing to do. For LinkedIn the pages are joined into a PDF.
 
 ## 4. Build and measure
 
-Write one self-contained HTML file next to the project's other posts. The body (or each page) has the exact pixel size and `overflow: hidden`. Use grid and one margin variable; do not place text by eye. Put `aria-hidden="true"` on tiny text that is only part of a drawing.
+Write one self-contained HTML file next to the project's other posts. The body (or each page) has the exact pixel size and `overflow: hidden`. Start from the CSS in [layout-math.md](layout-math.md) and write the sum of the heights down before you place anything. Put `aria-hidden="true"` on tiny text that is only part of a drawing.
 
 ```bash
-node "<skill folder>/scripts/measure.mjs" post.html --post portrait --sharp 2 --out <folder>
+node "<skill folder>/scripts/measure.mjs" post.html --post portrait --grid --sharp 2 --out <folder>
 node "<skill folder>/scripts/measure.mjs" carousel.html --post portrait --each .page --out <folder>
 ```
 
-It saves the PNG and a small `-phone.png` in the size people really see, and names what is wrong: size, text under the app's buttons, text too small, covered text, unequal margins, contrast, too many words. Use `--sharp 1` where a platform asks for the exact size.
+It saves the PNG and a small `-phone.png` in the size people really see, and names what is wrong: size, text under the app's buttons, text too small, covered text, unequal margins, contrast, too many words, and the habits of machine-made pictures (labels, icon list, slogan, letter colours, the same sentence again, no calm place), and sums that nearly fit (size steps, edges). An agent that follows orders adds `--strict`: three tasks at a time until `RESULT: PASS`. Use `--sharp 1` where a platform asks for the exact size.
 
 Fix every [fix]. A [look] is decided on the picture.
 
 ## 5. Look at both pictures
 
-Open the `-phone.png` **first**, with the Read tool:
+Open the `-phone.png` **first**, with the Read tool, and the `-grid.png` last (do blocks begin on columns?):
 
-- What do you see in two seconds? Is it the one idea?
+- What do you see in two seconds? Is it the one idea? Cover the words, then the picture: does each say only half?
+- Beside the two nearest posts of [loved-posts.md](loved-posts.md): what is weaker in yours? Repair that first.
 - Can every word be read without zooming?
 - Fold it down the middle: do both sides weigh the same?
+
+Then go through the table of rules in [layout-math.md](layout-math.md), part 7, line by line.
 
 Then the large one: spelling, line breaks (no word alone on the last line of the heading), edges, the logo. For a carousel look at all pages together: do they look like one family? Fix, run again, look again. Show it only then.
 
@@ -85,7 +91,7 @@ Then the large one: spelling, line breaks (no word alone on the last line of the
 - **Hashtags:** none to three, only real topics.
 - **Alt text:** what the picture shows and what it says, in one or two sentences.
 
-Read it aloud once. When the skill `humanizer` is installed, use it on the caption.
+Read it aloud once. When the skill `ux-check` is installed, run its `words.mjs` on headline and caption and answer the ten questions of its `post-words.md`; `humanizer` is for the caption.
 
 ## Hand over
 

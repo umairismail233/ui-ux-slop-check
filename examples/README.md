@@ -26,6 +26,12 @@ node cli.mjs ui --brand examples/brand/before.html
 node cli.mjs brand examples/brand/brief.json
 ```
 
+## Five social posts
+
+[posts/](posts) holds five posts for five invented shops. Each has one idea, and passes the check for posts.
+
+<img src="posts/all-five.jpg" width="100%" alt="Five posts: a croissant as the moon for a night bakery, Psssssss for a flat tyre, a keyhole with the key inside, an open mouth for a dentist, and a tax return as a ghost for 31 October.">
+
 ## Measure them yourself
 
 ```bash

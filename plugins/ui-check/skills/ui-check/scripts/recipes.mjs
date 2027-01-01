@@ -33,6 +33,14 @@ export const RECIPES = {
   'raw values': 'Something was not filled in (undefined, NaN, {{…}}). Repair the data or show a sentence for "nothing yet".',
   'safe zone': 'Move the text inside the safe zone named here.',
   words: 'Use fewer or shorter words, as named here.',
+  labels: 'Take the boxes, ribbons and badges away and let the words stand on the ground. Keep one box at most, around the one thing to do.',
+  'icon list': 'Take the small icons away. Put the word that helps to find the line (When, Where, Price) in bold in front of it, or draw one large thing that shows the idea.',
+  slogan: 'Take this line out. When it holds a fact, write that fact as one sentence.',
+  'size steps': 'Use one ladder of text sizes, each step times 1.4: on a picture 1080px wide 36, 51, 72, 102, 144px. Set the two sizes named here to the same step or to two different ones, and let the heading be the largest.',
+  'small letters': 'Set this text one step larger on the ladder (36 to 51px on a picture 1080px wide), and shorten it when it no longer fits.',
+  edges: 'Give both texts the same left edge, one of the column lines: on a picture 1080px wide 75, 155, 235, 315, 395, 475, 555, 635, 715px.',
+  'letter colours': 'Give all letters of the headline one colour and the small text the same one. At most one word or one number may have the accent colour.',
+  'said again': 'Say it once, in the place where it belongs to all of them, and take the others out.',
   spacing: 'Remove the single margins in this row or column and set one gap on the parent.',
   'even rows': 'Set align-items: stretch on the parent and remove fixed heights, so that the boxes of a row are equally high.',
   alignment: 'Give the blocks the same parent width and remove the single left margin or padding.',
@@ -43,7 +51,7 @@ export const RECIPES = {
   'generated look': 'Take out the habits named here: flat brand colour instead of the gradient, plain letters, no emoji as icons, no glow. Put a real picture of the product there.',
 };
 /** "look" findings that an agent without an eye must also settle: each has one clear repair. */
-export const GATE = new Set(['generated look', 'out of sight', 'text sizes', 'last line', 'uneven text', 'sentence break', 'movement', 'costly movement']);
+export const GATE = new Set(['generated look', 'out of sight', 'text sizes', 'last line', 'uneven text', 'sentence break', 'movement', 'costly movement', 'labels', 'icon list', 'slogan', 'letter colours', 'size steps', 'edges', 'small letters']);
 const KEEP = 'Change only this. Keep every other word, and every name, price, link and picture. Do not hide, shrink or delete the element, and do not add it to "ignore".';
 
 /** The next three tasks over all pages and widths, or PASS. Returns true when the work is done. */

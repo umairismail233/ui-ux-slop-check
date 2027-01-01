@@ -18,7 +18,10 @@
 //     --post <format>      a picture for a post: portrait, square, story, reel, x, link, youtube … (formats.json) or 1080x1350
 //     --each <selector>    with --post: every match is one page of a carousel
 //     --sharp 2            with --post: draw it this many times larger
+//     --grid               with --post: one more picture with the 12 columns, halves and thirds drawn over it, and the sums of sizes and edges
 //     --self-test          check this script on its own two test pages
+//   A finished picture (.png, .jpg, .webp) in place of a page: how full and how loud it is, and what it looks like on a phone.
+//   The words in it cannot be measured: read them, then follow references/picture-slop.md
 //   A page behind a sign-in: put its cookie in the environment variable UI_CHECK_COOKIE ("name=value; name2=value").
 //   .ui-check.json in the current folder sets the project's own rules:
 //     { "scale": [4, 8, 12, 16, 24], "minText": 12, "minTap": 24, "ignore": [".chart"] }
@@ -26,7 +29,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { basename, dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { borrowed, judge, said, tell } from './brand.mjs';
 import { GATE, RECIPES, strict } from './recipes.mjs';
@@ -60,6 +63,7 @@ const outDir = take('--out', '');
 const post = take('--post', '');
 const each = take('--each', '');
 const sharp = Number(take('--sharp', '1'));
+const grid = has('--grid');
 const formats = JSON.parse(readFileSync(join(HERE, 'formats.json'), 'utf8'));
 const asCanvas = (name, selector) => {
   const own = /^(\d+)x(\d+)$/.exec(name);
@@ -94,6 +98,7 @@ const source = (file) => readFileSync(join(HERE, file), 'utf8').replace(/^(?:\/\
 const inPage = source('in-page.js');
 const inPixels = source('pixels.js');
 const inFeel = source('feel.js');
+const inPicture = source('picture.js');
 const inMoving = source('moving.js');
 const inBrand = source('brand.js');
 const loved = JSON.parse(readFileSync(join(HERE, '../references/loved.json'), 'utf8'));
@@ -270,6 +275,33 @@ async function trial(browser, { url }) {
   return { url, width: 0, findings, pictures: [] };
 }
 
+/** A finished picture, a flyer or a card: only what its pixels say. Who or what made it, no pixel says. */
+const PHOTO = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp' };
+const FULL = 0.25; // 24 of 24 machine-made flyers and cards have no more calm than this; so have some good posters and every full photo
+const isFull = (seen) => ({ level: 'look', check: 'full', message: `hardly a place where the eye can rest: ${Math.round(seen.calm * 100)}% of the picture is calm`, count: 1, where: ['all right for one photo that fills the picture; not for words, boxes and drawings up to every edge'] });
+async function picture(browser, { url, type, canvas }) {
+  const { targetId } = await browser.send('Target.createTarget', { url: 'about:blank' });
+  const { sessionId } = await browser.send('Target.attachToTarget', { targetId, flatten: true });
+  try {
+    const file = fileURLToPath(url);
+    const { result, exceptionDetails } = await browser.send('Runtime.evaluate', { expression: `(${inPicture})(${JSON.stringify(readFileSync(file).toString('base64'))}, '${type}')`, awaitPromise: true, returnByValue: true }, sessionId);
+    if (exceptionDetails) throw new Error('this file is not a picture the browser can open');
+    const { phone, ...seen } = result.value;
+    const findings = [];
+    if (canvas && Math.abs(seen.width / seen.height / (canvas.size[0] / canvas.size[1]) - 1) > 0.01) findings.push({ level: 'fix', check: 'size', message: `${seen.width} x ${seen.height}px has another shape than ${canvas.size.join(' x ')}px: the app cuts it`, count: 1, where: [] });
+    if (seen.calm <= FULL) findings.push(isFull(seen));
+    if (seen.hues.length > 3) findings.push({ level: 'look', check: 'many colours', message: `${seen.hues.length} strong colours`, count: 1, where: [seen.hues.map((h) => `${h.name} ${Math.round(h.share * 100)}%`).join(', ')] });
+    const pictures = [];
+    if (folder) {
+      pictures.push(join(folder, `${basename(file, extname(file))}-phone.png`));
+      writeFileSync(pictures[0], Buffer.from(phone, 'base64'));
+    }
+    return { url, width: 0, findings, pictures, seen };
+  } finally {
+    await browser.send('Target.closeTarget', { targetId }).catch(() => {});
+  }
+}
+
 async function check(browser, { url, width, canvas, device }) {
   const phone = !canvas && (device ? !!device.phone : width <= 600);
   const finger = phone || !!device?.touch;
@@ -354,7 +386,7 @@ async function check(browser, { url, width, canvas, device }) {
       const full = await run('Math.min(document.scrollingElement.scrollHeight, 16000)');
       if (canvas.each && full > height) await cdp('Emulation.setDeviceMetricsOverride', { width, height: full, deviceScaleFactor: sharp, mobile: false });
     }
-    const { findings, seen } = await run(`(${inPage})(${JSON.stringify({ ...config, canvas, ...(device && { touch: finger }) })})`);
+    const { findings, seen, sums } = await run(`(${inPage})(${JSON.stringify({ ...config, canvas, ...(device && { touch: finger }) })})`);
     if (seen < 2) throw new Error('the page is empty');
 
     if (feel && !canvas && (!device || [390, 1366].includes(width))) {
@@ -403,6 +435,16 @@ async function check(browser, { url, width, canvas, device }) {
           const { data } = await cdp('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x, y, width: w, height: h, scale } });
           save(`${name}${end}.png`, data);
         }
+        if (grid) {
+          // 72 units wide: margin 5, twelve columns with 2 between them. Red: a half and the thirds.
+          await run(`(() => { const [u, w, h] = [${w} / 72, ${w}, ${h}]; const col = (w - 10 * u - 22 * u) / 12; const e = document.createElement('div'); e.id = '__ui_grid'; e.style.cssText = 'position:absolute;z-index:2147483647;pointer-events:none;overflow:hidden;left:${x}px;top:${y}px;width:' + w + 'px;height:' + h + 'px';
+            const bar = (l, t, W, H, c) => '<i style="position:absolute;left:' + l + 'px;top:' + t + 'px;width:' + W + 'px;height:' + H + 'px;background:' + c + '"></i>';
+            e.innerHTML = Array.from({ length: 12 }, (_, i) => bar(5 * u + i * (col + 2 * u), 5 * u, col, h - 10 * u, 'rgba(0,160,255,.22)')).join('') + [1 / 3, 1 / 2, 2 / 3].map((f) => bar(0, h * f - 1, w, 3, 'rgba(255,0,60,.8)') + bar(w * f - 1, 0, 3, h, 'rgba(255,0,60,.8)')).join('');
+            document.documentElement.append(e); })()`);
+          const { data } = await cdp('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x, y, width: w, height: h, scale: 1 / sharp } });
+          await run(`document.getElementById('__ui_grid').remove()`);
+          save(`${name}-grid.png`, data);
+        }
       }
     } else if (shots) {
       const steps = await run('Math.ceil(document.scrollingElement.scrollHeight / innerHeight)');
@@ -416,6 +458,18 @@ async function check(browser, { url, width, canvas, device }) {
         pictures.push(file);
       }
       if (steps > shots) pictures.push(`(${steps - shots} more screens below; --shots ${steps} takes them all)`);
+    }
+
+    if (canvas) {
+      // Is there a place where the eye can rest? Only pixels know.
+      for (const [i, [x, y]] of (canvas.each ? await run(`[...document.querySelectorAll(${JSON.stringify(canvas.each)})].map((e) => { const b = e.getBoundingClientRect(); return [b.left + scrollX, b.top + scrollY]; })`) : [[0, 0]]).entries()) {
+        const { data } = await cdp('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, clip: { x, y, width: canvas.size[0], height: canvas.size[1], scale: 390 / canvas.size[0] / sharp } });
+        const seen = await run(`(${inPicture})(${JSON.stringify(data)}, 'image/png')`);
+        if (seen.calm <= FULL) {
+          const full = isFull(seen);
+          findings.push(canvas.each ? { ...full, message: `page ${i + 1}: ${full.message}` } : full);
+        }
+      }
     }
 
     if (brandOnly) return { url, width, findings: [], pictures, signs };
@@ -477,7 +531,7 @@ async function check(browser, { url, width, canvas, device }) {
     for (const f of findings) delete f.rows;
     const order = { fix: 0, look: 1 };
     findings.sort((a, b) => order[a.level] - order[b.level]);
-    return { url, width, findings, pictures, signs, ...(canvas && { high: await run("Math.ceil(document.body.getBoundingClientRect().height)") }) };
+    return { url, width, findings, pictures, signs, ...(grid && sums && { sums }), ...(canvas && { high: await run("Math.ceil(document.body.getBoundingClientRect().height)") }) };
   } finally {
     stop();
     await browser.send('Target.disposeBrowserContext', { browserContextId }).catch(() => {});
@@ -488,7 +542,14 @@ const folder = shots ? (outDir ? resolve(outDir) : mkdtempSync(join(tmpdir(), 'u
 if (folder) mkdirSync(folder, { recursive: true });
 let browser;
 const results = [];
-const jobs = canvas
+const isPicture = (url) => url.startsWith('file:') && PHOTO[extname(new URL(url).pathname).toLowerCase()];
+if (orders && urls.some(isPicture)) {
+  console.error('--strict is for the page a picture is made from. A finished picture: the same command without --strict, then references/picture-slop.md.');
+  process.exit(2);
+}
+const jobs = urls.some(isPicture)
+  ? urls.map((url) => ({ url, width: 0, place: 'the size of a phone', type: isPicture(url), canvas, picture: true }))
+  : canvas
   ? urls.map((url) => ({ url, width: canvas.size[0], canvas }))
   : everywhere
     ? urls.flatMap((url) => [...DEVICES.map((device) => ({ url, width: device.width, place: device.place, device })), { url, width: 0, place: 'with movement, and without scripts', trial: true }])
@@ -496,8 +557,11 @@ const jobs = canvas
 if (selfTest) jobs.push(...urls.flatMap((url) => [{ url, width: 844, device: DEVICES[2] }, { url, width: 0, trial: true }]));
 for (const job of jobs) job.place ??= `${job.width}px`;
 if (selfTest)
-  for (const file of ['post-bad.html', 'post-good.html'])
+  for (const file of ['post-bad.html', 'post-loud.html', 'post-good.html'])
     jobs.push({ url: pathToFileURL(join(HERE, 'fixtures', file)).href, width: 1080, canvas: asCanvas('portrait', '.page') });
+if (selfTest)
+  for (const file of ['post-one.html', 'post-one-bad.html'])
+    jobs.push({ url: pathToFileURL(join(HERE, 'fixtures', file)).href, width: 1080, canvas: asCanvas('portrait') });
 if (selfTest) for (const file of ['brand.html', 'brand-look.html']) jobs.push({ url: pathToFileURL(join(HERE, 'fixtures', file)).href, width: 1366 });
 const queue = [...jobs];
 const until = Date.now() + DEADLINE;
@@ -510,7 +574,7 @@ try {
         let timer;
         const late = new Promise((_, fail) => (timer = setTimeout(() => fail(new Error('took too long')), Math.min(Math.max(left, 1), 60_000))));
         try {
-          results.push(await Promise.race([(job.trial ? trial : check)(browser, job), late]));
+          results.push(await Promise.race([(job.picture ? picture : job.trial ? trial : check)(browser, job), late]));
         } catch (error) {
           results.push({ ...job, error: error.message, findings: [], pictures: [] });
         } finally {
@@ -534,10 +598,18 @@ if (selfTest && browser) {
   const of = (file) => results.filter((r) => r.url.endsWith(`/${file}`)).flatMap((r) => r.findings);
   const caught = new Set(of('bad.html').flatMap((f) => [f.check, ...(f.where.some((w) => w.includes('picture or gradient')) ? ['picture contrast'] : []), ...(f.message.includes("browser's own font") ? ['own font'] : []), ...(f.message.includes('sample text') ? ['field contrast'] : []), ...(f.message.includes('that says it is there') ? ['empty over still here'] : []), ...(f.message.includes('in the same row') ? ['trouble left in the row'] : [])]));
   const missed = expected.filter((c) => !caught.has(c));
-  const wrong = [...of('good.html'), ...of('post-good.html')];
+  const wrong = [...of('good.html'), ...of('post-good.html'), ...of('post-one.html')];
+  expected.push('post: words over the edge');
+  if (!of('post-one-bad.html').some((f) => f.check === 'edge')) missed.push('post: words over the edge');
   for (const c of ['size', 'safe zone', 'text size', 'covered', 'symmetry', 'words']) {
     expected.push(`post: ${c}`);
     if (!of('post-bad.html').some((f) => f.check === c)) missed.push(`post: ${c}`);
+  }
+  expected.push('post: covered at the foot');
+  if (!of('post-bad.html').some((f) => f.check === 'covered' && f.message.startsWith('page 2'))) missed.push('post: covered at the foot');
+  for (const c of ['labels', 'icon list', 'slogan', 'letter colours', 'said again', 'full', 'fonts', 'last line', 'no picture', 'size steps', 'edges', 'small letters']) {
+    expected.push(`post: ${c}`);
+    if (!of('post-loud.html').some((f) => f.check === c)) missed.push(`post: ${c}`);
   }
   for (const [file, answer] of [['bad.html', 'NO'], ['brand.html', 'YES']]) {
     expected.push(`brand: ${answer}`);
@@ -562,7 +634,7 @@ if (selfTest && browser) {
   const draws = spawnSync(process.execPath, [join(HERE, 'brand-board.mjs'), join(HERE, 'fixtures/brief-drawings.json')], { encoding: 'utf8', cwd: join(HERE, 'fixtures') });
   for (const [what, sign] of [['another empty shape', 'direction A: "empty" is another shape'], ['a word on the drawing', 'direction B: the word in "unit" touches'], ['the look of our base, a little changed', null]]) {
     expected.push(`brand board: ${what}`);
-    if (sign ? !draws.stderr.includes(sign) || draws.stderr.includes('direction C') : judge({ ...worn, font: 'Fraunces', fontLoaded: true, base: { stage: '#123c3a' } }).answer !== 'PARTLY') missed.push(`brand board: ${what}`);
+    if (sign ? !draws.stderr.includes(sign) || draws.stderr.includes('direction C') : !worn || judge({ ...worn, font: 'Fraunces', fontLoaded: true, base: { stage: '#123c3a' } }).answer !== 'PARTLY') missed.push(`brand board: ${what}`);
   }
   // Ground and button of a look, with another font: still that look. The same button on a ground of its own is not.
   expected.push('brand: our own ground and button, another font');
@@ -599,8 +671,10 @@ if (selfTest && browser) {
     for (const r of results) {
       const count = (level) => r.findings.filter((f) => f.level === level).length;
       console.log(`\n== ${r.url} at ${r.place}: ${r.error ? `NOT CHECKED, ${r.error}` : `${count('fix')} to fix, ${count('look')} to look at`}`);
+      if (r.seen) console.log(`  ${r.seen.width} x ${r.seen.height}px, calm: ${Math.round(r.seen.calm * 100)}%, strong colours: ${r.seen.hues.map((h) => `${h.name} ${Math.round(h.share * 100)}%`).join(', ') || 'none'}\n  What its words say and whether they are true, no script can read: open it, then references/picture-slop.md`);
       for (const f of r.findings)
         console.log(`  [${f.level}] ${f.check}: ${f.message}${f.count > 1 ? ` (${f.count} times)` : ''}${f.where.length ? `\n         ${f.where.join('\n         ')}` : ''}`);
+      for (const [i, sum] of (r.sums ?? []).entries()) console.log(`  sums${r.sums.length > 1 ? `, page ${i + 1}` : ''}: sizes ${sum.sizes.map((v, n) => (n ? `${v} (: ${(sum.sizes[n - 1] / v).toFixed(2)})` : v)).join('  ')} · left edges ${sum.edges.join(', ') || 'none (centred)'}`);
       if (r.pictures.length) console.log(`  pictures:\n         ${r.pictures.join('\n         ')}`);
     }
   if (results.some((r) => r.error)) process.exitCode = 2;

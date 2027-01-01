@@ -108,9 +108,10 @@
       if (css(p).overflowX !== 'visible') return true;
     return false;
   };
-  const past = all.filter((el) => box(el).right > vw + 1 && !boxed(el) && (spill > 1 || ownText(el)));
+  // In a picture for a post the edge cuts a photo on purpose; only words must stay inside.
+  const past = all.filter((el) => box(el).right > vw + 1 && !boxed(el) && ((spill > 1 && !o.canvas) || ownText(el)));
   const outer = past.filter((el) => !past.includes(parentOf(el)));
-  if (spill > 1) add('fix', 'edge', `the page scrolls sideways by ${Math.round(spill)}px`, outer[0]);
+  if (spill > 1 && (!o.canvas || outer.length)) add('fix', 'edge', `the page scrolls sideways by ${Math.round(spill)}px`, outer[0]);
   for (const el of outer.slice(0, 6)) add('fix', 'edge', `goes ${Math.round(box(el).right - vw)}px past the right edge`, el);
 
   // ---- 2. No text cut off
@@ -393,7 +394,7 @@
     if (bare && rest.some((n) => n > 20)) add('look', 'uneven text', `nothing stands under "${bare.querySelector('h2,h3,h4').innerText.trim().slice(0, 40)}", but its neighbour has a sentence`, bare);
   }
   // One word left alone under a heading or a centred text, and a line that ends with the first word of the next sentence.
-  for (const el of o.canvas ? [] : all) {
+  for (const el of all) {
     const s = css(el);
     const balanced = /balance|pretty/.test(s.textWrapStyle ?? s.textWrap);
     if (!(/^H[1-3]$/.test(el.tagName) || (s.textAlign === 'center' && ['P', 'LI'].includes(el.tagName))) || el.textContent.length > 240 || (balanced && !/^H[12]$/.test(el.tagName))) continue;
@@ -413,7 +414,7 @@
     if (!balanced && rows.length > 1 && rows.at(-1).length === 1 && rows.slice(0, -1).every((words) => words.length > 2))
       ranked('look', 'last line', 'one word alone on the last line', /^H/.test(el.tagName) ? 0 : 1, `"${rows.at(-1)[0]}" under ${name(el)}`);
   }
-  if (families.size > 2) add('look', 'fonts', `${families.size} fonts on one page: ${[...families.keys()].join(', ')}`);
+  if (families.size > 2) add(o.canvas ? 'fix' : 'look', 'fonts', `${families.size} fonts on one page: ${[...families.keys()].join(', ')}`);
 
   const tokens = new Set();
   const readRules = (rules) => {
@@ -483,6 +484,7 @@
     let picture = false;
     let floating = false;
     let letters = null;
+    let holder = null; // the element whose plain colour is the ground
     const large = px(s.fontSize) >= 24 || (px(s.fontSize) >= 18.6 && px(s.fontWeight) >= 700);
     const need = large ? 3 : 4.5;
     const later = () => overPicture.length < 80 && overPicture.push({ el, inks: letters?.length ? letters : [rgba(s.color)], alpha, need, name: name(el), moving: s.textShadow !== 'none' || behind(el).some((p) => ['VIDEO', 'CANVAS'].includes(p.tagName)) });
@@ -497,7 +499,10 @@
       if (ps.backgroundImage !== 'none') picture = true;
       ground = over(ground, rgba(ps.backgroundColor));
       alpha *= px(ps.opacity) || 1;
-      if (ground[3] > 0.99) break;
+      if (ground[3] > 0.99) {
+        holder = p;
+        break;
+      }
       if (ps.position === 'absolute' || ps.position === 'fixed') floating = true;
     }
     if (picture) {
@@ -509,9 +514,10 @@
     if (ground[3] <= 0.99) ground = over(ground, dark ? [18, 18, 18, 1] : [255, 255, 255, 1]);
     const ink = rgba(s.color);
     const ratio = contrast(over([ink[0], ink[1], ink[2], ink[3] * alpha], ground), ground);
-    const layers = own ? [] : behind(el);
+    // In a picture for a post a drawing may lie between the words and the ground. On web pages this rule gave false alarms (basecamp.com).
+    const layers = own ? (o.canvas ? behind(el).filter((p) => holder !== el && holder?.contains(p)) : []) : behind(el);
     // Good against the page and yet on a picture that lies behind it.
-    if (layers.some((p) => ['IMG', 'VIDEO', 'CANVAS', 'PICTURE'].includes(p.tagName) || css(p).backgroundImage !== 'none')) {
+    if (layers.some((p) => ['IMG', 'VIDEO', 'CANVAS', 'PICTURE', ...(o.canvas ? ['svg'] : [])].includes(p.tagName) || css(p).backgroundImage !== 'none')) {
       later();
       continue;
     }
@@ -663,11 +669,14 @@
   }
 
   // ---- 8. A picture for a post: exact size, nothing under the app's own buttons, readable on a phone, even margins
+  const sums = [];
   if (o.canvas) {
     const { size, safe, each } = o.canvas;
+    const pen = document.createElement('canvas').getContext('2d');
     const pages = each ? [...document.querySelectorAll(each)] : [null];
     if (!pages.length) add('fix', 'size', `nothing on the page matches ${each}`);
     const [W, H] = size;
+    let seenPicture = ![document.documentElement, document.body].every((el) => !css(el).backgroundImage.includes('url('));
     pages.forEach((page, index) => {
       const at = page ? box(page) : { left: 0, top: 0, right: W, bottom: H, width: W, height: H };
       const tag = page && pages.length > 1 ? `page ${index + 1}: ` : '';
@@ -676,6 +685,7 @@
       if (!page && ![document.body, document.documentElement].some((el) => ['hidden', 'clip'].includes(css(el).overflowY)) && document.scrollingElement.scrollHeight > H + 1) add('fix', 'size', `the content is ${document.scrollingElement.scrollHeight - H}px taller than the picture`);
       const inside = page ? all.filter((el) => page.contains(el) && el !== page) : all.filter((el) => el !== document.body);
       const ink = [];
+      const [steps, edges] = [new Map(), []];
       let words = 0;
       for (const el of inside) {
         if (texts.includes(el)) {
@@ -683,8 +693,20 @@
           const rects = [...el.childNodes].filter((n) => n.nodeType === 3 && n.data.trim()).flatMap((n) => (range.selectNodeContents(n), [...range.getClientRects()]));
           if (!rects.length) continue;
           const t = { left: Math.min(...rects.map((r) => r.left)), top: Math.min(...rects.map((r) => r.top)), right: Math.max(...rects.map((r) => r.right)), bottom: Math.max(...rects.map((r) => r.bottom)) };
+          // text-box: trim-both cuts the air over the capitals and under the line: then the letters are measured, not the air.
+          for (let up = el; up && up !== page && up !== document.body; up = up.parentElement)
+            if ((css(up).textBoxTrim ?? 'none') !== 'none') {
+              t.top = Math.max(t.top, box(up).top);
+              t.bottom = Math.min(t.bottom, box(up).bottom);
+              break;
+            }
           // A text block ends where its box ends, not at its longest line.
           const own = box(el);
+          if (!el.closest('[aria-hidden=true]')) {
+            const size = r1(px(css(el).fontSize));
+            steps.set(size, steps.get(size) ?? el);
+            if (['left', 'start', 'justify'].includes(css(el).textAlign) && css(el).display !== 'inline') edges.push([t.left - at.left, el]);
+          }
           const block = css(el).display !== 'inline' && own.left > at.left + 2 && own.right < at.right - 2;
           ink.push(boxy(el) ? own : block ? { ...t, left: own.left, right: own.right } : t);
           if (el.closest('[aria-hidden=true]')) continue;
@@ -694,8 +716,11 @@
           const feed = (px(css(el).fontSize) * 390) / W;
           if (feed < 9) add('fix', 'text size', `${tag}text of ${r1(px(css(el).fontSize))}px is ${r1(feed)}px on a phone: too small`, el);
           else if (feed < 11.5) add('look', 'text size', `${tag}text of ${r1(px(css(el).fontSize))}px is ${r1(feed)}px on a phone: only for side notes`, el);
-          const r = rects[0];
-          const hit = [0.25, 0.5, 0.75].map((f) => document.elementFromPoint(r.left + (r.right - r.left) * f, (r.top + r.bottom) / 2));
+          // The same size is not the same letter: an elegant serif at 36px has far smaller letters than a plain sans.
+          pen.font = `${css(el).fontStyle} ${css(el).fontWeight} ${css(el).fontSize} ${css(el).fontFamily}`;
+          const low = css(el).textTransform === 'uppercase' || !/\p{Ll}/u.test(ownText(el) ? el.textContent : '') ? 0 : (pen.measureText('x').actualBoundingBoxAscent * 390) / W;
+          if (low && low < 5.8 && feed >= 9) add('look', 'small letters', `${tag}the small letters are ${r1(low)}px high on a phone (6 or more reads well): this typeface needs a larger size`, el);
+          const hit = [rects[0], rects.at(-1)].flatMap((r) => [0.25, 0.5, 0.75].flatMap((f) => [0.5, 0.72].map((d) => document.elementFromPoint(r.left + (r.right - r.left) * f, r.top + (r.bottom - r.top) * d))));
           const lid = hit.find((h) => h && h !== el && !h.contains(el) && !el.contains(h) && (['IMG', 'VIDEO', 'CANVAS'].includes(h.tagName) || rgba(css(h).backgroundColor)[3] > 0.5));
           if (lid) add('fix', 'covered', `${tag}text is covered by ${name(lid)}`, el);
         } else if (boxy(el) || ['IMG', 'VIDEO', 'CANVAS'].includes(el.tagName)) ink.push(box(el));
@@ -709,8 +734,62 @@
         add(Math.abs(sides[0] - sides[1]) <= 24 ? 'fix' : 'look', 'symmetry', `${tag}margins differ: ${Math.round(sides[0])}px left, ${Math.round(sides[1])}px right`);
       const ends = free(ink, 'top', 'bottom', at.top, at.bottom);
       if (ends && Math.abs(ends[0] - ends[1]) > 24) add('look', 'symmetry', `${tag}margins differ: ${Math.round(ends[0])}px above, ${Math.round(ends[1])}px below`);
+      // The sums of a layout: each size is clearly another size, and edges either meet or are clearly apart.
+      const ladder = [...steps.keys()].sort((a, b) => b - a);
+      for (let i = 1; i < ladder.length; i += 1)
+        if (ladder[i - 1] / ladder[i] < 1.2) add('look', 'size steps', `${tag}${ladder[i - 1]}px and ${ladder[i]}px are nearly the same size: make them one, or a clear step apart (x 1.25 to x 1.6)`, steps.get(ladder[i]));
+      if (ladder.length > 1 && ladder[0] / ladder.at(-1) < 2) add('look', 'size steps', `${tag}nothing is clearly the largest: ${ladder[0]}px against ${ladder.at(-1)}px`, steps.get(ladder[0]));
+      const sorted = edges.sort((a, b) => a[0] - b[0]);
+      for (let i = 1; i < sorted.length; i += 1) {
+        const apart = sorted[i][0] - sorted[i - 1][0];
+        if (apart > 3 && apart < 20) add('look', 'edges', `${tag}two left edges ${Math.round(apart)}px apart (${Math.round(sorted[i - 1][0])} and ${Math.round(sorted[i][0])}): let them meet`, sorted[i][1]);
+      }
+      sums.push({ sizes: ladder, edges: [...new Set(sorted.map(([x]) => Math.round(x)))] });
       if (words > 45) add('look', 'words', `${tag}${words} words: a post is read in two seconds`);
+      // Several small things together are a picture too: four keys in a row.
+      const drawn = inside.filter((el) => ['IMG', 'VIDEO', 'CANVAS', 'svg'].includes(el.tagName) || css(el).backgroundImage.includes('url('));
+      if (drawn.reduce((sum, el) => sum + (box(el).width >= W * 0.15 ? box(el).width * box(el).height : 0), 0) > W * H * 0.1) seenPicture = true;
+
+      // Habits of pictures made by a machine (references/picture-slop.md). Counted on 24 real flyers, cards and infographics.
+      const read = inside.filter((el) => texts.includes(el) && !el.closest('[aria-hidden=true]'));
+      const count = (el) => (el.textContent.trim().match(/[\p{L}\p{N}]+/gu) ?? []).length;
+      const report = (check, message, els) => {
+        for (const el of els) add('look', check, tag + message, el);
+      };
+      // A label: a box of its own around a few words. Cells of a table are not labels.
+      const labels = inside.filter((el) => boxy(el) && !el.closest('table,[aria-hidden=true]') && count(el) > 0 && count(el) <= 8 && box(el).width * box(el).height < W * H * 0.2 && ![...el.querySelectorAll('*')].some((c) => shown.has(c) && boxy(c) && count(c)));
+      if (labels.length > 2) report('labels', 'three or more boxes, ribbons or badges around a few words: everything shouts, nothing is heard', labels);
+      const SIGN = /^(?:\p{Extended_Pictographic}|[\u2713\u2714\u2715-\u2718\u2605\u2606\u2665\ufe0f\u200d\s])+/u;
+      const sign = (text) => SIGN.test(text) && !/^[\s©®™↗→←↑↓]+/u.test(text);
+      const iconed = new Set();
+      for (const el of inside) {
+        if (el.matches('svg,img') ? box(el).width <= W * 0.11 : ownText(el) && sign(el.textContent.trim()) && !count(el) && box(el).width <= W * 0.11) {
+          let line = el.parentElement;
+          if (line && !count(line)) line = line.parentElement; // the icon in a circle of its own
+          if (line && line !== page && line !== document.body && count(line) > 0 && count(line) <= 20) iconed.add(line);
+        } else if (read.includes(el) && count(el) && (sign(el.textContent.trim()) || sign(getComputedStyle(el, '::before').content.replace(/^"|"$/g, '')))) iconed.add(el);
+      }
+      const lines = [...iconed].filter((el) => ![...iconed].some((other) => other !== el && el.contains(other)));
+      if (lines.length > 2) report('icon list', 'a small icon in front of every line: the words already say it', lines);
+      // "Great people • Great food • Great vibes": short parts, no number, no fact.
+      const slogans = inside.filter((el) => {
+        const text = el.textContent.trim().replace(/\s+/g, ' ');
+        if (!text || text.length > 90 || /\d|@|www|\.\w/.test(text) || el.closest('[aria-hidden=true]')) return false;
+        const parts = text.split(/\s*[•·|★☆✦♥❤◆]\ufe0f?\s*|[.!]\s+|[.!]$/u).filter((p) => /\p{L}/u.test(p));
+        return parts.length > 2 && parts.every((p) => p.split(' ').length <= 3);
+      });
+      report('slogan', 'three short praises in a row: they fit every company and say nothing', slogans.filter((el) => !slogans.some((other) => other !== el && el.contains(other))));
+      const apart = (list) => list.reduce((kept, c) => (kept.some((k) => Math.hypot(k[0] - c[0], k[1] - c[1], k[2] - c[2]) < 60) ? kept : [...kept, c]), []);
+      const largest = Math.max(0, ...read.map((el) => px(css(el).fontSize)));
+      const big = read.filter((el) => px(css(el).fontSize) >= largest * 0.6);
+      const [loud, inks] = [apart(big.map((el) => rgba(css(el).color))), apart(read.map((el) => rgba(css(el).color)))];
+      if (loud.length > 2) report('letter colours', `the headline has ${loud.length} colours`, big);
+      else if (inks.length > 4) report('letter colours', `letters in ${inks.length} colours`, read);
+      const again = new Map();
+      for (const el of read) if (count(el) >= 4) again.set(el.textContent.trim().toLowerCase().replace(/\s+/g, ' '), [...(again.get(el.textContent.trim().toLowerCase().replace(/\s+/g, ' ')) ?? []), el]);
+      for (const same of again.values()) if (same.length > 2) add('fix', 'said again', `${tag}the same sentence stands there ${same.length} times`, same[0]);
     });
+    if (pages.length && !seenPicture) add('look', 'no picture', 'nothing to look at but words: in a feed the picture stops people, the words come after it');
   }
 
   // ---- 9. The look nobody chose: habits of generated pages. Each can be right; several together say that nobody decided.
@@ -751,5 +830,5 @@
   if (!o.canvas && screens > 12) add('look', 'length', `the page is ${Math.round(screens)} screens long`);
 
   const order = { fix: 0, look: 1 };
-  return { seen: all.length, findings: [...found.values()].sort((a, b) => order[a.level] - order[b.level] || b.count - a.count) };
+  return { seen: all.length, ...(sums.length && { sums }), findings: [...found.values()].sort((a, b) => order[a.level] - order[b.level] || b.count - a.count) };
 }

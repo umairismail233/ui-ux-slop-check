@@ -59,6 +59,8 @@ The first line decides whether the rest is read. Write three that go in **differ
 - what an ordinary day looks like afterwards
 - the opinion that costs something
 
+For a headline on a picture, one of the three is **two halves**: the picture says one, the words the other ([post-words.md](post-words.md)).
+
 Give each one four tests: does the right reader feel seen and the wrong one pass by? Is it true as it stands, read alone? Does it still fit with a competitor's name under it (then it is out)? Do I want the second line? Take the best one and keep the second for the author.
 
 ## 6. Line by line

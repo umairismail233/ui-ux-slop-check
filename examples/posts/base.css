@@ -1,0 +1,10 @@
+/* The sums of a picture 1080 wide: unit 15, margin 75, 12 columns of 50 with 30 between (layout-math.md). */
+@font-face{font-family:G;src:url(../../plugins/ui-check/skills/ui-check/assets/starter/fonts/gabarito.woff2);font-display:block;font-weight:400 900}
+@font-face{font-family:D;src:url(../../plugins/ui-check/skills/ui-check/assets/starter/fonts/funnel-display.woff2);font-display:block;font-weight:300 800}
+@font-face{font-family:S;src:url(../../plugins/ui-check/skills/ui-check/assets/starter/fonts/schibsted-grotesk.woff2);font-display:block;font-weight:400 900}
+*{box-sizing:border-box;margin:0;padding:0}
+body{position:relative;overflow:hidden;width:1080px}
+body *{font-variant-numeric:lining-nums}
+svg,img{display:block}
+h1,h2,p{text-box:trim-both cap alphabetic}
+.a{position:absolute}

@@ -21,7 +21,7 @@ jobs:
       - name: ui-check finds every planted fault
         run: node plugins/ui-check/skills/ui-check/scripts/measure.mjs --self-test
       - name: ux-check finds every planted fault
-        run: node plugins/ux-check/skills/ux-check/scripts/walk.mjs --self-test
+        run: node plugins/ux-check/skills/ux-check/scripts/walk.mjs --self-test && node plugins/ux-check/skills/ux-check/scripts/words.mjs --self-test
       - name: the gate passes a good page and refuses a bad one
         shell: bash
         run: |

@@ -42,7 +42,9 @@ Then say what you want in your own words:
 | "Why does nobody press the button?" | walks from the first screen to the button and names the place where people stop |
 | "Write a landing page for this" | asks for the facts, then writes three different beginnings |
 | "Which colours and font fit us?" | shows palettes and fonts that fit, with readable text checked |
-| "Make a LinkedIn post about this" | draws the picture at the right size and measures it before you see it |
+| "Make a LinkedIn post about this" | finds the idea first, draws it at the right size, and measures it before you see it |
+| "Take the AI look out of this flyer" | keeps your name, logo, photos and facts, and repairs the layout |
+| "Check the words of this post" | lists the lines any company could have written, and the claims without a source |
 
 ## What is AI slop?
 
@@ -121,6 +123,21 @@ On about half of those 20 pages we found no animation library in the code. What 
 <img src="assets/premium-night-to-morning.png" width="100%" alt="Three screens of the same page. Thursday night: a dark page with lit yellow windows for each shift and one empty. While scrolling, the empty window lights up. At the end the page turns yellow like the morning, with the form.">
 
 [The page](examples/brand) uses no library. The skill brings six open-licence fonts, five ready scenes, and a list of 12 libraries with licence, size, and when not to use them: [premium.md](plugins/ui-check/skills/ui-check/references/premium.md).
+
+## Social posts: the idea first, then the sums
+
+A tidy post is still nobody's post. So before it draws, `ui-check` names the picture everybody in the trade uses, and leaves it. Then it looks for one picture that carries the offer. Only after that come the grid, the sizes and the check.
+
+<img src="assets/posts-before-after.jpg" width="100%" alt="Three invented shops, two posts each. Above, tidy posts: a croissant on yellow, a bicycle under Flat tyre, a padlock under Locked out. Below, the same facts with an idea: a croissant as the moon over Still up? So are we, the word Psssssss getting smaller like a flat tyre, and a keyhole that shows the key lying inside on the table.">
+
+[Five posts to open and measure](examples/posts), all for invented shops.
+
+```bash
+npx -y github:umairismail233/ui-ux-slop-check ui --post portrait --strict post.html
+npx -y github:umairismail233/ui-ux-slop-check words post.txt
+```
+
+The check finds crowding, small letters and uneven edges. It cannot tell whether an idea is good: that stays with you.
 
 ## The two skills
 
@@ -238,6 +255,7 @@ Each script has pages with planted faults and a clean page. It has to find every
 ```bash
 node plugins/ui-check/skills/ui-check/scripts/measure.mjs --self-test
 node plugins/ux-check/skills/ux-check/scripts/walk.mjs --self-test
+node plugins/ux-check/skills/ux-check/scripts/words.mjs --self-test
 ```
 
 Found slop that they miss? [Send the page or a picture](https://github.com/umairismail233/ui-ux-slop-check/issues/new?template=missed-slop.yml). It can become the next planted fault. More in [CONTRIBUTING.md](CONTRIBUTING.md).
@@ -250,12 +268,20 @@ The scripts are our own. Parts of the method come from these MIT-licensed skills
 | --- | --- | --- |
 | ui-check | [vercel-labs/web-interface-guidelines](https://github.com/vercel-labs/web-interface-guidelines) | interface rules |
 | ui-check | [emilkowalski/skills](https://github.com/emilkowalski/skills) | worst-case data, things that jump |
+| ui-check | [crawfordxx/xiaoma-durex-copywriter](https://github.com/crawfordxx/xiaoma-durex-copywriter) | two meanings, one step from picture to offer |
+| ui-check | [mankidev/antialgorithm](https://github.com/mankidev/antialgorithm) | name the usual answer and leave it |
+| ui-check | [victorzhang016-code/victor-design](https://github.com/victorzhang016-code/victor-design) | one way of making, chosen from the subject |
 | ux-check | [aniusch/human-interfaces](https://github.com/aniusch/human-interfaces) | four questions at every action |
 | ux-check | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) | so what, says who, ideas for copywriting |
 | ux-check | [Trystan-SA/product-engineer-skills](https://github.com/Trystan-SA/product-engineer-skills) | what the way to the goal costs |
 | ux-check | [45ck/hci-review-skill](https://github.com/45ck/hci-review-skill) | when it goes wrong, one name for one thing |
 | ux-check | [cuellarfr/design-skills](https://github.com/cuellarfr/design-skills) | what people expected at each step |
 | ux-check | [yaxeen/storytelling-skills](https://github.com/yaxeen/storytelling-skills) | one promise from picture to page |
+| ux-check | [crawfordxx/xiaoma-durex-copywriter](https://github.com/crawfordxx/xiaoma-durex-copywriter) | the headline that says half |
+| ux-check | [Yuzzyuk/marketing-os](https://github.com/Yuzzyuk/marketing-os) | picture, headline and line under it each say something else |
+| ux-check | [srstomp/copyskills](https://github.com/srstomp/copyskills) | a verdict first, a new line for each weak one |
+| ux-check | [boringmarketer/boring-marketing-skills](https://github.com/boringmarketer/boring-marketing-skills) | the same promise on both sides of the link |
+| ux-check | [social-media-skills/skills](https://github.com/social-media-skills/skills) | several beginnings, true before strong |
 
 The exact versions are in [NOTICE.md](NOTICE.md), the licence texts in each skill's `licenses` folder. These projects did not take part in this one.
 
