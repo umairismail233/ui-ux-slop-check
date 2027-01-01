@@ -179,7 +179,7 @@ const STOCK = /\b(unlock(s|ing)?|revolutioni[sz]\w+|seamless(ly)?|cutting[- ]edg
 const CLAIM = /(\b\d[\d,.]*\s?(k|m|million|billion|thousand)?\+|\b\d+(\.\d+)?x\b(?! ?\d)|#1\b|\bnumber one\b|\b\d{2,3}(\.\d+)?\s?%(?! (off|discount|vat|tax|deposit))|\b(trusted|loved|used) by\b)/i;
 const SOURCE = /\b(source|study|survey|according to|research|measured|report|as of|since (19|20)\d\d|counted)\b/i;
 const PRESSURE = /\b(don['’]?t miss|hurry|last chance|act now|before it['’]?s too late|limited[- ]time|ends (soon|today|tonight)|only \d+ (\w+ )?(left|remaining)|selling fast)\b/i;
-const UNFINISHED = /lorem ipsum|\bTODO\b|\bTBD\b|\[NEED|\[object Object\]|\{\{|\bundefined\b|\bNaN\b|your (text|headline|title) (goes )?here/;
+const UNFINISHED = /[Ll]orem ipsum|\[(?:[Yy]our|[Ii]nsert|[Aa]dd|[Cc]ompany|[Nn]ame|[Cc]ity|[Dd]ate)\b[^\]]{0,40}\]|\b[Rr]eplace this text\b|^(?:Certainly|Sure|Of course)[!,.] Here(?: is|['’]s)\b|\bTODO\b|\bTBD\b|\[NEED|\[object Object\]|\{\{|\bundefined\b|\bNaN\b|your (text|headline|title) (goes )?here/;
 const VAGUE = /^(learn|read|see|find out|discover|show) more\b.{0,3}$|^(click|tap|press) here$|^(submit|more|here|ok|go|send)$/i;
 // A note from the author to the writer that ended up on the page.
 const DOWN = /\b(has|have|had|with|are|is) (no|zero) (customers?|clients?|users?|reviews?|testimonials?|proof|numbers|results|figures)\b|\bno (customers?|clients?|users?|reviews?|testimonials?)\b[^.]{0,30}\byet\b|\b(isn['’]?t|is not|not) (finished|built|ready) yet\b/i;

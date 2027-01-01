@@ -4,12 +4,16 @@
 
 A repair stays the same post. In 1.9.0 our pictures showed new posts with new headlines, and that is not what somebody wants who brings a flyer with the AI look. Every check had passed. So we asked what the checks are worth, and held them against the votes of designers.
 
-- **ui-check 1.19.0**
+- **ui-check 1.20.0**
   - `--before <old picture>`: how much of the old colours and of the detail is left. `another post` and `emptied` are faults, also in `--strict`.
   - [picture-slop.md](plugins/ui-check/skills/ui-check/references/picture-slop.md): every part is marked STAYS or CHANGES first; old and new are compared one question at a time, in three rounds at most. The headline may get better words, the post stays.
   - Our advice "calm is good" is gone. Designers preferred the emptier picture in only 41 of 100 clear cases. Now: rich in the picture, calm under the words.
-  - New fault: two texts that run into each other. A false alarm is gone: two lines set to the same width may differ a little in size.
-- **ux-check 2.9.1:** in a repair the old headline is the first candidate.
+  - Then our own repaired flyers still had two lines that stuck together, and every check had passed. The cause was a rule of ours: "15 to 30 px" under a line of any size. Large letters need more, so the room is now measured in heights of the capitals.
+  - So we broke eight good posts on purpose, in 40 ways, and looked at what passed. Of 198 faults a person can see, the gate stopped 125 before. Now it stops 193 and names the other five for the eye; with the newer kinds it is 252 of 252 noticed. None of the eight good posts is accused. New faults: tight lines, texts that run into each other, text at or across an edge, letters that touch, are squashed, lean or have a thick line around them, a strip between two areas, centred text beside the middle, a list with one odd gap, a blurred photo, a background picture that is not there, words that only hold a place.
+  - Words drawn in an SVG were not read at all in a post. Now they are. A drawing that lies over the words is seen too.
+  - We know of more that still passes on web pages, text lying on text for one. That is next.
+  - Two false alarms are gone: text on a page whose colours change while it is measured, and two lines set to the same width that differ a little in size.
+- **ux-check 2.9.2:** in a repair the old headline is the first candidate. "Lorem ipsum" with a capital L, "[Your company]" and the opening line of a chatbot ("Certainly! Here is …") are unfinished text now; they passed before.
 - [research/posts.md](research/posts.md): all sources, what each one changed, our count on 643 AI-made pictures, and a script to do it again.
 - [Three repaired flyers](examples/repair) for invented shops.
 

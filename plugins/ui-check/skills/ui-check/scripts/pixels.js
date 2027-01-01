@@ -29,6 +29,7 @@ async (picture) => {
     const range = document.createRange();
     const rects = [...t.el.childNodes].filter((n) => n.nodeType === 3 && n.data.trim()).flatMap((n) => (range.selectNodeContents(n), [...range.getClientRects()]));
     const here = rects.filter((r) => r.width > 2 && r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth);
+    if (t.ground !== undefined && t.ground !== window.__uiGround(t.el)) { done.push({ weakest: 99, need: t.need, name: t.name, moving: true }); return false; }
     if (!here.length || here.length < rects.length / 2) return true;
     const values = [];
     const touchable = getComputedStyle(t.el).pointerEvents !== 'none';

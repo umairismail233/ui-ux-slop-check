@@ -411,8 +411,17 @@ async function check(browser, { url, width, canvas, device }) {
       const full = await run('Math.min(document.scrollingElement.scrollHeight, 16000)');
       if (canvas.each && full > height) await cdp('Emulation.setDeviceMetricsOverride', { width, height: full, deviceScaleFactor: sharp, mobile: false });
     }
+    // Every picture once more, from the cache: is it there, and how many pixels has it really? (A srcset hides that.)
+    await run(`(async () => { const urls = new Set();
+      for (const el of document.querySelectorAll('*')) { if (el.tagName === 'IMG' && el.currentSrc) urls.add(el.currentSrc);
+        for (const part of [null, '::before', '::after']) for (const m of getComputedStyle(el, part).backgroundImage.matchAll(/url\\("([^"]+)"\\)/g)) urls.add(m[1]); if (urls.size > 150) break; }
+      window.__uiPictures = {};
+      const ask = (url) => new Promise((done) => { const i = new Image(); i.onload = () => done((window.__uiPictures[url] = [i.naturalWidth, i.naturalHeight])); i.onerror = () => done((window.__uiPictures[url] = 0)); i.src = url; });
+      await Promise.race([Promise.all([...urls].map(ask)), new Promise((r) => setTimeout(r, 2500))]); })()`);
+    // A drawing that lets the mouse through still lies on top of the words.
+    if (canvas) await run(`(() => { const s = new CSSStyleSheet(); s.replaceSync('*{pointer-events:auto!important}svg *{pointer-events:visiblePainted!important}'); document.adoptedStyleSheets = [...document.adoptedStyleSheets, s]; })()`);
     const { findings, seen, sums } = await run(`(${inPage})(${JSON.stringify({ ...config, canvas, ...(device && { touch: finger }) })})`);
-    if (seen < 2) throw new Error('the page is empty');
+    if (seen < (canvas ? 1 : 2)) throw new Error('the page is empty');
 
     if (feel && !canvas && (!device || [390, 1366].includes(width))) {
       const { data } = await cdp('Page.captureScreenshot', { format: 'png' });
@@ -525,7 +534,15 @@ async function check(browser, { url, width, canvas, device }) {
     const texts = await run('window.__uiOver.length');
     if (texts) {
       await run(`(() => { document.activeElement?.blur(); const sheet = new CSSStyleSheet();
-        sheet.replaceSync('*,*::before,*::after{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;transition:none!important}');
+        sheet.replaceSync('*,*::before,*::after{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;-webkit-text-stroke-color:transparent!important;transition:none!important}text,tspan{fill:transparent!important;stroke:transparent!important}');
+        const still = new CSSStyleSheet(); still.replaceSync('*,*::before,*::after{transition:none!important}'); document.adoptedStyleSheets = [...document.adoptedStyleSheets, still];
+        // A page that plays a scene changes its colours. So the ink is read again right before each photograph, and a place that changed in between does not count.
+        window.__uiGround = (el) => { let all = ''; for (let e = el; e; e = e.parentElement) { const s = getComputedStyle(e); all += s.backgroundColor + s.backgroundImage + s.opacity; } return all; };
+        window.__uiInk = () => { sheet.disabled = true; const pen = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+          for (const t of window.__uiOver) { if (t.fixed && t.el.isConnected) { const s = getComputedStyle(t.el); const value = t.el instanceof SVGElement ? s.fill : s.webkitTextFillColor;
+              if (value !== t.value && !value.startsWith('url')) { pen.clearRect(0, 0, 1, 1); pen.fillStyle = value; pen.fillRect(0, 0, 1, 1); const [r, g, b, a] = pen.getImageData(0, 0, 1, 1).data; if (a) t.inks = [[r, g, b, a / 255]]; t.value = value; } }
+            t.ground = window.__uiGround(t.el); }
+          sheet.disabled = false; };
         document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
         for (const { el } of window.__uiOver) for (let e = el; e; e = e.parentElement) if (getComputedStyle(e).backgroundClip === 'text') e.style.setProperty('background-image', 'none', 'important'); })()`);
       let unread = texts;
@@ -537,7 +554,7 @@ async function check(browser, { url, width, canvas, device }) {
           await Promise.race([Promise.allSettled(open.map((m) => m.decode())), new Promise((r) => setTimeout(r, 1500))]); return true; })()`);
         if (!moved) break;
         const weak = (t) => t.weakest < t.need - 0.05;
-        const read = async () => run(`(${inPixels})(${JSON.stringify((await cdp('Page.captureScreenshot', { format: 'png' })).data)})`);
+        const read = async () => (await run('window.__uiInk()'), run)(`(${inPixels})(${JSON.stringify((await cdp('Page.captureScreenshot', { format: 'png' })).data)})`);
         await run('void (window.__uiBefore = [...window.__uiOver])');
         let seen = await read();
         // A page may answer the scroll late, on a slow computer above all. A fault is still there on a second photograph; a passing moment is not.
@@ -591,7 +608,7 @@ if (selfTest)
   for (const file of ['post-bad.html', 'post-loud.html', 'post-good.html'])
     jobs.push({ url: pathToFileURL(join(HERE, 'fixtures', file)).href, width: 1080, canvas: asCanvas('portrait', '.page') });
 if (selfTest)
-  for (const file of ['post-one.html', 'post-one-bad.html'])
+  for (const file of ['post-one.html', 'post-one-bad.html', 'post-two-bad.html'])
     jobs.push({ url: pathToFileURL(join(HERE, 'fixtures', file)).href, width: 1080, canvas: asCanvas('portrait') });
 if (selfTest) for (const file of ['repair-good.jpg', 'repair-another.jpg', 'repair-empty.jpg']) jobs.push({ url: pathToFileURL(join(HERE, 'fixtures', file)).href, width: 0, place: 'the size of a phone', type: 'image/jpeg', picture: true });
 if (selfTest) for (const file of ['brand.html', 'brand-look.html']) jobs.push({ url: pathToFileURL(join(HERE, 'fixtures', file)).href, width: 1366 });
@@ -635,6 +652,13 @@ if (selfTest && browser) {
   if (!of('post-one-bad.html').some((f) => f.check === 'edge')) missed.push('post: words over the edge');
   expected.push('post: texts touch');
   if (!of('post-one-bad.html').some((f) => f.check === 'texts touch')) missed.push('post: texts touch');
+  expected.push('post: tight lines');
+  if (!of('post-one-bad.html').some((f) => f.check === 'tight lines')) missed.push('post: tight lines');
+  const two = of('post-two-bad.html').map((f) => `${f.check}: ${f.message}`);
+  for (const c of ['letters touch', 'squashed letters', 'crooked', 'outlined letters', 'pictures: picture has too few', 'pictures: picture in the background', 'sliver', 'across an edge', 'tight edge', 'spacing', 'text size', 'contrast', 'raw values', 'symmetry: centred text']) {
+    expected.push(`post: ${c}`);
+    if (!two.some((t) => t.startsWith(c))) missed.push(`post: ${c}`);
+  }
   // A repair beside the old post: a good one, a new post, and one with hardly anything left.
   wrong.push(...of('repair-good.jpg').filter((f) => f.level === 'fix'));
   for (const [file, check] of [['repair-another.jpg', 'another post'], ['repair-empty.jpg', 'emptied']]) {

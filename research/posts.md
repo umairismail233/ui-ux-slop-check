@@ -59,6 +59,18 @@ Of TASTE, DesignLab, DesignTaste and Haraguchi we read the papers, not every pag
 
 **More sources:** the sums of a post in [layout-math.md](../plugins/ui-check/skills/ui-check/references/layout-math.md), 22 good posts in [loved-posts.md](../plugins/ui-check/skills/ui-check/references/loved-posts.md), words and decisions in [evidence.md](../plugins/ux-check/skills/ux-check/references/evidence.md), home pages in [README.md](README.md).
 
+## We broke our own posts
+
+Our repaired flyers had two lines that stuck together, and every check had passed. A person saw it at once. So we took eight good posts, planted 40 kinds of fault a person sees (a line too close, letters that touch, a stretched photo, text half on a band), and counted what the gate said (2027-01-02).
+
+| Faults of the first 32 kinds that can be seen in the picture: 198 | Before | Now |
+| --- | --- | --- |
+| The gate stops it | 125 | 193 |
+| Only a line for the eye | not counted | 5 |
+| Good posts accused | 0 of 8 | 0 of 8 |
+
+These are faults we thought of, in posts we made. The next one may be of a kind nobody has thought of: then tell us. On web pages the same test still finds faults that pass.
+
 ## What nobody has shown yet
 
 That a post repaired with this skill sells more. For that, somebody has to run the old and the new one against each other on real people. When you do, tell us in an issue.

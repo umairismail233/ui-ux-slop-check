@@ -11,7 +11,8 @@ For every post, flyer, invitation, notice, infographic. Nothing is placed by eye
 | margin on all sides | 5 (never under 4) | 75 |
 | column, 12 of them | 3 1/3 | 50 |
 | space between columns | 2 | 30 |
-| gap inside a group | 1 to 2 | 15 to 30 |
+| gap inside a group of small text (up to 51 px) | 1 to 2 | 15 to 30 |
+| gap under a large line | **at least 0.4 of the height of its capitals**, better 0.45 | capitals 75 high: 30; 150 high: 60 to 75 |
 | gap between groups | 3 to 5, at least twice the gap inside | 45 to 75 |
 
 The sum: 12 x 50 + 11 x 30 + 2 x 75 = 1080. Columns begin at **75, 155, 235, 315, 395, 475, 555, 635, 715, 795, 875, 955**. Every left edge of a text is one of these, or 2 u inside a panel whose own edge is on a third or a half. Two or three edges are enough for a whole picture.
@@ -47,7 +48,7 @@ h1, h2, p { text-box: trim-both cap alphabetic; }
 ```
 
 - Old style figures (1 2 3 that hang under the line) only in running text. A price: `font-variant-numeric: lining-nums`, written after `font`.
-- Two lines that stand over each other need at least 1 u between the lowest tail and the next capital.
+- **Lines need air in proportion to their letters.** Two different texts: at least 0.4 of the height of the larger capitals between them. Two lines of one heading: at least 0.25. 30 px is right under text of 51 px and far too little under a headline of 200 px: we made that mistake in three posts, and no check saw it. Now `tight lines` does.
 - No two letters may touch: less negative letter-spacing at heavy weights.
 
 ## 5. Ready to start from (1080 px wide)
@@ -87,6 +88,7 @@ Not "it looks fine": answer each line with a number or with what you see, on the
 | **One picture, not a board of boxes** | fields flow into each other: a shared ground, a heading across the whole width, a thing that stands over an edge. Four fields of the same weight beside each other look like a form |
 | **Order of importance** | what, when, where and how much stand on the upper steps of the ladder; the place is never the smallest line |
 | **Alignment** | every text begins on one of two or three edges, or on one middle line |
+| **Air** | between any two lines at least 0.4 of the height of the larger capitals (0.25 inside one heading) |
 | **Closeness** | what belongs together has at most half the gap to the next group |
 | **Contrast** | 4.5 : 1 for text, and the point still shows when you take the colour away (grey picture) |
 | **Balance** | the weight of left and right feels even; text on one side needs a picture on the other |

@@ -68,7 +68,7 @@ node "<skill folder>/scripts/measure.mjs" post.html --post portrait --grid --sha
 node "<skill folder>/scripts/measure.mjs" carousel.html --post portrait --each .page --out <folder>
 ```
 
-It saves the PNG and a small `-phone.png` in the size people really see, and names what is wrong: size, text under the app's buttons, text too small, covered text, unequal margins, contrast, too many words, and the habits of machine-made pictures (labels, icon list, slogan, letter colours, the same sentence again, no calm place), and sums that nearly fit (size steps, edges). An agent that follows orders adds `--strict`: three tasks at a time until `RESULT: PASS`. Use `--sharp 1` where a platform asks for the exact size.
+It saves the PNG and a small `-phone.png` in the size people really see, and names what is wrong: size, text under the app's buttons, text too small, covered text, unequal margins, contrast, too many words, lines without air between them, text at or across an edge, letters that touch or are squashed, a blurred or missing photo, and the habits of machine-made pictures (labels, icon list, slogan, letter colours, the same sentence again, no calm place), and sums that nearly fit (size steps, edges). An agent that follows orders adds `--strict`: three tasks at a time until `RESULT: PASS`. Use `--sharp 1` where a platform asks for the exact size.
 
 Fix every [fix]. A [look] is decided on the picture.
 
@@ -78,6 +78,7 @@ Open the `-phone.png` **first**, with the Read tool, and the `-grid.png` last (d
 
 - What do you see in two seconds? Is it the one idea? Cover the words, then the picture: does each say only half?
 - Beside the two nearest posts of [loved-posts.md](loved-posts.md): what is weaker in yours? Repair that first.
+- **Go down the picture line by line: has each line air above and below?** Say the gap under the headline in px and the height of its capitals.
 - Can every word be read without zooming?
 - Fold it down the middle: do both sides weigh the same?
 

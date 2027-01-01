@@ -40,6 +40,38 @@
   const ownText = (el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.data.trim());
   const inFlow = (el) => !['absolute', 'fixed', 'sticky'].includes(css(el).position) && css(el).float === 'none';
   const parentOf = (el) => el.parentElement ?? el.getRootNode()?.host ?? null;
+  const drawnText = (el) => el.tagName === 'text' || el.tagName === 'tspan'; // words inside an SVG
+  // Turned, stretched or made smaller by transform: what a person sees is not what font-size says.
+  const shapes = new Map([[null, [1, 0, 0, 1]]]);
+  const linear = (el) => {
+    if (shapes.has(el)) return shapes.get(el);
+    let m = linear(parentOf(el));
+    if (el instanceof SVGGraphicsElement && el.tagName !== 'svg') {
+      const c = el.getScreenCTM();
+      if (c) m = [c.a, c.b, c.c, c.d];
+    } else {
+      const s = css(el);
+      const own = [];
+      const turn = /^(-?[\d.]+)deg$/.exec(s.rotate);
+      const grow = /^(-?[\d.]+)(?: (-?[\d.]+))?$/.exec(s.scale);
+      if (turn) own.push([Math.cos((turn[1] * Math.PI) / 180), Math.sin((turn[1] * Math.PI) / 180), -Math.sin((turn[1] * Math.PI) / 180), Math.cos((turn[1] * Math.PI) / 180)]);
+      if (grow) own.push([+grow[1], 0, 0, +(grow[2] ?? grow[1])]);
+      if (s.transform !== 'none') {
+        const t = new DOMMatrixReadOnly(s.transform);
+        own.push([t.a, t.b, t.c, t.d]);
+      }
+      for (const [a, b, c, d] of own) m = [m[0] * a + m[2] * b, m[1] * a + m[3] * b, m[0] * c + m[2] * d, m[1] * c + m[3] * d];
+    }
+    shapes.set(el, m);
+    return m;
+  };
+  /** How much wider, how much higher, and turned by how many degrees. */
+  const shape = (el) => {
+    const [a, b, c, d] = linear(el);
+    return { wide: Math.hypot(a, b), high: Math.hypot(c, d), turn: (Math.atan2(b, a) * 180) / Math.PI };
+  };
+  const sizeOf = (el) => px(css(el).fontSize) * shape(el).high;
+  const alignOf = (el) => (drawnText(el) ? { middle: 'center', end: 'right' }[css(el).textAnchor] ?? 'left' : css(el).textAlign);
 
   // ---- colours, through a canvas so every notation ends as red, green, blue, alpha
   const ctx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', {
@@ -56,6 +88,10 @@
       parsed.set(value, [r, g, b, a / 255]);
     }
     return parsed.get(value);
+  };
+  const inkOf = (el) => {
+    const fill = drawnText(el) ? css(el).fill : css(el).webkitTextFillColor;
+    return rgba(fill && !fill.startsWith('url') && (drawnText(el) || rgba(fill)[3] > 0) ? fill : css(el).color);
   };
   const over = (top, under) => {
     const a = top[3] + under[3] * (1 - top[3]);
@@ -100,6 +136,9 @@
   // Words moved out of sight so that an icon stands in their place: nobody reads them on the screen.
   const replaced = (el) => Math.abs(px(css(el).textIndent)) > 500 || px(css(el).fontSize) < 1;
   const texts = all.filter((el) => ownText(el) && el.tagName !== 'svg' && !replaced(el));
+  // In a picture for a post the words are often drawn.
+  const drawnTexts = o.canvas ? all.filter((el) => el.tagName === 'svg').flatMap((svg) => [...svg.querySelectorAll('text,tspan')]).filter((el) => ownText(el) && !el.closest('defs,symbol,clipPath,mask') && box(el).width > 1 && el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) : [];
+  texts.push(...drawnTexts);
 
   // ---- 1. Nothing past the edge of the screen
   const spill = document.scrollingElement.scrollWidth - vw;
@@ -414,6 +453,29 @@
     if (!balanced && rows.length > 1 && rows.at(-1).length === 1 && rows.slice(0, -1).every((words) => words.length > 2))
       ranked('look', 'last line', 'one word alone on the last line', /^H/.test(el.tagName) ? 0 : 1, `"${rows.at(-1)[0]}" under ${name(el)}`);
   }
+  // Letters that run into each other, and letters pulled out of their shape.
+  // Well-made pages set large headings at -0.02 to -0.05em (linear.app, stripe.com, vercel.com): that is closeness, no fault.
+  for (const el of texts) {
+    if (el.closest('[aria-hidden=true]')) continue;
+    const s = css(el);
+    const words = [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data).join(' ').trim();
+    const room = px(s.letterSpacing);
+    if (room < px(s.fontSize) * -0.07 && words.length > 2) {
+      ctx.font = `${s.fontStyle} ${s.fontWeight} ${s.fontSize} ${s.fontFamily}`;
+      const said = s.textTransform === 'uppercase' ? words.toUpperCase() : words;
+      const sides = new Map([...new Set(said)].map((c) => [c, ctx.measureText(c)]));
+      const pairs = [...said].slice(1).map((c, i) => [said[i], c]).filter((p) => p.every((c) => /[\p{L}\p{N}]/u.test(c)));
+      const meet = (extra) => pairs.filter(([a, b]) => sides.get(a).width - sides.get(a).actualBoundingBoxRight - sides.get(b).actualBoundingBoxLeft + extra < 0).length / (pairs.length || 1);
+      if (meet(room) > 0.3) add('fix', 'letters touch', `letters run into each other (letter-spacing ${(room / px(s.fontSize)).toFixed(2)}em)`, el);
+    }
+    const { wide, high, turn } = shape(el);
+    if (high > 0 && Math.abs(wide / high - 1) > 0.06) add('fix', 'squashed letters', `letters are pulled out of shape: ${Math.round((wide / high) * 100)}% of their width`, el);
+    if (Math.abs(turn) > 0.3 && Math.abs(turn) < 4) add('look', 'crooked', `text leans by ${r1(Math.abs(turn))} degrees: too little to look meant`, el);
+  }
+  // Every other text has a typeface that was chosen and loaded, this one has what the browser takes when nobody says anything.
+  const loaded = new Set([...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/^["']|["']$/g, '')));
+  if ([...families.keys()].some((f) => loaded.has(f)))
+    for (const [family, el] of families) if (!loaded.has(family) && /^(times( new roman)?|serif)$/i.test(family)) add('fix', 'fonts', `one text stands in "${family}", the letters a browser takes when nobody chose any`, el);
   if (families.size > 2) add(o.canvas ? 'fix' : 'look', 'fonts', `${families.size} fonts on one page: ${[...families.keys()].join(', ')}`);
 
   const tokens = new Set();
@@ -487,7 +549,7 @@
     let holder = null; // the element whose plain colour is the ground
     const large = px(s.fontSize) >= 24 || (px(s.fontSize) >= 18.6 && px(s.fontWeight) >= 700);
     const need = large ? 3 : 4.5;
-    const later = () => overPicture.length < 80 && overPicture.push({ el, inks: letters?.length ? letters : [rgba(s.color)], alpha, need, name: name(el), moving: s.textShadow !== 'none' || behind(el).some((p) => ['VIDEO', 'CANVAS'].includes(p.tagName)) });
+    const later = () => overPicture.length < 80 && overPicture.push({ el, inks: letters?.length ? letters : [inkOf(el)], fixed: !letters?.length, alpha, need, name: name(el), moving: s.textShadow !== 'none' || behind(el).some((p) => ['VIDEO', 'CANVAS'].includes(p.tagName)) });
     for (let p = el; p; p = parentOf(p)) {
       const ps = css(p);
       if (ps.backgroundClip === 'text' && ps.backgroundImage !== 'none') {
@@ -505,14 +567,14 @@
       }
       if (ps.position === 'absolute' || ps.position === 'fixed') floating = true;
     }
-    if (picture) {
+    if (picture || drawnText(el)) {
       later();
       continue;
     }
     const dark = css(document.documentElement).colorScheme === 'dark';
     const own = ground[3] > 0.99 && ![document.body, document.documentElement].some((p) => css(p).backgroundColor !== 'rgba(0, 0, 0, 0)' && rgba(css(p).backgroundColor).join() === ground.join());
     if (ground[3] <= 0.99) ground = over(ground, dark ? [18, 18, 18, 1] : [255, 255, 255, 1]);
-    const ink = rgba(s.color);
+    const ink = inkOf(el);
     const ratio = contrast(over([ink[0], ink[1], ink[2], ink[3] * alpha], ground), ground);
     // In a picture for a post a drawing may lie between the words and the ground. On web pages this rule gave false alarms (basecamp.com).
     const layers = own ? (o.canvas ? behind(el).filter((p) => holder !== el && holder?.contains(p)) : []) : behind(el);
@@ -528,10 +590,13 @@
       const solid = rgba(css(top).backgroundColor);
       if (contrast(over([ink[0], ink[1], ink[2], ink[3] * alpha], solid), solid) >= need - 0.05) continue;
     }
-    if (layers.length) later();
+    // A button whose colour is painted by ::before or ::after: only the photograph knows its ground.
+    let drawn = false;
+    for (let p = el; p && p !== holder && !drawn; p = parentOf(p)) drawn = ['::before', '::after'].some((part) => { const q = getComputedStyle(p, part); return !['none', 'normal'].includes(q.content) && (rgba(q.backgroundColor)[3] > 0.3 || q.backgroundImage !== 'none'); });
+    if (layers.length || drawn) later();
     else if (!/[\p{L}\p{N}]/u.test(el.textContent)) pale('look', ratio, need, el, ' (signs and arrows: fine when they only decorate)');
-    else if (alpha < 0.99) pale('look', ratio, need, el, ' (faded: fine only when switched off or still appearing)');
-    else pale(floating ? 'look' : 'fix', ratio, need, el);
+    else if (alpha < 0.99 && !o.canvas) pale('look', ratio, need, el, ' (faded: fine only when switched off or still appearing)');
+    else pale(floating && !o.canvas ? 'look' : 'fix', ratio, need, el);
   }
 
   // The sample words in an empty field are text too.
@@ -658,6 +723,26 @@
       if (img.clientHeight > 8 && Math.abs(real / drawn - 1) > 0.04) add('fix', 'pictures', 'picture is stretched', img);
     }
   }
+  // measure.mjs has asked for every picture once more: is it there, and how many pixels has it really?
+  const real = window.__uiPictures ?? {};
+  const isSvg = (url) => /\.svg(z)?([?#]|$)|^data:image\/svg/i.test(url);
+  for (const el of all) {
+    const sources = el.tagName === 'IMG' ? [el.currentSrc] : [css(el).backgroundImage, ...['::before', '::after'].map((p) => getComputedStyle(el, p)).filter((s) => !['none', 'normal'].includes(s.content)).map((s) => s.backgroundImage)].flatMap((v) => [...v.matchAll(/url\("([^"]+)"\)/g)].map((m) => m[1]));
+    for (const url of sources) {
+      const size = real[url];
+      if (size === 0 && el.tagName !== 'IMG') add('fix', 'pictures', 'picture in the background does not load', el);
+      if (!size || isSvg(url)) continue;
+      const b = { width: el.clientWidth || box(el).width, height: el.clientHeight || box(el).height };
+      const fit = el.tagName === 'IMG' ? css(el).objectFit : css(el).backgroundSize;
+      const own = /^([\d.]+)(px|%)( |$)/.exec(fit); // background-size: 1800px auto
+      if (el.tagName !== 'IMG' && !own && !['cover', 'contain'].includes(fit)) continue;
+      const scale = own ? (own[2] === 'px' ? +own[1] : (b.width * own[1]) / 100) / size[0] : (fit === 'contain' || fit === 'scale-down' ? Math.min : Math.max)(b.width / size[0], b.height / size[1]);
+      if (fit === 'none' || fit === 'scale-down' || b.width < 120 || b.height < 60 || css(el).filter.includes('blur') || css(el).imageRendering === 'pixelated') continue;
+      // On a web page a tiny picture often lies under the real one while that is loading.
+      if (!o.canvas && (url.startsWith('data:') || size[0] < 80 || px(css(el).opacity) < 1)) continue;
+      if (scale > 2) ranked('fix', 'pictures', 'picture has too few pixels and looks blurred', -scale, `${size[0]} x ${size[1]}px, drawn ${Math.round(size[0] * scale)} x ${Math.round(size[1] * scale)}px: ${name(el)}`);
+    }
+  }
   const heads = all.filter((el) => /^H[1-6]$/.test(el.tagName));
   for (let i = 1; i < heads.length; i += 1)
     if (+heads[i].tagName[1] > +heads[i - 1].tagName[1] + 1)
@@ -666,6 +751,7 @@
     const own = [...raw.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data).join(' ');
     if (/\b(undefined|NaN|\[object Object\])\b|\{\{.*?\}\}/.test(own) && !raw.closest('code,pre'))
       add('fix', 'raw values', 'shows a raw value from the code', raw);
+    if (/\blorem ipsum\b|\bdolor sit amet\b/i.test(own) || (o.canvas && /\b(your|add|insert|enter) (own )?(text|headline|title|logo|name|company|tagline|message)( goes)? here\b/i.test(own))) add('fix', 'raw values', 'words that only hold a place were left in', raw);
   }
 
   // ---- 8. A picture for a post: exact size, nothing under the app's own buttons, readable on a phone, even margins
@@ -683,7 +769,7 @@
       if (Math.abs(at.width - W) > 0.6 || Math.abs(at.height - H) > 0.6)
         add('fix', 'size', `${tag}${Math.round(at.width)} x ${Math.round(at.height)}px instead of ${W} x ${H}px`);
       if (!page && ![document.body, document.documentElement].some((el) => ['hidden', 'clip'].includes(css(el).overflowY)) && document.scrollingElement.scrollHeight > H + 1) add('fix', 'size', `the content is ${document.scrollingElement.scrollHeight - H}px taller than the picture`);
-      const inside = page ? all.filter((el) => page.contains(el) && el !== page) : all.filter((el) => el !== document.body);
+      const inside = [...all, ...drawnTexts].filter((el) => (page ? page.contains(el) && el !== page : el !== document.body));
       const ink = [];
       const [steps, edges] = [new Map(), []];
       const alone = []; // texts that stand for themselves, to see whether two of them run into each other
@@ -704,26 +790,32 @@
           // A text block ends where its box ends, not at its longest line.
           const own = box(el);
           if (!el.closest('[aria-hidden=true]')) {
-            const size = r1(px(css(el).fontSize));
+            const size = r1(sizeOf(el));
             steps.set(size, steps.get(size) ?? el);
-            if (['left', 'start', 'justify'].includes(css(el).textAlign) && css(el).display !== 'inline') edges.push([t.left - at.left, el]);
+            if (['left', 'start', 'justify'].includes(alignOf(el)) && (drawnText(el) || css(el).display !== 'inline')) edges.push([t.left - at.left, el]);
           }
-          if (!css(el).display.startsWith('inline') && !el.closest('[aria-hidden=true]')) alone.push([t, px(css(el).fontSize), el]);
-          const block = css(el).display !== 'inline' && own.left > at.left + 2 && own.right < at.right - 2;
+          if ((drawnText(el) || !css(el).display.startsWith('inline')) && !el.closest('[aria-hidden=true]') && Math.abs(shape(el).turn) < 5) {
+            // Where the letters really stand: from the top of the capitals of the first line to the foot of the last one.
+            pen.font = `${css(el).fontStyle} ${css(el).fontWeight} ${css(el).fontSize} ${css(el).fontFamily}`;
+            const [up, cap] = ((m) => [m.fontBoundingBoxAscent * shape(el).high, m.actualBoundingBoxAscent * shape(el).high])(pen.measureText('H'));
+            const rows = [...new Set(rects.map((r) => Math.round(r.top)))].sort((a, b) => a - b);
+            alone.push([t, sizeOf(el), el, { cap, rows, top: rows[0] + up - cap, foot: rows.at(-1) + up }]);
+          }
+          const block = !drawnText(el) && css(el).display !== 'inline' && own.left > at.left + 2 && own.right < at.right - 2;
           ink.push(boxy(el) ? own : block ? { ...t, left: own.left, right: own.right } : t);
           if (el.closest('[aria-hidden=true]')) continue;
           words += [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.data).join(' ').trim().split(/\s+/).length;
           const over = [safe[0] - (t.top - at.top), t.right - at.left - (W - safe[1]), t.bottom - at.top - (H - safe[2]), safe[3] - (t.left - at.left)];
           ['top', 'right', 'bottom', 'left'].forEach((side, i) => over[i] > 1 && add('fix', 'safe zone', `${tag}text is ${Math.round(over[i])}px into the ${side} margin`, el));
-          const feed = (px(css(el).fontSize) * 390) / W;
-          if (feed < 9) add('fix', 'text size', `${tag}text of ${r1(px(css(el).fontSize))}px is ${r1(feed)}px on a phone: too small`, el);
-          else if (feed < 11.5) add('look', 'text size', `${tag}text of ${r1(px(css(el).fontSize))}px is ${r1(feed)}px on a phone: only for side notes`, el);
+          const feed = (sizeOf(el) * 390) / W;
+          if (feed < 9) add('fix', 'text size', `${tag}text of ${r1(sizeOf(el))}px is ${r1(feed)}px on a phone: too small`, el);
+          else if (feed < 11.5) add('look', 'text size', `${tag}text of ${r1(sizeOf(el))}px is ${r1(feed)}px on a phone: only for side notes`, el);
           // The same size is not the same letter: an elegant serif at 36px has far smaller letters than a plain sans.
           pen.font = `${css(el).fontStyle} ${css(el).fontWeight} ${css(el).fontSize} ${css(el).fontFamily}`;
-          const low = css(el).textTransform === 'uppercase' || !/\p{Ll}/u.test(ownText(el) ? el.textContent : '') ? 0 : (pen.measureText('x').actualBoundingBoxAscent * 390) / W;
+          const low = css(el).textTransform === 'uppercase' || !/\p{Ll}/u.test(ownText(el) ? el.textContent : '') ? 0 : (pen.measureText('x').actualBoundingBoxAscent * shape(el).high * 390) / W;
           if (low && low < 5.8 && feed >= 9) add('look', 'small letters', `${tag}the small letters are ${r1(low)}px high on a phone (6 or more reads well): this typeface needs a larger size`, el);
           const hit = [rects[0], rects.at(-1)].flatMap((r) => [0.25, 0.5, 0.75].flatMap((f) => [0.5, 0.72].map((d) => document.elementFromPoint(r.left + (r.right - r.left) * f, r.top + (r.bottom - r.top) * d))));
-          const lid = hit.find((h) => h && h !== el && !h.contains(el) && !el.contains(h) && (['IMG', 'VIDEO', 'CANVAS'].includes(h.tagName) || rgba(css(h).backgroundColor)[3] > 0.5));
+          const lid = hit.find((h) => h && h !== el && !h.contains(el) && !el.contains(h) && (['IMG', 'VIDEO', 'CANVAS', 'image'].includes(h.tagName) || rgba(css(h).backgroundColor)[3] > 0.5 || css(h).backgroundImage.includes('url(') || (h instanceof SVGGeometryElement && (css(h).fill.startsWith('url') || rgba(css(h).fill)[3] * px(css(h).fillOpacity) * px(css(h).opacity) > 0.5))));
           if (lid) add('fix', 'covered', `${tag}text is covered by ${name(lid)}`, el);
         } else if (boxy(el) || ['IMG', 'VIDEO', 'CANVAS'].includes(el.tagName)) ink.push(box(el));
       }
@@ -733,6 +825,88 @@
           if (beside && !one.contains(two) && !two.contains(one) && Math.max(a.left, b.left) - Math.min(a.right, b.right) < Math.max(sizeA, sizeB) * 0.3) add('fix', 'texts touch', `${tag}two texts run into each other`, two);
         }
       });
+      // Room between lines. Large letters need more of it than small ones, so it is measured in heights of the capitals.
+      const tight = (gap, cap, least, el) => gap > -cap / 2 && gap < cap * least && add('fix', 'tight lines', `${tag}${Math.round(gap)}px between two lines whose letters are ${Math.round(cap)}px high: ${Math.ceil(cap * least)}px or more`, el);
+      for (const [a, , one, x] of alone) {
+        if (x.rows.length > 1) tight(x.rows[1] - x.rows[0] - x.cap, x.cap, 0.25, one);
+        const below = alone.filter(([b, , two, y]) => two !== one && y.top > x.foot - x.cap / 2 && Math.min(a.right, b.right) > Math.max(a.left, b.left)).sort((p, q) => p[3].top - q[3].top)[0];
+        if (!below) continue;
+        const [, , two, y] = below;
+        const head = one.closest('h1,h2,h3');
+        tight(y.top - x.foot, Math.max(x.cap, y.cap), head && head === two.closest('h1,h2,h3') && x.cap / y.cap < 1.25 && y.cap / x.cap < 1.25 ? 0.25 : 0.4, two);
+      }
+      // Things with an edge one can see: a plain box, or a photo without see-through parts. The whole ground is not one of them.
+      const sheets = inside.filter((el) => !el.closest('[aria-hidden=true]') || el.tagName !== 'IMG').map((el) => [el, box(el)]).filter(([el, b]) => b.width > W * 0.08 && b.height > H * 0.02 && !(b.width > W * 0.98 && b.height > H * 0.98) && Math.abs(shape(el).turn) < 0.3 && !drawnText(el) && el.tagName !== 'svg' && (rgba(css(el).backgroundColor)[3] > 0.5 || /\.jpe?g([?#]|$)/i.test(el.tagName === 'IMG' ? el.currentSrc : (css(el).backgroundImage.match(/url\("([^"]+)/) ?? [])[1] ?? '')));
+      const tone = (el) => (css(el).backgroundImage === 'none' && el.tagName !== 'IMG' ? rgba(css(el).backgroundColor).slice(0, 3).join() : el);
+      const groundOf = (el) => { for (let p = parentOf(el); p; p = parentOf(p)) if (rgba(css(p).backgroundColor)[3] > 0.5 || css(p).backgroundImage !== 'none') return tone(p); return '255,255,255'; };
+      const visible = sheets.filter(([el]) => tone(el) !== groundOf(el));
+      const enough = W * 0.037; // 40px on a picture 1080px wide is air for letters of any size
+      for (const [t, , el, x] of alone)
+        for (const [sheet, b] of visible) {
+          if (el.contains(sheet) && el !== sheet) continue;
+          const shared = Math.min(t.right, b.right) - Math.max(t.left, b.left);
+          if (shared < (t.right - t.left) * 0.2) continue;
+          const wide = b.width > W * 0.5;
+          const say = (gap, where, least) => add(gap <= 1 && where !== 'inside' ? 'look' : 'fix', 'tight edge', `${tag}only ${Math.round(gap)}px between letters and the edge of ${name(sheet).slice(0, 40)}: ${Math.ceil(least)}px or more`, el);
+          const crossed = [b.top, b.bottom].some((y) => y > x.top + x.cap * 0.1 && y < x.foot - x.cap * 0.1);
+          if (crossed && b.height > x.cap * 1.3) {
+            // A large headline may lie over the edge of a photo on purpose, small text may not.
+            add((x.cap * 390) / W > 20 ? 'look' : 'fix', 'across an edge', `${tag}text lies half on ${name(sheet).slice(0, 40)} and half beside it`, el);
+          } else if (x.top >= b.top && x.foot <= b.bottom) {
+            const least = Math.min(x.cap * (wide ? 0.4 : 0.22), enough);
+            const gap = Math.min(x.top - b.top, b.bottom - x.foot);
+            if (gap < least) say(gap, 'inside', least);
+          } else {
+            const gap = x.top >= b.bottom - 1 ? x.top - b.bottom : b.top - x.foot;
+            if (gap > -2 && gap < Math.min(x.cap * 0.4, enough)) say(Math.max(0, gap), 'outside', Math.min(x.cap * 0.4, enough));
+          }
+        }
+      // A strip of ground a few pixels wide between two large areas, or between one and the edge of the picture: nobody meant it.
+      const large = visible.filter(([, b]) => b.width > W * 0.4 && b.height > H * 0.08);
+      const strips = [];
+      for (const [el, b] of large) {
+        for (const [other, c] of large) {
+          if (other === el || el.contains(other) || other.contains(el)) continue;
+          if (Math.min(b.right, c.right) - Math.max(b.left, c.left) > W * 0.3) strips.push([c.top - b.bottom, other]);
+          if (Math.min(b.bottom, c.bottom) - Math.max(b.top, c.top) > H * 0.08) strips.push([c.left - b.right, other]);
+        }
+        const rim = [b.left - at.left, b.top - at.top, at.right - b.right, at.bottom - b.bottom];
+        if (!rim.every((v) => Math.abs(v - rim[0]) < 1)) for (const v of rim) strips.push([v, el]);
+      }
+      const thin = strips.filter(([v]) => v > 0.6 && v < 8);
+      if (thin.length && thin.length < 3) for (const [v, el] of thin) add('fix', 'sliver', `${tag}a strip of ${r1(v)}px is left open beside it: let the two meet`, el);
+      // Centred text that misses the middle of everything it could be centred on.
+      const middle = (b) => (b.left + b.right) / 2;
+      for (const [t, , el] of alone) {
+        if (alignOf(el) !== 'center') continue;
+        const others = [middle(at), ...sheets.filter(([p]) => p.contains(el)).map(([, b]) => middle(b)), ...inside.filter((p) => p.tagName === 'IMG' || p.tagName === 'svg').map((p) => middle(box(p))), ...alone.filter(([, , two]) => two !== el && alignOf(two) === 'center').map(([b]) => middle(b))];
+        const off = Math.min(...others.map((m) => Math.abs(m - middle(t))));
+        if (off > 4 && off < W * 0.055) add('fix', 'symmetry', `${tag}centred text stands ${Math.round(off)}px beside the middle`, el);
+      }
+      // Lines of one list: the same size, the same edge, one under the other. Then the same gap.
+      const group = [...alone].sort((a, b) => a[3].top - b[3].top);
+      for (let i = 0; i + 2 < group.length; i += 1) {
+        const three = group.slice(i, i + 3);
+        if (!three.every((g) => Math.abs(g[1] - three[0][1]) < 0.5 && (Math.abs(g[0].left - three[0][0].left) < 3 || Math.abs(middle(g[0]) - middle(three[0][0])) < 3))) continue;
+        const [one, two] = [three[1][3].top - three[0][3].foot, three[2][3].top - three[1][3].foot];
+        if (Math.min(one, two) > 0 && Math.abs(one - two) > Math.max(4, three[0][3].cap * 0.15) && Math.max(one, two) < Math.min(one, two) * 1.8) add('fix', 'spacing', `${tag}lines of one list with ${Math.round(one)}px and ${Math.round(two)}px between them`, three[2][2]);
+      }
+      // One word left alone at the end of any text that wraps by itself.
+      for (const [, , el, x] of alone) {
+        const words = el.textContent.trim().split(/\s+/);
+        if (drawnText(el) || (sizeOf(el) * 390) / W < 16 || x.rows.length < 2 || words.length < 4 || el.querySelector('br') || /^H[1-3]$/.test(el.tagName)) continue;
+        const ends = [...el.childNodes].filter((n) => n.nodeType === 3 && n.data.trim()).at(-1);
+        const at2 = ends && ends.data.trimEnd().search(/\S+$/);
+        if (!ends || at2 < 1) continue;
+        const range = document.createRange();
+        range.setStart(ends, at2);
+        range.setEnd(ends, ends.data.trimEnd().length);
+        const last = range.getBoundingClientRect();
+        range.setStart(ends, 0);
+        range.setEnd(ends, at2);
+        const before = [...range.getClientRects()].filter((r) => r.width > 1);
+        if (before.length && before.every((r) => r.bottom < last.top + last.height / 2) && last.width < Math.max(...before.map((r) => r.width)) * 0.4) ranked('look', 'last line', 'one word alone on the last line', 1, `"${words.at(-1)}" under ${name(el)}`);
+      }
       const free = (list, near, far, start, end) => {
         const own = list.filter((b) => b[near] > start + 2 && b[far] < end - 2);
         return own.length ? [Math.min(...own.map((b) => b[near])) - start, end - Math.max(...own.map((b) => b[far]))] : null;
@@ -757,7 +931,7 @@
       const sorted = edges.sort((a, b) => a[0] - b[0]);
       for (let i = 1; i < sorted.length; i += 1) {
         const apart = sorted[i][0] - sorted[i - 1][0];
-        if (apart > 3 && apart < 20) add('look', 'edges', `${tag}two left edges ${Math.round(apart)}px apart (${Math.round(sorted[i - 1][0])} and ${Math.round(sorted[i][0])}): let them meet`, sorted[i][1]);
+        if (apart > 3 && apart < 36) add('look', 'edges', `${tag}two left edges ${Math.round(apart)}px apart (${Math.round(sorted[i - 1][0])} and ${Math.round(sorted[i][0])}): let them meet`, sorted[i][1]);
       }
       sums.push({ sizes: ladder, edges: [...new Set(sorted.map(([x]) => Math.round(x)))] });
       if (words > 45) add('look', 'words', `${tag}${words} words: a post is read in two seconds`);
@@ -795,11 +969,23 @@
       });
       report('slogan', 'three short praises in a row: they fit every company and say nothing', slogans.filter((el) => !slogans.some((other) => other !== el && el.contains(other))));
       const apart = (list) => list.reduce((kept, c) => (kept.some((k) => Math.hypot(k[0] - c[0], k[1] - c[1], k[2] - c[2]) < 60) ? kept : [...kept, c]), []);
-      const largest = Math.max(0, ...read.map((el) => px(css(el).fontSize)));
-      const big = read.filter((el) => px(css(el).fontSize) >= largest * 0.6);
-      const [loud, inks] = [apart(big.map((el) => rgba(css(el).color))), apart(read.map((el) => rgba(css(el).color)))];
+      const largest = Math.max(0, ...read.map(sizeOf));
+      const big = read.filter((el) => sizeOf(el) >= largest * 0.6);
+      const [loud, inks] = [apart(big.map(inkOf)), apart(read.map(inkOf))];
       if (loud.length > 2) report('letter colours', `the headline has ${loud.length} colours`, big);
       else if (inks.length > 4) report('letter colours', `letters in ${inks.length} colours`, read);
+      // A thick edge in another colour around the letters, or a hard shadow: the look of a cheap flyer.
+      const edged = read.filter((el) => {
+        const s = css(el);
+        const [line, colour] = drawnText(el) ? [px(s.strokeWidth) * (s.stroke !== 'none'), s.stroke] : [px(s.webkitTextStrokeWidth), s.webkitTextStrokeColor];
+        const filled = line > 0 && !colour.startsWith('url') && rgba(colour)[3] > 0.3 && inkOf(el)[3] > 0.5;
+        // In another colour it is a border; in the same one it makes the letters fat and closes their holes.
+        const other = filled && (Math.hypot(...[0, 1, 2].map((i) => rgba(colour)[i] - inkOf(el)[i])) > 60 || line > px(s.fontSize) * 0.03);
+        const shadows = s.textShadow === 'none' ? [] : s.textShadow.split(/,(?![^(]*\))/);
+        return other || shadows.length > 3;
+      });
+      report('outlined letters', 'letters with a line around them, or with a hard shadow', edged);
+      if (!read.length) add('look', 'no words', `${tag}no words found. Words inside a photo or a finished picture are not measured: read them yourself`);
       const again = new Map();
       for (const el of read) if (count(el) >= 4) again.set(el.textContent.trim().toLowerCase().replace(/\s+/g, ' '), [...(again.get(el.textContent.trim().toLowerCase().replace(/\s+/g, ' ')) ?? []), el]);
       for (const same of again.values()) if (same.length > 2) add('fix', 'said again', `${tag}the same sentence stands there ${same.length} times`, same[0]);

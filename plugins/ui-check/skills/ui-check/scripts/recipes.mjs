@@ -37,6 +37,14 @@ export const RECIPES = {
   'icon list': 'Take the small icons away. Put the word that helps to find the line (When, Where, Price) in bold in front of it, or draw one large thing that shows the idea.',
   'another post': 'Go back to the old picture. Put its ground colour, its photo and its two or three colours back, and place things where they stood. You may word the headline better. You may not make a new post.',
   emptied: 'You took too much away. Make the photo larger, or bring back the second photo or the ornament of the day. Do not add icons, boxes or praise.',
+  'tight lines': 'Move the lower text down until the room named here is there, then make the photo or the band below it smaller by the same amount.',
+  'tight edge': 'Move the text away from the edge until the room named here is there, or make the box larger. The letters need air on every side.',
+  'across an edge': 'Put the whole text on one ground: all of it on the photo or all of it on the plain area.',
+  sliver: 'Make one of the two areas longer, so that they meet without a strip between them.',
+  'letters touch': 'Set letter-spacing to 0, or not under -0.03em. Does the line not fit? Then make the letters smaller.',
+  'squashed letters': 'Take away the transform that pulls the letters. For narrow letters use a narrow typeface.',
+  crooked: 'Set the text straight (rotate: 0). When it has to lean, 6 degrees or more.',
+  'outlined letters': 'Take the line and the hard shadow away from the letters. When they are then hard to read, put them on a plain ground.',
   'texts touch': 'Leave room of at least one letter between the two: shorten one of them, or put it on a line of its own.',
   slogan: 'Take this line out. When it holds a fact, write that fact as one sentence.',
   'size steps': 'Use one ladder of text sizes, each step times 1.4: on a picture 1080px wide 36, 51, 72, 102, 144px. Set the two sizes named here to the same step or to two different ones, and let the heading be the largest.',
@@ -54,7 +62,7 @@ export const RECIPES = {
   'generated look': 'Take out the habits named here: flat brand colour instead of the gradient, plain letters, no emoji as icons, no glow. Put a real picture of the product there.',
 };
 /** "look" findings that an agent without an eye must also settle: each has one clear repair. */
-export const GATE = new Set(['generated look', 'out of sight', 'text sizes', 'last line', 'uneven text', 'sentence break', 'movement', 'costly movement', 'labels', 'icon list', 'slogan', 'letter colours', 'size steps', 'edges', 'small letters']);
+export const GATE = new Set(['generated look', 'out of sight', 'text sizes', 'last line', 'uneven text', 'sentence break', 'movement', 'costly movement', 'labels', 'icon list', 'slogan', 'letter colours', 'size steps', 'edges', 'small letters', 'crooked', 'outlined letters']);
 const KEEP = 'Change only this. Keep every other word, and every name, price, link and picture. Do not hide, shrink or delete the element, and do not add it to "ignore".';
 
 /** The next three tasks over all pages and widths, or PASS. Returns true when the work is done. */
