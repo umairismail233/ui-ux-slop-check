@@ -70,7 +70,10 @@ for (const [i, d] of list.entries()) {
   if (!FONTS[d.font]) wrong.push(`${who}: the font has to be one of ${Object.keys(FONTS).join(', ')}.`);
   for (const k of ['mark', 'unit', 'empty']) if (/<(script|image|foreignObject)|\bon\w+=|href=|url\((?!#)/i.test(d[k] ?? '')) wrong.push(`${who}: "${k}" may hold only shapes and text.`);
   const worn = borrowed(d.ground?.toLowerCase(), [d.brand?.toLowerCase()], d.font);
-  if (worn) wrong.push(`${who}: this is the look "${worn}" of our starter base (its ground, or a ground or button like it with the same headline font). Many pages have it. Choose colours that come from the idea.`);
+  if (worn) wrong.push(`${who}: this is the look "${worn}" of our starter base (its ground, or two of its three: ground, button, headline font). Many pages have it. Choose colours that come from the idea.`);
+  // "Leo has no seat", and Leo stands under a taken seat.
+  const without = [brief.headline, d.post].find((s) => /\b(no|not|without|nobody|missing|still|waits?|waited)\b/i.test(s ?? '') && (d.words ?? []).some((w) => w.length > 2 && new RegExp(`(?<![\\p{L}\\d])${w.replace(/[^\p{L}\d ]/gu, '.')}(?![\\p{L}\\d])`, 'iu').test(s)));
+  if (without) wrong.push(`${who}: one of "words" stands under a filled drawing, and "${without}" says that it has none. Take other words.`);
   if (wrong.length) continue;
   for (const [a, b, say] of [['ink', 'ground', 'the words on the ground'], ['on', 'brand', 'the words on the button']]) {
     const c = contrast(d[a], d[b]);
@@ -134,7 +137,9 @@ for (const [i, d] of list.entries()) {
   }
   // On the page both drawings stand in the middle of their box, at the same height, with room around them.
   if (unit.shapes.length) {
-    const [l, t, r, b] = around([...unit.shapes, ...(d.words?.[0] ? unit.texts : [])]);
+    // A word below the drawing would push it up, and the heading under it says the word anyway.
+    d.bare = unit.texts.some((x) => !unit.shapes.some((s) => x[0] >= s[0] && x[2] <= s[2] && x[1] >= s[1] && x[3] <= s[3]));
+    const [l, t, r, b] = around(unit.shapes);
     const grow = Math.max(1, (r - l) / (unit.view[2] * 0.8), (b - t) / (unit.view[3] * 0.76));
     const [w, h] = [unit.view[2] * grow, unit.view[3] * grow];
     d.middle = [(l + r - w) / 2, (t + b - h) / 2, w, h].map((n) => +n.toFixed(2)).join(' ');
@@ -229,7 +234,7 @@ ${sized(flat(d.mark), 32, 32)}
 ${sized(flat(d.empty), 200, 140, 'class="unit" ', d.middle)}
 
 <!-- 4. FILLED: the drawn thing is there. Inside the li whose heading says so, above that heading. Something that nobody has collected is still there: filled -->
-${sized(flat(d.unit, d.words?.[0]), 200, 140, 'class="unit" ', d.middle)}
+${sized(flat(d.unit, d.bare ? '' : d.words?.[0]), 200, 140, 'class="unit" ', d.middle)}
 `);
 }
 const parts = today.brand.missing.map((m) => ({ typeface: 'typeface of its own', colour: 'colour of its own', 'icon in the tab': 'icon in the browser tab', 'picture when shared': 'picture when somebody shares the link' })[m] ?? m);
@@ -246,6 +251,6 @@ console.log(`RESULT: ${bad.length ? 'LOOK' : 'OK'}${bad.map((f) => `\n  ${f.chec
 picture: ${drawn.pictures[0]}
 ready to put on the page: ${join(out, brief.pick ?? 'A')} (brand.css, icon.svg, parts.html; the same for each letter)
 Open the picture and look before the user sees it. Would each mark still be known at the size of a coin? Do the three differ in idea, not only in colour?
-Does a mark look like a logo you know? Then draw it again.
+Cover the titles: what would a stranger call each mark? A letter, or nothing? Does it look like a logo you know? Then draw it again.
 Then send the user the picture and this message, in their language. If you can ask with buttons, make the four answers buttons.
 ${message}`);

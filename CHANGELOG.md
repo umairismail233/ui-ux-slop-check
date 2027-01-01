@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.8.0 (2027-01-01)
+
+A fourth product by the same agent. None of the five faults of 1.7.0 came back. What was left is a check now.
+
+- **ui-check 1.13.0**
+  - New faults, also in `--strict`: a list of steps with one step, and a row of the table that is solved while "Nobody" still stands in it.
+  - The ground and the button of a look of our starter base are still that look when only the font is another one.
+  - `brand-board.mjs` refuses a name under a filled drawing when the headline says that this name has none. A drawing without its word stands in the middle of its box.
+- **ux-check 2.8.0:** `--compare` also lists whole sentences that are gone or new. Before, a lost step counted as "nothing".
+
 ## 1.7.0 (2027-01-01)
 
 The next agent, a third product, the ready files of 1.6.0. The brand was better and nothing was carried over by hand. Five faults were left that a person sees and no check did. Three came from our own instructions.

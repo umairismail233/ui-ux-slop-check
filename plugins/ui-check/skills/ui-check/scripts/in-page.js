@@ -377,7 +377,12 @@
   for (const el of all) {
     const end = el.dataset.then?.split('|').at(-1).trim();
     if (end && /^(marked|missing|nobody|no ?one|none|no|empty|late|open|overdue|waiting|unpaid|failed)$/i.test(end)) add('fix', 'scene end', `the scene ends with "${end}": the trouble is still there`, el);
+    // The marked place is solved, and another cell of its row goes on saying "Nobody".
+    const left = end && [...(el.closest('tr')?.querySelectorAll('td') ?? [])].find((c) => c !== el && /^(nobody|no ?one|none|no|missing|empty|0( \p{L}+)?)$/iu.test(c.textContent.trim()));
+    if (left) add('fix', 'scene end', `the scene ends with "${end}", but "${left.textContent.trim()}" still stands in the same row`, left);
   }
+  // A list of steps with one step: the other one got lost.
+  for (const el of all) if (el.matches('ol.steps,ul.steps') && el.children.length === 1) add('fix', 'single step', 'a list of steps with only one step', el);
   // Steps or cards side by side: one has a sentence under its heading, its neighbour has none.
   for (const el of all) {
     const items = [...el.children].filter((c) => c.matches('li,article,div,section'));

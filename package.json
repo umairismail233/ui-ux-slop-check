@@ -1,6 +1,6 @@
 {
   "name": "ui-ux-slop-check",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "private": true,
   "description": "Teach your AI agent to avoid AI slop: ui-check measures the page, ux-check reads it.",
   "license": "MIT",

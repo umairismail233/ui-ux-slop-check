@@ -143,7 +143,7 @@ On about half of those 20 pages we found no animation library in the code. What 
 - **Writes copy from an empty page:** facts first, then the reader's questions, then three beginnings that go in different directions.
 - **Never invents proof.** A missing fact is written as `[NEED: price after the pilot]` and comes back to you.
 - **Counts the weak lines:** claims without a source, notes to the writer that ended up on the page, the same thing said twice, words that fit any company, false hurry, buttons that say nothing.
-- **Notices what got lost:** `--compare` lists every name, price, number and link that a new version dropped or changed.
+- **Notices what got lost:** `--compare` lists every name, price, number, link and sentence that a new version dropped or changed.
 - **Shows its sources.** What research supports, and what it does not, is in [evidence.md](plugins/ux-check/skills/ux-check/references/evidence.md).
 
 Both keep what is yours: your name, logo, prices and facts stay as they are.

@@ -44,6 +44,8 @@ From each idea come four things that belong together:
 
 - A look of the starter base is a start, not a brand: its large plane has to change to the ground of the direction. A small mark on the old colours is not a brand, and the gate says so. The same goes for its button colour together with its headline font, and for its colours under a new name. The sample picture refuses them.
 - "Empty" is the unit again, every part of it, as an outline. A plant that turns into a bare box does not say that the plant is missing. A word belongs inside the shape or at least 8 units away from it. The script measures both.
+- Cover the title and ask: what would a stranger call this drawing? If the answer is a letter, a pile of blocks or nothing, draw it again. A thing is known by its outline: a seat leans back and has a headrest, an "L" with a dot has not.
+- The words under the filled drawings are those that are not missing. When the headline says "Leo has no seat", Leo does not stand under a seat.
 - Mark and unit are **one** shape. Put them side by side: a pedal in the header and a wheel on the page are two ideas.
 - One ground colour used boldly is remembered. Five equal colours are not.
 - Look at the closest competitors first. If they are all blue, blue is not yours.

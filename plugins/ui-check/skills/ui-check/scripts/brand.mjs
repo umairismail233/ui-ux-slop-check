@@ -18,8 +18,9 @@ const eye = (hex) => {
   return [0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s];
 };
 const alike = (a, b) => /^#[0-9a-f]{6}$/.test(a ?? '') && Math.hypot(...eye(a).map((v, i) => v - eye(b)[i])) < 0.075;
+// Ground and button alone are enough for leaf, sky and coral. Near-black with yellow, or yellow with black, anyone may have.
 /** Which look of the starter base these colours and this font come from, or ''. By the values: a new name does not make them new. */
-export const borrowed = (ground, colours, font) => Object.keys(LOOKS).find((k) => LOOKS[k] === ground || (font === PAIRS[k][1] && (alike(ground, LOOKS[k]) || colours.includes(PAIRS[k][0])))) ?? '';
+export const borrowed = (ground, colours, font) => Object.keys(LOOKS).find((k) => LOOKS[k] === ground || (font === PAIRS[k][1] && (alike(ground, LOOKS[k]) || colours.includes(PAIRS[k][0]))) || (/leaf|sky|coral/.test(k) && alike(ground, LOOKS[k]) && colours.some((c) => alike(c, PAIRS[k][0])))) ?? '';
 
 /** What the project itself says: a person has already answered. */
 export function said(config) {

@@ -292,7 +292,14 @@ function changes(before, after) {
       const gone = [...map].filter(([key, { times }]) => !to.kinds[kind].has(key) && (!isName || ((times > 1 || from.title.includes(key)) && !to.all.includes(key))));
       return gone.length ? [`  ${kind}: ${gone.slice(0, 25).map(([, { text, times }]) => `${text}${times > 1 ? ` (${times}x)` : ''}`).join(', ')}`] : [];
     });
-  return { gone: missing(a, b), fresh: missing(b, a) };
+  // Whole sentences: gone when no line of the other version holds half of their words.
+  const said = (p) => p.lines.filter((l) => l.zone === 'main' && /^(h\d|text)$/.test(l.kind)).flatMap((l) => l.text.split(/(?<=[.!?])\s+/));
+  const lost = (from, to) => {
+    const there = to.lines.map((l) => core(l.text));
+    const list = [...new Set(said(from))].filter((s) => { const own = [...core(s)]; return own.length > 2 && !there.some((t) => own.filter((w) => t.has(w)).length >= own.length / 2); });
+    return list.length ? [`  sentences: ${list.slice(0, 15).map((s) => `"${s.slice(0, 90)}"`).join(', ')}${list.length > 15 ? ` and ${list.length - 15} more` : ''}`] : [];
+  };
+  return { gone: [...missing(a, b), ...lost(before, after)], fresh: [...missing(b, a), ...lost(after, before)] };
 }
 
 /** What can be counted. Whether it matters is for the reader of the report to judge. */
@@ -506,7 +513,7 @@ try {
     if (!fine.routes.cost?.startsWith('1 click, then 3 questions (1 needed, 2 to type)')) missed.push(`cost of the way (${fine.routes.cost})`);
     const { gone, fresh } = changes(...(await both(browser, ['old', 'new'].map((n) => pathToFileURL(join(HERE, `fixtures/versions/${n}.html`)).href))));
     const told = [gone, fresh].map((l) => l.join('\n'));
-    if (!['Tideline', '$12', 'hello@tideline.example', 'Phone number'].every((t) => told[0].includes(t)) || !told[1].includes('Shoreline') || /Kitchen|Monday/.test(told.join())) missed.push(`changes between two versions (${told.join(' / ')})`);
+    if (!['Tideline', '$12', 'hello@tideline.example', 'Phone number', 'A table you give back by noon'].every((t) => told[0].includes(t)) || !told[1].includes('Shoreline') || /Kitchen|Monday/.test(told.join())) missed.push(`changes between two versions (${told.join(' / ')})`);
     console.log(`planted faults found: ${wanted.length + 3 - missed.length} of ${wanted.length + 3}${missed.length ? `, missed: ${missed.join(', ')}` : ''}`);
     const hidden = all.includes('hidden sentence');
     if (hidden) console.log('read a sentence nobody can see');
@@ -514,7 +521,7 @@ try {
     process.exitCode = missed.length || strays || fine.notes.length || lost.length || hidden || fine.list.length !== 2 || poor.failed.length + fine.failed.length ? 1 : 0;
   } else if (compare) {
     const { gone, fresh } = changes(...(await both(browser, [compare, args[0]].map(addressOf))));
-    console.log(`GONE from the old version\n${gone.join('\n') || '  nothing'}\n\nNEW, not in the old version\n${fresh.join('\n') || '  nothing'}\n\nEach line needs a reason. A name, price or fact nobody asked to change goes back to what it was.`);
+    console.log(`GONE from the old version\n${gone.join('\n') || '  nothing'}\n\nNEW, not in the old version\n${fresh.join('\n') || '  nothing'}\n\nEach line needs a reason. A name, price, fact or sentence nobody asked to change goes back to what it was.`);
   } else {
     if (serve) host = await serveFolder(serve);
     const start = host ? `${host.base}/${args[0].replace(/^\//, '')}` : addressOf(args[0]);

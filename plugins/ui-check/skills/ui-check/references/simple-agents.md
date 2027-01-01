@@ -76,6 +76,7 @@ One agent of this kind, one invented product, four pages.
 | Three brands for that page, one page each | Both passed on all three pages (rebuilt from their pictures). Two of the three wore colours of our own base, the brand shape stood alone like a poster, and headings had lost the text under them. | The gate knows our looks by their values; a heading with nothing under it is a fault; a message that says where each part of the brand goes |
 | A second product, invented by us: only facts, and the agent had to find look, headline, picture and brand itself | All gates passed, a good headline, three different ideas, nothing invented. But the empty pot stood over "A neighbour takes a day" and the full one over "A day is left empty", because our message said "empty first". The colours were nearly those of our base. | The drawings and colours come as ready files; the gate compares a drawing with its heading; the sample picture refuses colours close to our base and an "empty" of another shape |
 | A third product, the same way, with the ready files | All gates passed, a better logo, colours of its own, nothing carried over by hand. But the empty hanger stood over "it is still here", one step had no sentence, the headline broke after "The", the line under it did not say what the product does, and the scene ended with "Marked". | Five checks, one for each. The drawing follows what is there, not what is good or bad |
+| A fourth product, the same way | All gates passed, and none of the five faults came back. But one of the two steps was gone, the logo read as "iL", ground and button were those of our look "leaf" with another font, and the table solved Leo's seat while "Nobody" stayed in his row. | `--compare` also finds lost sentences; a list with one step, and trouble left in a solved row, are faults; the gate knows our look with another font too |
 
 **An agent of this kind does what the gate asks and shows what the base shows, and nothing more.** So the look has to be in the base.
 
@@ -94,10 +95,11 @@ Put direction [A, B or C] from brief.json on <page>.
 brand-board.mjs has made a folder with that letter: brand.css, icon.svg and parts.html.
 1. Copy brand.css and icon.svg next to the page. Write no colours yourself.
 2. Put the four parts of parts.html where the line above each part says. Change nothing in them.
-3. A drawing says what its heading says: EMPTY where the drawn thing is not there, FILLED where it is there. A coat that nobody has collected is still there: FILLED. Is it there in both headings? Then FILLED twice, each with its own word. The order on the page does not matter.
-4. Steps side by side are equal: each has a sentence under its heading, or none has. No new facts.
-Then run <the ui command> --brand <page>, <the ui command> --strict <page> and <the ux command> --strict <page>.
-Your answer must be the three outputs, copied in full, and the pictures of <the ui command> <page>. Take no screenshot yourself.
+3. A drawing says what its heading says: EMPTY where the drawn thing is not there, FILLED where it is there. A coat that nobody has collected is still there: FILLED. Is it there in both headings? Then FILLED twice. The order on the page does not matter.
+4. Steps side by side are equal: each has a sentence under its heading, or none has. No step goes away. No new facts.
+Keep a copy of the page as it was before. Then run <the ui command> --brand <page>, <the ui command> --strict <page>, <the ux command> --strict <page> and <the ux command> --compare <copy> <page>.
+What --compare calls GONE goes back onto the page.
+Your answer must be the four outputs, copied in full, and the pictures of <the ui command> <page>. Take no screenshot yourself.
 ```
 
 ## 2. The base

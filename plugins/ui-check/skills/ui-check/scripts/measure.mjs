@@ -28,7 +28,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { judge, said, tell } from './brand.mjs';
+import { borrowed, judge, said, tell } from './brand.mjs';
 import { GATE, RECIPES, strict } from './recipes.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -521,9 +521,9 @@ const at = (r) => jobs.findIndex((j) => j.url === r.url && j.width === r.width);
 results.sort((a, b) => at(a) - at(b));
 
 if (selfTest && browser) {
-  const expected = ['edge', 'cut text', 'spacing', 'even rows', 'alignment', 'balance', 'symmetry', 'theme', 'text size', 'text sizes', 'last line', 'drawing and words', 'empty over still here', 'scene end', 'uneven text', 'sentence break', 'table columns', 'out of sight', 'fonts', 'own font', 'contrast', 'field contrast', 'tap size', 'hover only', 'broken word', 'field zoom', 'bars', 'without script', 'movement', 'costly movement', 'names', 'pictures', 'raw values', 'keyboard', 'generated look', 'picture contrast', 'feel'];
+  const expected = ['edge', 'cut text', 'spacing', 'even rows', 'alignment', 'balance', 'symmetry', 'theme', 'text size', 'text sizes', 'last line', 'drawing and words', 'empty over still here', 'scene end', 'trouble left in the row', 'single step', 'uneven text', 'sentence break', 'table columns', 'out of sight', 'fonts', 'own font', 'contrast', 'field contrast', 'tap size', 'hover only', 'broken word', 'field zoom', 'bars', 'without script', 'movement', 'costly movement', 'names', 'pictures', 'raw values', 'keyboard', 'generated look', 'picture contrast', 'feel'];
   const of = (file) => results.filter((r) => r.url.endsWith(`/${file}`)).flatMap((r) => r.findings);
-  const caught = new Set(of('bad.html').flatMap((f) => [f.check, ...(f.where.some((w) => w.includes('picture or gradient')) ? ['picture contrast'] : []), ...(f.message.includes("browser's own font") ? ['own font'] : []), ...(f.message.includes('sample text') ? ['field contrast'] : []), ...(f.message.includes('that says it is there') ? ['empty over still here'] : [])]));
+  const caught = new Set(of('bad.html').flatMap((f) => [f.check, ...(f.where.some((w) => w.includes('picture or gradient')) ? ['picture contrast'] : []), ...(f.message.includes("browser's own font") ? ['own font'] : []), ...(f.message.includes('sample text') ? ['field contrast'] : []), ...(f.message.includes('that says it is there') ? ['empty over still here'] : []), ...(f.message.includes('in the same row') ? ['trouble left in the row'] : [])]));
   const missed = expected.filter((c) => !caught.has(c));
   const wrong = [...of('good.html'), ...of('post-good.html')];
   for (const c of ['size', 'safe zone', 'text size', 'covered', 'symmetry', 'words']) {
@@ -555,6 +555,9 @@ if (selfTest && browser) {
     expected.push(`brand board: ${what}`);
     if (sign ? !draws.stderr.includes(sign) || draws.stderr.includes('direction C') : judge({ ...worn, font: 'Fraunces', fontLoaded: true, base: { stage: '#123c3a' } }).answer !== 'PARTLY') missed.push(`brand board: ${what}`);
   }
+  // Ground and button of a look, with another font: still that look. The same button on a ground of its own is not.
+  expected.push('brand: our own ground and button, another font');
+  if (borrowed('#123524', ['#d6f58a'], 'Bricolage Grotesque') !== 'leaf' || borrowed('#3a1230', ['#d6f58a'], 'Bricolage Grotesque') || borrowed('#14161c', ['#ffcf33'], 'Bricolage Grotesque')) missed.push('brand: our own ground and button, another font');
   const broken = results.filter((r) => r.error);
   // Every kind of fault that can be reported needs its order for --strict.
   for (const c of new Set(results.flatMap((r) => r.findings).filter((f) => f.level === 'fix' || GATE.has(f.check)).map((f) => f.check))) if (!RECIPES[c]) missed.push(`an order for "${c}"`);
