@@ -521,9 +521,9 @@ const at = (r) => jobs.findIndex((j) => j.url === r.url && j.width === r.width);
 results.sort((a, b) => at(a) - at(b));
 
 if (selfTest && browser) {
-  const expected = ['edge', 'cut text', 'spacing', 'even rows', 'alignment', 'balance', 'symmetry', 'theme', 'text size', 'text sizes', 'last line', 'drawing and words', 'table columns', 'out of sight', 'fonts', 'own font', 'contrast', 'field contrast', 'tap size', 'hover only', 'broken word', 'field zoom', 'bars', 'without script', 'movement', 'costly movement', 'names', 'pictures', 'raw values', 'keyboard', 'generated look', 'picture contrast', 'feel'];
+  const expected = ['edge', 'cut text', 'spacing', 'even rows', 'alignment', 'balance', 'symmetry', 'theme', 'text size', 'text sizes', 'last line', 'drawing and words', 'empty over still here', 'scene end', 'uneven text', 'sentence break', 'table columns', 'out of sight', 'fonts', 'own font', 'contrast', 'field contrast', 'tap size', 'hover only', 'broken word', 'field zoom', 'bars', 'without script', 'movement', 'costly movement', 'names', 'pictures', 'raw values', 'keyboard', 'generated look', 'picture contrast', 'feel'];
   const of = (file) => results.filter((r) => r.url.endsWith(`/${file}`)).flatMap((r) => r.findings);
-  const caught = new Set(of('bad.html').flatMap((f) => [f.check, ...(f.where.some((w) => w.includes('picture or gradient')) ? ['picture contrast'] : []), ...(f.message.includes("browser's own font") ? ['own font'] : []), ...(f.message.includes('sample text') ? ['field contrast'] : [])]));
+  const caught = new Set(of('bad.html').flatMap((f) => [f.check, ...(f.where.some((w) => w.includes('picture or gradient')) ? ['picture contrast'] : []), ...(f.message.includes("browser's own font") ? ['own font'] : []), ...(f.message.includes('sample text') ? ['field contrast'] : []), ...(f.message.includes('that says it is there') ? ['empty over still here'] : [])]));
   const missed = expected.filter((c) => !caught.has(c));
   const wrong = [...of('good.html'), ...of('post-good.html')];
   for (const c of ['size', 'safe zone', 'text size', 'covered', 'symmetry', 'words']) {

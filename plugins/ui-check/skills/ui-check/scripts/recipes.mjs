@@ -22,7 +22,10 @@ export const RECIPES = {
   'table columns': 'Take the long note out of the cell and put it under the table, word for word. Then set table-layout: fixed on the table, so that the columns are equal.',
   'text size': 'Set the text to 14px or more; running text to 16px.',
   'text sizes': 'Choose a few sizes for the whole page, for example 14, 16, 18, 24, 32, 48px, and change every other size to the nearest one of them.',
-  'drawing and words': 'Change the places of the two drawings: the empty one over the heading that says something is missing, the filled one over the heading that says it is solved.',
+  'drawing and words': 'The empty drawing belongs over the heading where the drawn thing is not there, the filled one where it is there. A coat that nobody has collected is still there: filled. Change the places of the two drawings; when the thing is there in both, use the filled drawing twice.',
+  'scene end': 'Let the last word in data-then say what the product did about it, such as "Marked|Texted". Only something that your facts say.',
+  'uneven text': 'Put one true sentence from the facts under the heading that has none, one that the heading does not say yet. No such fact? Then shorten all of them: each says everything in its heading, and no sentence stands under any.',
+  'sentence break': 'Put each sentence of the heading into its own <span style="display: inline-block">, with a space between the spans. Change no word.',
   'last line': 'Add text-wrap: balance to headings and to centred text.',
   fonts: 'Use one font family that is really loaded; for button, input, select, textarea set font: inherit; line-height 1.5 and max-width: 65ch for running text.',
   pictures: 'Add width, height and alt. Keep the shape with object-fit: cover. Use alt="" only when the picture says nothing.',
@@ -39,8 +42,8 @@ export const RECIPES = {
   'generated look': 'Take out the habits named here: flat brand colour instead of the gradient, plain letters, no emoji as icons, no glow. Put a real picture of the product there.',
 };
 /** "look" findings that an agent without an eye must also settle: each has one clear repair. */
-export const GATE = new Set(['generated look', 'out of sight', 'text sizes', 'last line', 'movement', 'costly movement']);
-const KEEP = 'Change only this. Keep every word, name, price, link and picture. Do not hide, shrink or delete the element, and do not add it to "ignore".';
+export const GATE = new Set(['generated look', 'out of sight', 'text sizes', 'last line', 'uneven text', 'sentence break', 'movement', 'costly movement']);
+const KEEP = 'Change only this. Keep every other word, and every name, price, link and picture. Do not hide, shrink or delete the element, and do not add it to "ignore".';
 
 /** The next three tasks over all pages and widths, or PASS. Returns true when the work is done. */
 export function strict(results, ignored) {

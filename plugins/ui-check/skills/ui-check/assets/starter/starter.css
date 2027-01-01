@@ -41,6 +41,7 @@ a { color: inherit; }
 h1, h2, h3 { font-family: var(--voice); font-weight: var(--loud); }
 h1 { font-size: var(--title); line-height: 1.02; letter-spacing: var(--tight); max-width: 12em; text-wrap: balance; }
 h2 { font-size: var(--head); line-height: 1.1; letter-spacing: calc(var(--tight) * 0.7); text-wrap: balance; }
+h1 > span, h2 > span { display: inline-block; } /* each sentence in its own span: no line ends with the first word of the next one */
 h3 { font-size: var(--big); line-height: 1.25; text-wrap: balance; }
 p { max-width: var(--read); text-wrap: pretty; }
 .lead { font-size: var(--lead); max-width: 21.8em; text-wrap: balance; }

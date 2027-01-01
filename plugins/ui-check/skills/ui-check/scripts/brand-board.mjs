@@ -132,10 +132,11 @@ for (const [i, d] of list.entries()) {
     if (Math.max(r - l, b - t) < mark.view[2] * 0.85 || Math.abs((l + r) / 2 - mark.view[0] - mark.view[2] / 2) > mark.view[2] * 0.04)
       d.mark = d.mark.replace(/viewBox=(['"]).*?\1/, `viewBox='${[(l + r - side) / 2, (t + b - side) / 2, side, side].map((n) => +n.toFixed(2)).join(' ')}'`);
   }
-  // On the page both drawings stand in the middle of their box, at the same height.
+  // On the page both drawings stand in the middle of their box, at the same height, with room around them.
   if (unit.shapes.length) {
     const [l, t, r, b] = around([...unit.shapes, ...(d.words?.[0] ? unit.texts : [])]);
-    const [, , w, h] = unit.view;
+    const grow = Math.max(1, (r - l) / (unit.view[2] * 0.8), (b - t) / (unit.view[3] * 0.76));
+    const [w, h] = [unit.view[2] * grow, unit.view[3] * grow];
     d.middle = [(l + r - w) / 2, (t + b - h) / 2, w, h].map((n) => +n.toFixed(2)).join(' ');
   }
   if (unit.shapes.length && empty.shapes.length) {
@@ -146,12 +147,13 @@ for (const [i, d] of list.entries()) {
     for (const s of unit.shapes) {
       const inside = t[0] >= s[0] && t[2] <= s[2] && t[1] >= s[1] && t[3] <= s[3];
       const apart = Math.max(s[0] - t[2], t[0] - s[2], s[1] - t[3], t[1] - s[3]);
-      if (!inside && apart < 4) { wrong.push(`${who}: the word in "unit" touches the drawing. Move it at least 4 units away, or put it inside a shape.`); break; }
+      if (!inside && apart < 8) { wrong.push(`${who}: the word in "unit" touches the drawing. Move it at least 8 units away, or put it inside a shape.`); break; }
     }
 }
 if (wrong.length) stop(wrong);
 
 const font = (f) => `data:font/woff2;base64,${readFileSync(join(HERE, `../assets/starter/fonts/${FONTS[f][0]}.woff2`)).toString('base64')}`;
+const sentences = (t) => esc(t).split(/(?<=[.?!])\s+/).map((s) => `<span>${s}</span>`).join(' ');
 const row = (d, i) => {
   const draw = (svg, word = '') => svg.replaceAll('{word}', esc(word));
   const units = [...(d.words ?? []).slice(0, 3)];
@@ -163,9 +165,9 @@ const row = (d, i) => {
   <div class="row">
     <div class="tile logo">${draw(d.mark)}<span>${esc(brief.name)}</span></div>
     <div class="tile site"><div class="bar"><span class="lockup">${draw(d.mark)}${esc(brief.name)}</span></div>
-      <h3>${esc(brief.headline)}</h3><span class="press">${esc(brief.button)}</span>
+      <h3>${sentences(brief.headline)}</h3><span class="press">${esc(brief.button)}</span>
       <div class="units">${units.map((w) => draw(d.unit, w)).join('')}${draw(d.empty)}</div></div>
-    <div class="tile post"><div class="big">${draw(d.empty)}</div><h4>${esc(d.post)}</h4><span class="lockup">${draw(d.mark)}${esc(brief.name)}</span></div>
+    <div class="tile post"><div class="big">${draw(d.empty)}</div><h4>${sentences(d.post)}</h4><span class="lockup">${draw(d.mark)}${esc(brief.name)}</span></div>
     <div class="side"><div class="icon">${draw(d.mark)}</div><div class="share"><i style="flex:6;background:var(--ground)"></i><i style="flex:2;background:var(--ink)"></i><i style="flex:1.4;background:var(--brand)"></i><i style="flex:.6;background:var(--second)"></i></div></div>
   </div></section>`;
 };
@@ -176,11 +178,11 @@ ${[...new Set([...list.map((d) => d.font), 'Figtree'])].map((f) => `@font-face{f
 *{box-sizing:border-box;margin:0}body{width:1800px;padding:56px;background:#fff;color:#17181c;font:400 24px/1.4 Figtree;display:grid;gap:56px}svg{display:block;overflow:visible}
 .now{display:grid;grid-template-columns:560px 1fr;gap:48px;align-items:center}.now img{width:100%;display:block;border-radius:16px;outline:1px solid #d5d9de}.now h1{font-size:56px;line-height:1.05;letter-spacing:-.03em;max-width:18ch;text-wrap:balance}.now p{margin-top:20px;font-size:28px;color:#4d5560;max-width:44ch}
 header{display:flex;align-items:baseline;gap:20px;margin-bottom:20px}header b{font-size:44px;line-height:1}h2{font-size:34px;line-height:1.1;letter-spacing:-.02em}header p{color:#4d5560}
-.row{display:grid;grid-template-columns:372px 1fr 440px 132px;gap:16px;height:440px}.tile{background:var(--ground);color:var(--ink);border-radius:20px;overflow:hidden;position:relative}
-.row.what{height:auto;margin-bottom:10px;font-size:20px;color:#4d5560}.end{border-top:1px solid #d5d9de;padding-top:32px;font-size:28px}.end b{font-size:34px;letter-spacing:-.02em}.end p{margin-top:6px;color:#4d5560}
+.row{display:grid;grid-template-columns:372px 1fr 440px 132px;gap:16px;min-height:440px}h3 span,h4 span{display:inline-block}.tile{background:var(--ground);color:var(--ink);border-radius:20px;overflow:hidden;position:relative}
+.row.what{min-height:0;margin-bottom:10px;font-size:20px;color:#4d5560}.end{border-top:1px solid #d5d9de;padding-top:32px;font-size:28px}.end b{font-size:34px;letter-spacing:-.02em}.end p{margin-top:6px;color:#4d5560}
 .logo{display:grid;place-content:center;justify-items:center;gap:24px;font:var(--loud) 48px/1 var(--voice);letter-spacing:var(--tight)}.logo svg{width:132px;height:132px}
 .lockup{display:inline-flex;align-items:center;gap:10px;font:var(--loud) 24px/1 var(--voice);letter-spacing:var(--tight)}.lockup svg{width:32px;height:32px}
-.site{padding:24px 32px;display:grid;justify-items:center;align-content:start;text-align:center}.bar{width:100%;text-align:left}.site h3{font:var(--loud) 46px/1.04 var(--voice);letter-spacing:var(--tight);max-width:19ch;text-wrap:balance;margin:14px 0 20px}
+.site{padding:24px 32px 32px;display:grid;justify-items:center;align-content:start;text-align:center}.bar{width:100%;text-align:left}.site h3{font:var(--loud) 46px/1.04 var(--voice);letter-spacing:var(--tight);max-width:19ch;text-wrap:balance;margin:14px 0 20px}
 .press{background:var(--brand);color:var(--on);font-weight:700;font-size:19px;padding:13px 24px;border-radius:12px}.units{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;width:100%;margin-top:28px}.units svg{width:100%;height:auto}
 .post{padding:32px;display:grid;grid-template-rows:1fr auto auto;gap:18px;justify-items:center;text-align:center}.big{width:240px;align-self:center}.big svg{width:100%;height:auto}.post h4{font:var(--loud) 32px/1.08 var(--voice);letter-spacing:var(--tight);max-width:15ch;text-wrap:balance}
 .side{display:grid;grid-template-rows:132px 1fr;gap:16px}.icon{background:var(--ground);border-radius:30px;display:grid;place-content:center}.icon svg{width:84px;height:84px}.share{display:flex;flex-direction:column;border-radius:20px;overflow:hidden;outline:1px solid #d5d9de}
@@ -223,10 +225,10 @@ body[data-look] { --stage: ${d.ground}; --stage-ink: ${d.ink}; --call: ${d.brand
 <!-- 2. In the header, inside <strong>, before the name -->
 ${sized(flat(d.mark), 32, 32)}
 
-<!-- 3. EMPTY: inside the li whose heading says that something is missing, above that heading -->
+<!-- 3. EMPTY: the drawn thing is not there. Inside the li whose heading says so, above that heading -->
 ${sized(flat(d.empty), 200, 140, 'class="unit" ', d.middle)}
 
-<!-- 4. FILLED: inside the li whose heading says that it is solved, above that heading -->
+<!-- 4. FILLED: the drawn thing is there. Inside the li whose heading says so, above that heading. Something that nobody has collected is still there: filled -->
 ${sized(flat(d.unit, d.words?.[0]), 200, 140, 'class="unit" ', d.middle)}
 `);
 }

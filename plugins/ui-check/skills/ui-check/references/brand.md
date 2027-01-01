@@ -43,7 +43,7 @@ From each idea come four things that belong together:
 | **colour** | one ground that is owned, one ink, one loud colour, one quiet helper | about 6 parts ground, 2 ink, 1 loud, the rest almost nothing |
 
 - A look of the starter base is a start, not a brand: its large plane has to change to the ground of the direction. A small mark on the old colours is not a brand, and the gate says so. The same goes for its button colour together with its headline font, and for its colours under a new name. The sample picture refuses them.
-- "Empty" is the unit again, every part of it, as an outline. A plant that turns into a bare box does not say that the plant is missing. A word belongs inside the shape or at least 4 units away from it. The script measures both.
+- "Empty" is the unit again, every part of it, as an outline. A plant that turns into a bare box does not say that the plant is missing. A word belongs inside the shape or at least 8 units away from it. The script measures both.
 - Mark and unit are **one** shape. Put them side by side: a pedal in the header and a wheel on the page are two ideas.
 - One ground colour used boldly is remembered. Five equal colours are not.
 - Look at the closest competitors first. If they are all blue, blue is not yours.
@@ -76,7 +76,7 @@ The script prints the message: what is missing, what A, B and C are in one line 
 ## 5. Put it everywhere, the same day
 
 1. The mark in the header (linked to the start, with the name beside it), as `icon.svg` in the tab, 180 px for the phone's home screen, and in the picture for sharing (1200 x 630, [social-post.md](social-post.md); give its full address with https in `og:image`).
-2. The colours by job and the typeface as variables ([follow-theme.md](follow-theme.md)). The unit beside the words it belongs to, never alone in a section of its own: a poster between two sections says nothing. On the starter base it stands in the steps, and **the drawing says what its heading says**: empty over "A day is left empty", filled over "A neighbour takes a day", whichever comes first. Take both from `parts.html`, and the colours from `brand.css`: in the brief `var(--ink)` is the ink of the direction, on the page it is the ink of the page, so a drawing copied from the brief can turn invisible.
+2. The colours by job and the typeface as variables ([follow-theme.md](follow-theme.md)). The unit beside the words it belongs to, never alone in a section of its own: a poster between two sections says nothing. On the starter base it stands in the steps, and **the drawing says what its heading says**: empty over "A day is left empty", filled over "A neighbour takes a day", whichever comes first. Ask only whether the drawn thing is there, not whether that is good: a coat that nobody has collected is still there, so it is filled. Take both from `parts.html`, and the colours from `brand.css`: in the brief `var(--ink)` is the ink of the direction, on the page it is the ink of the page, so a drawing copied from the brief can turn invisible.
 3. `## Brand` in `DESIGN.md`: the idea in one sentence, the mark and the space around it, the unit, the four colours with their shares, the typeface, and what never to do.
 4. Pictures for the user come from the check (`measure.mjs <page>`), not from a screenshot of your own: that one often catches a page in the middle of its movement, half faded, with a word that has changed and a colour that has not.
 5. Run the gate again. It has to say YES. Then the usual check, `--strict` or `--devices`.

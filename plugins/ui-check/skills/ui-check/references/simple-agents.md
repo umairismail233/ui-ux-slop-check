@@ -22,8 +22,9 @@ Long rules get skipped. A task gets done. So the check is not a rule at the end 
 Copy the folder assets/starter next to <page>. Build <page> from its page.html. Keep the classes and the order of the parts.
 Look: [sun, leaf, sky, coral or night]
 Headline, the moment the reader knows: [such as "Sunday night, and Friday still has no barista."]
+Under it, what the product does for the reader: [one sentence with a verb, such as "Morning list puts the orders of all your shops on one page."]
 Picture, a small table from the product: [the rows, the columns, and the one place that is marked]
-What happens to the marked place, once: [such as "Asked|Priya"]
+What happens to the marked place, once: [such as "Asked|Priya"; the last word is a good end]
 Say on the page: [the facts, one on each line]
 Know, but do not say: [such as "there are no customers yet"]
 Goal: [the one thing the visitor does]
@@ -74,6 +75,7 @@ One agent of this kind, one invented product, four pages.
 | Message 1 as it stands above, with look, headline and picture given | Both passed. True words, a page with character, nothing to repair. | nothing |
 | Three brands for that page, one page each | Both passed on all three pages (rebuilt from their pictures). Two of the three wore colours of our own base, the brand shape stood alone like a poster, and headings had lost the text under them. | The gate knows our looks by their values; a heading with nothing under it is a fault; a message that says where each part of the brand goes |
 | A second product, invented by us: only facts, and the agent had to find look, headline, picture and brand itself | All gates passed, a good headline, three different ideas, nothing invented. But the empty pot stood over "A neighbour takes a day" and the full one over "A day is left empty", because our message said "empty first". The colours were nearly those of our base. | The drawings and colours come as ready files; the gate compares a drawing with its heading; the sample picture refuses colours close to our base and an "empty" of another shape |
+| A third product, the same way, with the ready files | All gates passed, a better logo, colours of its own, nothing carried over by hand. But the empty hanger stood over "it is still here", one step had no sentence, the headline broke after "The", the line under it did not say what the product does, and the scene ended with "Marked". | Five checks, one for each. The drawing follows what is there, not what is good or bad |
 
 **An agent of this kind does what the gate asks and shows what the base shows, and nothing more.** So the look has to be in the base.
 
@@ -92,8 +94,8 @@ Put direction [A, B or C] from brief.json on <page>.
 brand-board.mjs has made a folder with that letter: brand.css, icon.svg and parts.html.
 1. Copy brand.css and icon.svg next to the page. Write no colours yourself.
 2. Put the four parts of parts.html where the line above each part says. Change nothing in them.
-3. A drawing says what its heading says: EMPTY over the heading where something is missing, FILLED over the heading where it is solved. The order on the page does not matter.
-4. Every heading keeps a sentence or a drawing. No new facts.
+3. A drawing says what its heading says: EMPTY where the drawn thing is not there, FILLED where it is there. A coat that nobody has collected is still there: FILLED. Is it there in both headings? Then FILLED twice, each with its own word. The order on the page does not matter.
+4. Steps side by side are equal: each has a sentence under its heading, or none has. No new facts.
 Then run <the ui command> --brand <page>, <the ui command> --strict <page> and <the ux command> --strict <page>.
 Your answer must be the three outputs, copied in full, and the pictures of <the ui command> <page>. Take no screenshot yourself.
 ```

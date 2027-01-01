@@ -362,16 +362,36 @@
     const [own, page] = [css(el).fontFamily, css(document.body).fontFamily];
     if (own !== page && !own.includes(',') && /^"?(arial|system-ui|-apple-system|blinkmacsystemfont|monospace)"?$/i.test(own)) add('fix', 'fonts', `a field or button has the browser's own font (${own.replace(/"/g, '')}), not the font of the page`, el);
   }
-  // The empty drawing over the words of the solution, and the filled one over the words of the problem.
+  // A drawing says what its heading says: empty where the thing is not there, filled where it is.
   const units = all.filter((el) => el.matches('svg.unit') && el.parentElement.querySelector('h2,h3'));
-  const gap = (el) => /\b(empty|nobody|no ?one|missing|unfilled|untaken|uncovered|still open|left open|is open|not (yet )?(told|taken|covered|filled|done))\b/i.test(el.parentElement.querySelector('h2,h3').textContent);
+  const title = (el) => el.parentElement.querySelector('h2,h3').textContent.trim();
+  // "Nobody has collected it": the thing is still there. "Nobody came" can mean both, so it says nothing here.
+  const there = (el) => /\bstill (here|there|hanging|lying|on the)\b|\bleft behind\b|\buncollected\b|\b(not( yet)?|nobody( has)?|never) (collected|fetched|picked up)\b/i.test(title(el));
+  const gap = (el) => !there(el) && /\b(empty|(nobody|no ?one)(?! (has )?(came|come)\b)|missing|unfilled|untaken|uncovered|still open|left open|is open|not (yet )?(told|taken|covered|filled|done))\b/i.test(title(el));
   const dashed = (el) => !!el.querySelector('[stroke-dasharray]');
   const swapped = units.find((el) => !dashed(el) && gap(el));
-  if (swapped && units.some((el) => dashed(el) && !gap(el))) add('fix', 'drawing and words', `the filled drawing stands over "${swapped.parentElement.querySelector('h2,h3').textContent.trim().slice(0, 40)}", the empty one over the other heading`, swapped);
-  // One word left alone under a heading or a centred text.
+  if (swapped && units.some((el) => dashed(el) && !gap(el))) add('fix', 'drawing and words', `the filled drawing stands over "${title(swapped).slice(0, 40)}", the empty one over the other heading`, swapped);
+  const ghost = units.find((el) => dashed(el) && there(el));
+  if (ghost && units.some((el) => !dashed(el))) add('fix', 'drawing and words', `the empty drawing stands over "${title(ghost).slice(0, 40)}", and that says it is there`, ghost);
+  // The marked place of the starter base plays a short scene. It has to end well.
+  for (const el of all) {
+    const end = el.dataset.then?.split('|').at(-1).trim();
+    if (end && /^(marked|missing|nobody|no ?one|none|no|empty|late|open|overdue|waiting|unpaid|failed)$/i.test(end)) add('fix', 'scene end', `the scene ends with "${end}": the trouble is still there`, el);
+  }
+  // Steps or cards side by side: one has a sentence under its heading, its neighbour has none.
+  for (const el of all) {
+    const items = [...el.children].filter((c) => c.matches('li,article,div,section'));
+    if (o.canvas || items.length < 2 || items.length > 6 || items.length !== el.children.length || !items.every((c) => c.querySelectorAll('h2,h3,h4').length === 1 && c.getClientRects().length && c.tagName === items[0].tagName && c.className === items[0].className && c.querySelector('h2,h3,h4').tagName === items[0].querySelector('h2,h3,h4').tagName)) continue;
+    const long = (e) => e.innerText.replace(/\s+/g, '').length;
+    const rest = items.map((c) => long(c) - long(c.querySelector('h2,h3,h4')) - [...c.querySelectorAll('svg text')].reduce((n, t) => n + t.textContent.replace(/\s+/g, '').length, 0));
+    const bare = items.find((c, i) => rest[i] < 3 && !c.querySelector('img,picture,video,canvas'));
+    if (bare && rest.some((n) => n > 20)) add('look', 'uneven text', `nothing stands under "${bare.querySelector('h2,h3,h4').innerText.trim().slice(0, 40)}", but its neighbour has a sentence`, bare);
+  }
+  // One word left alone under a heading or a centred text, and a line that ends with the first word of the next sentence.
   for (const el of o.canvas ? [] : all) {
     const s = css(el);
-    if (!(/^H[1-3]$/.test(el.tagName) || (s.textAlign === 'center' && ['P', 'LI'].includes(el.tagName))) || el.textContent.length > 240 || /balance|pretty/.test(s.textWrapStyle ?? s.textWrap)) continue;
+    const balanced = /balance|pretty/.test(s.textWrapStyle ?? s.textWrap);
+    if (!(/^H[1-3]$/.test(el.tagName) || (s.textAlign === 'center' && ['P', 'LI'].includes(el.tagName))) || el.textContent.length > 240 || (balanced && !/^H[12]$/.test(el.tagName))) continue;
     const lines = new Map();
     const nodes = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     for (let n = nodes.nextNode(); n; n = nodes.nextNode())
@@ -383,7 +403,9 @@
         if (b.height) lines.set(Math.round(b.bottom / 6), [...(lines.get(Math.round(b.bottom / 6)) ?? []), word[0]]);
       }
     const rows = [...lines].sort((a, b) => a[0] - b[0]).map(([, words]) => words);
-    if (rows.length > 1 && rows.at(-1).length === 1 && rows.slice(0, -1).every((words) => words.length > 2))
+    const cut = /^H[12]$/.test(el.tagName) && rows.slice(0, -1).find((words) => words.length > 2 && /[\p{L}\d]{2}[.?!]$/u.test(words.at(-2)) && /^\p{Lu}\p{L}*$/u.test(words.at(-1)));
+    if (cut) ranked('look', 'sentence break', 'a line ends with the first word of the next sentence', 0, `"${cut.join(' ').slice(-40)}" in ${name(el)}`);
+    if (!balanced && rows.length > 1 && rows.at(-1).length === 1 && rows.slice(0, -1).every((words) => words.length > 2))
       ranked('look', 'last line', 'one word alone on the last line', /^H/.test(el.tagName) ? 0 : 1, `"${rows.at(-1)[0]}" under ${name(el)}`);
   }
   if (families.size > 2) add('look', 'fonts', `${families.size} fonts on one page: ${[...families.keys()].join(', ')}`);

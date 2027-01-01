@@ -219,6 +219,10 @@ function wording(p, main) {
   // A short heading promises something below it; a whole sentence says it by itself. One such line may be a style; two are a page whose text was taken out.
   const bare = main.filter((l, i) => /^h[2-4]$/.test(l.kind) && l.alone && l.text.split(' ').length < 8 && (!main[i + 1] || (/^h[1-6]$/.test(main[i + 1].kind) && main[i + 1].kind <= l.kind)));
   if (bare.length > 1) several('bare heading', bare, 'nothing stands under it');
+  // The line under the headline says what kind of thing it is and for whom, and not what it does.
+  const top = main.findIndex((l) => l.kind === 'h1');
+  const lead = top < 0 ? null : main.slice(top + 1, top + 3).find((l) => l.kind === 'text');
+  if (lead && /^[\p{Lu}][\p{L}\d .'-]{1,30} is an? ([\p{L}-]+ ){0,4}(page|app|tool|platform|software|service|site|website|system|program|programme|product)( for (?!\p{L}+ing\b)[^.]+)?\.$/u.test(lead.text) && !/\b(you|your|where|so that)\b/i.test(lead.text)) several('what it does', [lead], 'says what it is and for whom, not what it does');
   several('vague button', main.filter((l) => (l.kind === 'button' || l.links.length === 1) && VAGUE.test(l.text)), 'does not say what happens next');
   const long = main.filter((l) => l.kind !== 'picture').flatMap((l) => l.text.split(/(?<=[.!?])\s+/)).filter((s) => s.split(/\s+/).length > 32);
   if (long.length) found.push(['long sentence', `${p.path}: ${long.length} of more than 32 words, first "${long[0].slice(0, 70)}…"`]);
@@ -443,7 +447,8 @@ const RECIPES = {
   'typed by hand': 'Give the field the autocomplete that stands beside it.',
   'says who': 'Put the source beside the claim, or take the claim out. Never write a number that the author did not give you.',
   'talks itself down': 'Take this line out. It was a note for you, not for the reader. Claim nothing in its place.',
-  'said twice': 'Take the line out, or put a new fact from the author in its place. A heading that has nothing under it then goes out too, and so does an empty section.',
+  'said twice': 'Put a new fact from the author in its place, or take the line out. A heading that has nothing under it then goes out too, and so does an empty section. In a row of steps or cards all of them keep a sentence, or none does.',
+  'what it does': 'Write this sentence again with what the product does for the reader: its name, then a verb, such as "Morning list puts the orders of all your shops on one page." Take the verb from the facts of the author.',
   'bare heading': 'Put one true sentence from the facts of the author under it, one that the heading does not say yet. No such fact? Then take the heading out. Two bare headings that tell one story become one sentence.',
   pressure: 'Take the hurry out. Keep it only when the author confirms that it is true.',
   'fits any company': 'Write the line again: what does this product do for this reader on an ordinary day? Use facts from the project only.',
@@ -489,7 +494,7 @@ try {
     const local = await walk(browser, address, join(folder, 'local'), '');
     const strays = local.list.length !== 2 || local.failed.length > 0;
     console.log(`local files: ${strays ? `opened ${[...local.list.map((p) => p.path), ...local.failed.map((f) => f.url)].join(', ')}` : 'stayed in their folder'}`);
-    const wanted = ['dead end', 'first screen', 'headline', 'pointing word', 'promise', 'missing place', 'one name, two places', 'unfinished', 'fits any company', 'says who', 'pressure', 'vague button', 'long sentence', 'about whom', 'letters', 'many choices', 'one place, many names', 'wall of text', 'talks itself down', 'said twice', 'bare heading', 'small phone', 'wrong keyboard', 'typed by hand'];
+    const wanted = ['dead end', 'first screen', 'headline', 'pointing word', 'promise', 'missing place', 'one name, two places', 'unfinished', 'fits any company', 'says who', 'pressure', 'vague button', 'long sentence', 'about whom', 'letters', 'many choices', 'one place, many names', 'wall of text', 'talks itself down', 'said twice', 'what it does', 'bare heading', 'small phone', 'wrong keyboard', 'typed by hand'];
     const got = new Set(poor.notes.map(([kind]) => kind));
     const missed = wanted.filter((w) => !got.has(w));
     const all = fine.list.flatMap((p) => p.lines.map((l) => l.text)).join('\n');

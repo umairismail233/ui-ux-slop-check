@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.7.0 (2027-01-01)
+
+The next agent, a third product, the ready files of 1.6.0. The brand was better and nothing was carried over by hand. Five faults were left that a person sees and no check did. Three came from our own instructions.
+
+- **ui-check 1.12.0**, all of it also in `--strict`
+  - The empty drawing over words that say "it is still here".
+  - A row of steps in which one has a sentence and its neighbour has none.
+  - A headline line that ends with the first word of the next sentence. The starter base and the sample picture now break between sentences.
+  - A scene in the table that ends with the trouble still there.
+  - `brand-board.mjs` keeps room around the drawings, and a long headline no longer pushes them to the edge.
+- **ux-check 2.7.0**
+  - The line under the headline says what the product is, and not what it does.
+  - "Said twice" no longer asks to empty one step of a row.
+
 ## 1.6.0 (2027-01-01)
 
 An agent got only the facts of an invented product and made the page and the brand alone. Every check passed, and still an empty pot stood over "A neighbour takes a day" and a full one over "A day is left empty". Our own message had told it to.
