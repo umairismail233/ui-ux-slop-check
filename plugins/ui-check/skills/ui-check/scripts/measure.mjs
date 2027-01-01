@@ -384,6 +384,8 @@ async function check(browser, { url, width, canvas, device }) {
         findings.push({ level: 'fix', check: 'files', message: `a ${type.toLowerCase()} did not load`, count: files(type).length, where: files(type).slice(0, 4) });
     for (const error of errors) findings.push({ level: 'fix', check: 'script error', message: error, count: 1, where: [] });
 
+    // Before the pictures: they scroll down, and the logo is at the top.
+    const signs = !canvas && width >= 1200 && (brandOnly || orders || selfTest) ? await run(`(${inBrand})()`) : null;
     const pictures = [];
     const save = (file, data) => {
       writeFileSync(join(folder, file), Buffer.from(data, 'base64'));
@@ -416,7 +418,6 @@ async function check(browser, { url, width, canvas, device }) {
       if (steps > shots) pictures.push(`(${steps - shots} more screens below; --shots ${steps} takes them all)`);
     }
 
-    const signs = !canvas && width >= 1200 && (brandOnly || orders || selfTest) ? await run(`(${inBrand})()`) : null;
     if (brandOnly) return { url, width, findings: [], pictures, signs };
 
     // The keyboard: every stop has to be visible.

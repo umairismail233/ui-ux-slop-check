@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.1 (2027-01-01)
+
+- **ui-check 1.10.1:** `--strict` looked for the logo after it had scrolled down for the pictures, did not find it, and said "BRAND: PARTLY" for a page that `--brand` called YES. Now both give the same answer.
+
 ## 1.5.0 (2027-01-01)
 
 An agent made three brands for one page. We rebuilt the pages from its pictures, and all three passed our checks, with faults a person sees at once.
