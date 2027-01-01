@@ -4,7 +4,7 @@
 
 Social posts. Our posts were tidy and could have been anyone's. So we read the designer and copywriter skills of others, made the same posts their way and our way, and kept only what came out better. We judged the designs ourselves; no outside jury did.
 
-- **ui-check 1.18.0**
+- **ui-check 1.18.1**
   - [post-idea.md](plugins/ui-check/skills/ui-check/references/post-idea.md): the idea before the layout. Name the usual picture and leave it, five questions, five tests, one way of making.
   - [layout-math.md](plugins/ui-check/skills/ui-check/references/layout-math.md): the sums of a post: unit, margin, columns, size steps. `--grid` draws them over your post.
   - [picture-slop.md](plugins/ui-check/skills/ui-check/references/picture-slop.md): how machine-made flyers give themselves away, and ten steps to repair one without losing the name, logo or photos.
